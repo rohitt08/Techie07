@@ -5,7 +5,9 @@ import {
   verifyServerPayment,
 } from '../lib/api';
 import { formatRemainingSeconds } from '../lib/vaultStorage';
-import type { ProjectItem, UnlockedVaultEntry } from '../types/project';
+import type { ArchiveFileEntry, ProjectItem, UnlockedVaultEntry } from '../types/project';
+import { escapeHtml } from './cardHelpers';
+import { iconSvg } from './icons';
 
 interface RazorpayCheckoutInstance {
   open: () => void;
@@ -45,6 +47,44 @@ function formatInrDate(iso: string): string {
   } catch {
     return iso;
   }
+}
+
+export function renderManifestTreeRows(files: ArchiveFileEntry[], isUnlocked: boolean): string {
+  return files
+    .map((f, idx) => {
+      const connector = idx === files.length - 1 ? '└──' : '├──';
+      const lastSlash = f.path.lastIndexOf('/');
+      const dirPart = lastSlash >= 0 ? f.path.slice(0, lastSlash + 1) : '';
+      const basePart = lastSlash >= 0 ? f.path.slice(lastSlash + 1) : f.path;
+      const escapedDirWithBreaks = dirPart
+        ? escapeHtml(dirPart).split('/').join('/<wbr>')
+        : '';
+      const statusHtml = isUnlocked
+        ? `<span class="text-[11px] px-2 py-0.5 rounded-[6px] bg-[#1B1F26] border border-[#4CC38A]/35 text-[#EEF0F5] inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span>
+            <span>Unlocked</span>
+          </span>`
+        : `<span class="text-[11px] px-2 py-0.5 rounded-[6px] bg-[#13161B] border border-[rgba(238,240,245,0.08)] text-[#8B92A3] inline-flex items-center gap-1 whitespace-nowrap">
+            ${iconSvg('lock', 'w-3 h-3 shrink-0')}
+            <span>Locked</span>
+          </span>`;
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3 py-2 border-b border-[rgba(238,240,245,0.06)] last:border-none">
+          <div class="flex items-start gap-2 min-w-0">
+            <span class="text-[#8B92A3] shrink-0 select-none">${connector}</span>
+            <span class="break-words leading-5">
+              ${escapedDirWithBreaks ? `<span class="text-[#8B92A3]">${escapedDirWithBreaks}</span>` : ''}<span class="text-[#EEF0F5] font-medium whitespace-nowrap">${escapeHtml(basePart)}</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 pl-6 sm:pl-0 shrink-0">
+            <span class="text-[#8B92A3] tabular-nums text-[11px]">${escapeHtml(f.size)}</span>
+            ${statusHtml}
+          </div>
+        </div>
+      `;
+    })
+    .join('');
 }
 
 export class StorefrontModals {
@@ -160,37 +200,24 @@ export class StorefrontModals {
     (document.getElementById('inspModalTags') as HTMLElement).innerHTML = proj.tags
       .map(
         (t) =>
-          `<span class="font-mono-code text-[11px] px-3 py-1 rounded-full bg-[#F5F3EF]/[0.06] border border-[#F5F3EF]/14 text-[#F5F3EF]/85">${t}</span>`
+          `<span class="font-mono-code text-[11px] px-2.5 py-1 rounded-[6px] bg-[#1B1F26] border border-[rgba(238,240,245,0.08)] text-[#A3A9B8]">${escapeHtml(t)}</span>`
       )
       .join('');
 
-    (document.getElementById('inspModalTreeList') as HTMLElement).innerHTML = proj.files
-      .map(
-        (f) => `
-        <div class="flex items-center justify-between gap-3 py-1.5 border-b border-[#F5F3EF]/[0.06] last:border-none">
-          <span class="text-[#F5F3EF]/90 truncate">├── ${f.path}</span>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-[#F5F3EF]/50">${f.size}</span>
-            ${
-              isUnlocked
-                ? `<span class="text-[10px] px-2 py-0.5 rounded bg-[#C8FF00]/20 text-[#C8FF00] font-bold">UNLOCKED</span>`
-                : `<span class="text-[10px] px-2 py-0.5 rounded bg-[#F5F3EF]/10 text-[#F5F3EF]/65">LOCKED</span>`
-            }
-          </div>
-        </div>
-      `
-      )
-      .join('');
+    (document.getElementById('inspModalTreeList') as HTMLElement).innerHTML = renderManifestTreeRows(
+      proj.files,
+      isUnlocked
+    );
 
     const ctaBtn = document.getElementById('inspModalCtaBtn') as HTMLButtonElement;
     if (vaultEntry) {
-      ctaBtn.textContent = `Download .ZIP (${proj.filename}) ↓`;
+      ctaBtn.innerHTML = `${iconSvg('download', 'w-3.5 h-3.5 shrink-0')}<span>Download .zip</span>`;
       ctaBtn.onclick = () => {
         this.closeModal('treeInspectorModal');
         void this.downloadProjectOrRemint(proj.id);
       };
     } else {
-      ctaBtn.textContent = `Buy & Unlock • ₹${proj.priceInr} →`;
+      ctaBtn.innerHTML = `<span>Buy archive • <span class="tabular-nums">₹${escapeHtml(proj.priceInr)}</span></span>${iconSvg('arrowRight', 'w-3.5 h-3.5 shrink-0')}`;
       ctaBtn.onclick = () => {
         this.closeModal('treeInspectorModal');
         this.openCheckoutModal(proj.id);
@@ -213,7 +240,7 @@ export class StorefrontModals {
     (document.getElementById('chkProjectTitle') as HTMLElement).textContent = proj.title;
     (document.getElementById('chkFileInfo') as HTMLElement).textContent = `${proj.filename} • ${proj.size}`;
     (document.getElementById('chkAmountHeader') as HTMLElement).textContent = `₹${proj.priceInr}`;
-    (document.getElementById('chkSubmitLabel') as HTMLElement).textContent = `Pay ₹${proj.priceInr} & Unlock .ZIP →`;
+    (document.getElementById('chkSubmitLabel') as HTMLElement).textContent = `Pay ₹${proj.priceInr} via Razorpay`;
 
     const errBanner = document.getElementById('chkErrorBanner');
     if (errBanner) {
@@ -238,11 +265,12 @@ export class StorefrontModals {
       const panel = document.getElementById(`tabPanel-${key}`);
       if (!btn || !panel) return;
       if (key === method) {
-        btn.className = 'py-2 rounded-xl text-xs font-bold bg-[#C8FF00] text-[#050606] transition cursor-pointer';
+        btn.className =
+          'py-2 rounded-[6px] text-xs font-medium bg-[#EEF0F5] text-[#090A0C] transition-colors cursor-pointer';
         panel.classList.remove('hidden');
       } else {
         btn.className =
-          'py-2 rounded-xl text-xs font-semibold text-[#F5F3EF]/65 hover:text-[#F5F3EF] transition cursor-pointer';
+          'py-2 rounded-[6px] text-xs font-medium text-[#A3A9B8] hover:text-[#EEF0F5] transition-colors cursor-pointer';
         panel.classList.add('hidden');
       }
     });
@@ -275,7 +303,7 @@ export class StorefrontModals {
     document.getElementById('chkErrorBanner')?.classList.add('hidden');
     stepPay?.classList.add('hidden');
     stepVerify?.classList.remove('hidden');
-    if (headline) headline.textContent = 'Creating Canonical INR Order...';
+    if (headline) headline.textContent = 'Creating Razorpay order';
     if (subline) subline.textContent = `Resolving server price for ${proj.id}`;
 
     try {
@@ -299,7 +327,7 @@ export class StorefrontModals {
         description: `${proj.title} (${proj.version})`,
         order_id: order.orderId,
         prefill: { email: buyerEmail || '' },
-        theme: { color: '#C8FF00' },
+        theme: { color: '#B8F227' },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
@@ -309,7 +337,7 @@ export class StorefrontModals {
         },
         modal: {
           ondismiss: () => {
-            this.showCheckoutError('Checkout cancelled before payment completion.');
+            this.showCheckoutError('Checkout closed before payment completion.');
           },
         },
       });
@@ -330,8 +358,8 @@ export class StorefrontModals {
   ): Promise<void> {
     const headline = document.getElementById('verifyHeadline');
     const subline = document.getElementById('verifySubline');
-    if (headline) headline.textContent = 'Verifying HMAC-SHA256 Signature...';
-    if (subline) subline.textContent = 'Checking cryptographic digest against D1 order ledger';
+    if (headline) headline.textContent = 'Verifying HMAC-SHA256 digest';
+    if (subline) subline.textContent = 'Checking payment signature against D1 order ledger';
 
     try {
       const verified = await verifyServerPayment(payload);
@@ -366,7 +394,7 @@ export class StorefrontModals {
 
     (document.getElementById('signedUrlDisplay') as HTMLElement).textContent = entry.downloadUrl;
     (document.getElementById('chkReceiptTokenText') as HTMLElement).textContent = entry.receiptToken;
-    (document.getElementById('downloadRealZipLabel') as HTMLElement).textContent = `Download ${entry.filename} ↓`;
+    (document.getElementById('downloadRealZipLabel') as HTMLElement).textContent = `Download ${entry.filename}`;
 
     const copyBtn = document.getElementById('copyReceiptTokenBtn');
     if (copyBtn) {
@@ -399,8 +427,8 @@ export class StorefrontModals {
     const el = document.getElementById('signedCountdownText');
     const tick = () => {
       if (!el) return;
-      const { label } = formatRemainingSeconds(expiresAt);
-      el.textContent = label;
+      const { expired, label } = formatRemainingSeconds(expiresAt);
+      el.textContent = expired ? 'Expired' : label;
     };
     tick();
     this.countdownTimer = window.setInterval(tick, 1000);
@@ -416,11 +444,10 @@ export class StorefrontModals {
     const { expired } = formatRemainingSeconds(entry.expiresAt);
     if (!expired) {
       triggerArchiveDownload(entry.downloadUrl, entry.filename);
-      this.showToast(`Downloading ${entry.filename}...`);
+      this.showToast(`Downloading ${entry.filename}`);
       return;
     }
 
-    // Re-mint fresh 15-minute signed URL via /api/recover-download
     try {
       const recovered = await recoverServerDownload(entry.receiptToken);
       const updated: UnlockedVaultEntry = {
@@ -432,12 +459,12 @@ export class StorefrontModals {
       };
       this.onUnlocked(updated);
       triggerArchiveDownload(updated.downloadUrl, updated.filename);
-      this.showToast(`Fresh 15-min R2 link minted (${updated.downloadCount}/${updated.maxDownloads})`);
+      this.showToast(`Signed link renewed (${updated.downloadCount}/${updated.maxDownloads})`);
       if (!document.getElementById('vaultDrawerBackdrop')?.classList.contains('hidden')) {
         this.renderVaultDrawer();
       }
     } catch (err) {
-      this.showToast(err instanceof Error ? err.message : 'Unable to re-mint expired link');
+      this.showToast(err instanceof Error ? err.message : 'Unable to renew expired link');
     }
   }
 
@@ -447,7 +474,7 @@ export class StorefrontModals {
     const token = input?.value.trim() || '';
     if (!token) {
       if (err) {
-        err.textContent = 'Enter a valid Techie07 receipt token (e.g., t07_rcpt_...).';
+        err.textContent = 'Enter a valid Techie07 receipt token.';
         err.classList.remove('hidden');
       }
       return;
@@ -496,7 +523,8 @@ export class StorefrontModals {
       this.getVaultEntries().forEach((entry) => {
         const el = document.getElementById(`vault-ttl-${entry.projectId}`);
         if (el) {
-          el.textContent = formatRemainingSeconds(entry.expiresAt).label;
+          const { expired, label } = formatRemainingSeconds(entry.expiresAt);
+          el.textContent = expired ? 'Expired' : label;
         }
       });
     }, 1000);
@@ -517,13 +545,13 @@ export class StorefrontModals {
 
     if (items.length === 0) {
       body.innerHTML = `
-        <div class="h-full flex flex-col items-center justify-center text-center py-14 px-4">
-          <div class="w-12 h-12 rounded-full bg-[#F5F3EF]/[0.06] border border-[#F5F3EF]/14 flex items-center justify-center text-[#C8FF00] mb-3">
-            🔒
+        <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+          <div class="w-10 h-10 rounded-[8px] surface-inset flex items-center justify-center text-[#8B92A3] mb-3">
+            ${iconSvg('archive', 'w-4 h-4')}
           </div>
-          <p class="font-condensed text-2xl uppercase text-[#F5F3EF]">VAULT IS EMPTY</p>
-          <p class="text-xs text-[#F5F3EF]/60 mt-1 max-w-xs">
-            Unlock any project via UPI or Card to store verified .ZIP archives here, or recover an order across devices with your receipt token.
+          <p class="text-base font-medium text-[#EEF0F5]">Vault is empty</p>
+          <p class="text-xs text-[#A3A9B8] mt-1 max-w-xs leading-5">
+            Complete UPI or card checkout to store verified archives here, or recover an earlier purchase with your receipt token.
           </p>
         </div>
       `;
@@ -533,41 +561,45 @@ export class StorefrontModals {
     body.innerHTML = items
       .map((item) => {
         const ttl = formatRemainingSeconds(item.expiresAt);
+        const safeId = escapeHtml(item.projectId);
         return `
-          <div class="rounded-2xl p-4 bg-[#050606]/85 border border-[#C8FF00]/35 space-y-3">
+          <div class="rounded-[12px] p-4 surface-inset space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-mono-code text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#C8FF00]/15 text-[#C8FF00]">
-                ● VERIFIED UNLOCK
+              <span class="font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-[#1B1F26] border border-[#4CC38A]/35 text-[#EEF0F5] inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span>
+                <span>Verified</span>
               </span>
-              <span id="vault-ttl-${item.projectId}" class="font-mono-code text-[11px] font-bold ${
-                ttl.expired ? 'text-amber-300' : 'text-[#C8FF00]'
+              <span id="vault-ttl-${safeId}" class="font-mono-code tabular-nums text-xs font-medium ${
+                ttl.expired ? 'text-[#A3A9B8]' : 'text-[#B8F227]'
               }">
-                ${ttl.label}
+                ${escapeHtml(ttl.expired ? 'Expired' : ttl.label)}
               </span>
             </div>
 
             <div>
-              <h4 class="font-bold text-sm text-[#F5F3EF]">${item.title}</h4>
-              <p class="font-mono-code text-[11px] text-[#C8FF00] mt-0.5">${item.filename} • ${item.size}</p>
-              <p class="font-mono-code text-[10px] text-[#F5F3EF]/50 mt-1">
-                Downloads used: ${item.downloadCount}/${item.maxDownloads} • Order ${item.orderId}
+              <h4 class="font-medium text-sm text-[#EEF0F5]">${escapeHtml(item.title)}</h4>
+              <p class="font-mono-code tabular-nums text-xs text-[#A3A9B8] mt-0.5 break-all">${escapeHtml(item.filename)} • ${escapeHtml(item.size)}</p>
+              <p class="font-mono-code tabular-nums text-[11px] text-[#8B92A3] mt-1">
+                Downloads ${escapeHtml(item.downloadCount)}/${escapeHtml(item.maxDownloads)} • ${escapeHtml(item.orderId)}
               </p>
             </div>
 
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                data-vault-dl="${item.projectId}"
-                class="flex-1 btn-neon-lime py-2.5 px-4 rounded-full text-xs cursor-pointer"
+                data-vault-dl="${safeId}"
+                class="flex-1 btn-primary h-9 px-3.5 text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
-                ${ttl.expired ? 'Re-Mint & Download .ZIP ↓' : 'Download Real .ZIP ↓'}
+                ${iconSvg('download', 'w-3.5 h-3.5 shrink-0')}
+                <span>${ttl.expired ? 'Renew & download' : 'Download .zip'}</span>
               </button>
               <button
                 type="button"
-                data-vault-receipt="${item.projectId}"
-                class="ios-pill-glass py-2.5 px-3.5 rounded-full font-mono-code text-[11px] text-[#F5F3EF] cursor-pointer"
+                data-vault-receipt="${safeId}"
+                class="btn-secondary h-9 px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
-                Receipt
+                ${iconSvg('receipt', 'w-3.5 h-3.5 shrink-0')}
+                <span>Receipt</span>
               </button>
             </div>
           </div>

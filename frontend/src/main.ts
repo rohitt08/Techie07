@@ -1,8 +1,10 @@
 import './styles/main.css';
 import { CATEGORIES, FALLBACK_PROJECTS } from './data/catalog';
-import { initThreeMascot } from './components/mascot3d';
+import { escapeHtml } from './components/cardHelpers';
 import { render3DCarouselStage } from './components/carousel3d';
+import { initHeroGlyphStage } from './components/glyphStage';
 import { renderProjectsGrid } from './components/grid';
+import { iconSvg } from './components/icons';
 import { StorefrontModals } from './components/modals';
 import { fetchServerCatalog } from './lib/api';
 import { loadVaultEntries, upsertVaultEntry } from './lib/vaultStorage';
@@ -13,600 +15,621 @@ function renderShell(): void {
   if (!root) return;
 
   root.innerHTML = `
-    <!-- 1. TOP FLOATING NAVBAR -->
-    <header class="sticky top-0 z-40 px-4 sm:px-8 pt-4 pb-2">
-      <nav class="max-w-7xl mx-auto flex items-center justify-between gap-4">
-        <a href="#" id="brandResetLink" class="flex items-center gap-3 group focus:outline-none">
+    <!-- 1. TOP BAR -->
+    <header class="site-header sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <a href="#" id="brandResetLink" class="inline-flex items-center gap-2.5 focus:outline-none">
           <img
             src="/assets/techie07-logo.png"
-            alt="Techie07 Logo"
-            class="w-9 h-9 object-contain drop-shadow-[0_0_14px_rgba(200,255,0,0.35)] group-hover:scale-105 transition-transform"
+            alt="Techie07"
+            width="28"
+            height="28"
+            class="w-7 h-7 object-contain"
           />
-          <span class="font-condensed text-2xl tracking-wider text-[#F5F3EF]">
-            TECHIE<span class="text-[#C8FF00]">07</span>
-          </span>
+          <span class="text-[17px] font-semibold tracking-[-0.015em] text-[#EEF0F5]">Techie07</span>
         </a>
 
-        <div class="hidden md:flex items-center gap-8 text-sm font-medium text-[#F5F3EF]/85">
-          <a href="#projectsSection" class="hover:text-[#C8FF00] transition-colors">Projects</a>
-          <a href="#stageSection" class="hover:text-[#C8FF00] transition-colors">3D Stage</a>
-          <a href="#securitySection" class="hover:text-[#C8FF00] transition-colors">Security</a>
-          <button type="button" id="navRecoverBtn" class="hover:text-[#C8FF00] transition-colors cursor-pointer">Recover</button>
-        </div>
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-7 text-sm text-[#A3A9B8]">
+          <a href="#stageSection" class="hover:text-[#EEF0F5] transition-colors">Showcase</a>
+          <a href="#projectsSection" class="hover:text-[#EEF0F5] transition-colors">Catalog</a>
+          <a href="#securitySection" class="hover:text-[#EEF0F5] transition-colors">Delivery</a>
+          <button type="button" id="navRecoverBtn" class="hover:text-[#EEF0F5] transition-colors cursor-pointer">
+            Recover
+          </button>
+        </nav>
 
-        <button
-          type="button"
-          id="navVaultBtn"
-          class="ios-pill-glass rounded-full pl-4 pr-1.5 py-1.5 flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#F5F3EF] cursor-pointer"
-        >
-          <span>Unlocked Vault</span>
-          <span
-            id="navVaultBadge"
-            class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F5F3EF]/12 text-[#C8FF00]"
-          >0</span>
-          <span class="w-8 h-8 rounded-full bg-[#C8FF00] text-[#050606] flex items-center justify-center font-bold text-sm shadow-[0_0_16px_rgba(200,255,0,0.45)]">
-            →
-          </span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="navVaultBtn"
+            class="btn-secondary h-9 px-3.5 inline-flex items-center gap-2 text-xs sm:text-sm cursor-pointer"
+          >
+            ${iconSvg('archive', 'w-4 h-4 text-[#A3A9B8]')}
+            <span>Vault</span>
+            <span
+              id="navVaultBadge"
+              class="font-mono-code tabular-nums text-xs text-[#8B92A3] pl-1 border-l border-[rgba(238,240,245,0.12)]"
+            >0</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            class="md:hidden btn-secondary w-9 h-9 inline-flex items-center justify-center cursor-pointer"
+          >
+            ${iconSvg('menu', 'w-4 h-4')}
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobileNavDrawer" class="hidden md:hidden border-t border-[rgba(238,240,245,0.08)] bg-[#0D0F12] px-4 py-3 space-y-1">
+        <a href="#stageSection" data-mobile-nav class="block px-3 py-2 rounded-[8px] text-sm text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1B1F26]">Showcase</a>
+        <a href="#projectsSection" data-mobile-nav class="block px-3 py-2 rounded-[8px] text-sm text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1B1F26]">Catalog</a>
+        <a href="#securitySection" data-mobile-nav class="block px-3 py-2 rounded-[8px] text-sm text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1B1F26]">Delivery</a>
+        <button type="button" id="mobileRecoverBtn" class="w-full text-left px-3 py-2 rounded-[8px] text-sm text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1B1F26] cursor-pointer">
+          Recover order
         </button>
-      </nav>
+      </div>
     </header>
 
-    <!-- 2. ICONIC FULL-VIEWPORT HERO SECTION -->
     <main>
-    <section class="relative min-h-[90vh] lg:min-h-[92vh] flex flex-col justify-between pt-4 sm:pt-6 pb-8 px-4 sm:px-8 overflow-hidden">
-      <div class="hero-horizon-wrap">
-        <div class="hero-backlight-halo"></div>
-        <div class="horizon-dome-left"></div>
-        <div class="horizon-dome-right"></div>
-        <div class="horizon-dome-center"></div>
-      </div>
-
-      <div class="relative z-10 max-w-7xl mx-auto w-full text-center pt-1 sm:pt-3">
-        <p class="font-mono-code text-[11px] sm:text-xs font-semibold uppercase tracking-[0.38em] text-[#F5F3EF]/90 mb-2 sm:mb-3">
-          U N L O C K &nbsp; R E A D Y &nbsp; C O D E &nbsp; • &nbsp; T E C H I E 0 7
-        </p>
-
-        <h1 class="font-condensed hero-mega-title uppercase leading-none tracking-tight">
-          <span class="text-[#F5F3EF]">PROJ</span><span class="text-[#C8FF00] drop-shadow-[0_0_32px_rgba(200,255,0,0.28)]">ECTS</span>
-        </h1>
-      </div>
-
-      <div class="relative z-20 max-w-7xl mx-auto w-full flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 my-auto">
-        <div class="lg:col-span-3 order-2 lg:order-1 flex justify-center lg:justify-start">
-          <p class="max-w-[250px] text-center lg:text-left text-base sm:text-lg leading-snug font-medium text-[#F5F3EF]/90">
-            Curated source <span class="text-[#C8FF00] font-semibold">projects</span>, <span class="text-[#C8FF00] font-semibold">templates</span>, and <span class="text-[#C8FF00] font-semibold">ready .zips</span> by Techie07 to ship fast.
-          </p>
+      <!-- 2. HERO SECTION -->
+      <section class="relative overflow-x-clip border-b border-[rgba(238,240,245,0.08)]">
+        <div id="heroGlyphContainer" class="absolute inset-0 pointer-events-none hero-glyph-fade hidden sm:block" aria-hidden="true">
+          <canvas id="heroGlyphCanvas" class="w-full h-full block"></canvas>
         </div>
 
-        <div class="lg:col-span-6 order-1 lg:order-2 relative flex items-center justify-center -mt-10 sm:-mt-20 lg:-mt-28">
-          <div id="mascotStageContainer" class="relative w-[300px] h-[320px] sm:w-[390px] sm:h-[410px] lg:w-[440px] lg:h-[450px] flex items-center justify-center">
-            <canvas id="mascotCanvas" class="w-full h-full block"></canvas>
-
-            <svg id="mascotSvgFallback" class="hidden w-full h-full drop-shadow-[0_24px_40px_rgba(0,0,0,0.85)]" viewBox="0 0 360 380" fill="none">
-              <defs>
-                <radialGradient id="frogSkin" cx="42%" cy="30%" r="68%">
-                  <stop offset="0%" stop-color="#D9FF4D"/>
-                  <stop offset="48%" stop-color="#76D615"/>
-                  <stop offset="100%" stop-color="#1E4D05"/>
-                </radialGradient>
-                <radialGradient id="eyeDome" cx="35%" cy="30%" r="70%">
-                  <stop offset="0%" stop-color="#FFFFFF"/>
-                  <stop offset="75%" stop-color="#E4DCD6"/>
-                  <stop offset="100%" stop-color="#9A7E86"/>
-                </radialGradient>
-              </defs>
-              <path d="M105 360 C105 255 128 215 180 215 C232 215 255 255 255 360 Z" fill="url(#frogSkin)"/>
-              <ellipse cx="180" cy="175" rx="82" ry="62" fill="url(#frogSkin)"/>
-              <circle cx="142" cy="118" r="34" fill="url(#frogSkin)"/>
-              <circle cx="218" cy="118" r="34" fill="url(#frogSkin)"/>
-              <circle cx="142" cy="118" r="26" fill="url(#eyeDome)"/>
-              <circle cx="218" cy="118" r="26" fill="url(#eyeDome)"/>
-              <circle cx="145" cy="116" r="14" fill="#13080C"/>
-              <circle cx="215" cy="116" r="14" fill="#13080C"/>
-              <circle cx="139" cy="109" r="5" fill="#FFFFFF"/>
-              <circle cx="209" cy="109" r="5" fill="#FFFFFF"/>
-              <path d="M136 184 Q180 202 224 184" stroke="#1E4D05" stroke-width="4" stroke-linecap="round" fill="none"/>
-              <ellipse cx="170" cy="272" rx="16" ry="26" transform="rotate(-10 170 272)" fill="url(#frogSkin)" stroke="#2F6B09" stroke-width="2"/>
-              <ellipse cx="190" cy="272" rx="16" ry="26" transform="rotate(10 190 272)" fill="url(#frogSkin)" stroke="#2F6B09" stroke-width="2"/>
-            </svg>
-          </div>
-        </div>
-
-        <div class="lg:col-span-3 order-3 flex flex-col items-center lg:items-end">
-          <div class="space-y-4 w-full max-w-[250px]">
-            <div class="flex items-center gap-3.5">
-              <div class="flank-icon-box">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                  <polyline points="2 17 12 22 22 17"></polyline>
-                  <polyline points="2 12 12 17 22 12"></polyline>
-                </svg>
-              </div>
-              <div>
-                <div class="text-sm font-bold text-[#F5F3EF]">Browse</div>
-                <div class="text-xs text-[#F5F3EF]/60 leading-tight">Inspect live trees &amp; file sizes</div>
-              </div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div class="lg:col-span-6 max-w-xl">
+            <div class="inline-flex items-center gap-2 font-mono-code text-xs text-[#8B92A3] mb-4">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#B8F227]" aria-hidden="true"></span>
+              <span>Private R2 archives • Razorpay INR</span>
             </div>
 
-            <div class="flex items-center gap-3.5">
-              <div class="flank-icon-box">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
-                </svg>
-              </div>
-              <div>
-                <div class="text-sm font-bold text-[#F5F3EF]">Pay UPI</div>
-                <div class="text-xs text-[#F5F3EF]/60 leading-tight">Instant Razorpay HMAC check</div>
-              </div>
-            </div>
+            <h1 class="text-[36px] sm:text-[48px] lg:text-[54px] font-medium leading-[1.06] tracking-[-0.025em] text-[#EEF0F5]">
+              Source archives you inspect before paying
+            </h1>
 
-            <div class="flex items-center gap-3.5">
-              <div class="flank-icon-box">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-              </div>
-              <div>
-                <div class="text-sm font-bold text-[#F5F3EF]">Unlock</div>
-                <div class="text-xs text-[#F5F3EF]/60 leading-tight">15-min signed R2 .zip link</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+            <p class="mt-4 text-base sm:text-[18px] leading-[1.6] text-[#A3A9B8] max-w-[34rem]">
+              Techie07 packages production React, Next.js, Python, and full-stack repositories as signed .zip archives. Review folder structures upfront, pay via UPI or cards, and download for 15 minutes.
+            </p>
 
-      <div class="relative z-20 flex flex-wrap items-center justify-center gap-3.5 pt-4">
-        <a href="#projectsSection" class="btn-neon-lime rounded-full px-7 py-3.5 text-sm inline-flex items-center gap-2.5 cursor-pointer">
-          <span>Explore Projects</span>
-          <span class="font-bold">→</span>
-        </a>
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href="#projectsSection"
+                class="btn-primary h-11 px-5 text-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+              >
+                <span>Browse archives</span>
+                ${iconSvg('arrowRight', 'w-4 h-4')}
+              </a>
 
-        <button type="button" id="howItWorksOpenBtn" class="ios-pill-glass rounded-full px-7 py-3.5 text-sm font-semibold text-[#F5F3EF] cursor-pointer">
-          How Unlock Works
-        </button>
-      </div>
-
-      <div class="hero-bottom-vignette"></div>
-    </section>
-
-    <!-- 3. 3D INTERACTIVE COVERFLOW CAROUSEL STAGE -->
-    <section id="stageSection" class="relative z-10 py-14 sm:py-20 px-4 sm:px-8 border-t border-[#F5F3EF]/[0.07]">
-      <div class="max-w-7xl mx-auto">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
-            <span class="font-mono-code text-xs uppercase tracking-[0.25em] text-[#C8FF00]">
-              // FEATURED TECHIE07 DROPS
-            </span>
-            <h2 class="font-condensed text-4xl sm:text-5xl uppercase tracking-tight text-[#F5F3EF] mt-1">
-              3D ARCHIVE <span class="text-[#C8FF00]">STAGE</span>
-            </h2>
-          </div>
-          <p class="text-xs sm:text-sm text-[#F5F3EF]/60 max-w-sm">
-            Drag, use arrow keys, or click side cards to focus. Inspect any <code>.zip</code> directory tree before unlocking.
-          </p>
-        </div>
-
-        <div id="stage3DViewport" class="stage-3d-viewport relative w-full overflow-visible">
-          <div id="stage3DTrack" class="stage-3d-track"></div>
-        </div>
-
-        <div class="mt-4 flex items-center justify-center gap-4">
-          <button type="button" id="carouselPrevBtn" aria-label="Previous Project" class="ios-pill-glass w-10 h-10 rounded-full flex items-center justify-center text-[#F5F3EF] cursor-pointer">←</button>
-          <div id="carouselDots" class="ios-glass rounded-full px-3.5 py-2 flex items-center gap-2"></div>
-          <button type="button" id="carouselNextBtn" aria-label="Next Project" class="ios-pill-glass w-10 h-10 rounded-full flex items-center justify-center text-[#F5F3EF] cursor-pointer">→</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. FILTERABLE PAY-TO-UNLOCK PROJECT GRID -->
-    <section id="projectsSection" class="relative z-10 py-12 sm:py-16 px-4 sm:px-8">
-      <div class="max-w-7xl mx-auto">
-        <div class="ios-glass rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-9">
-          <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-            ${CATEGORIES.map(
-              (cat, i) => `
               <button
                 type="button"
-                data-cat="${cat}"
-                class="filter-chip ${i === 0 ? 'active' : ''} px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer"
+                id="howItWorksOpenBtn"
+                class="btn-secondary h-11 px-5 text-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
               >
-                ${cat}
-              </button>`
-            ).join('')}
-          </div>
-
-          <div class="relative w-full lg:w-80 shrink-0">
-            <svg class="w-4 h-4 text-[#F5F3EF]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input
-              id="projectSearchInput"
-              type="text"
-              placeholder="Search projects, stacks, .zip..."
-              class="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#050606]/75 border border-[#F5F3EF]/14 text-xs sm:text-sm text-[#F5F3EF] placeholder:text-[#F5F3EF]/40 focus:outline-none focus:border-[#C8FF00] transition"
-            />
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between mb-6 px-1">
-          <div class="flex items-center gap-2 font-mono-code text-xs text-[#F5F3EF]/75">
-            <span class="w-2 h-2 rounded-full bg-[#C8FF00]"></span>
-            <span id="gridCountLabel">SHOWING 06 VERIFIED .ZIP DROPS</span>
-          </div>
-          <span class="hidden sm:inline font-mono-code text-[11px] text-[#F5F3EF]/45">
-            INR (₹) • INSTANT UPI / CARD UNLOCK
-          </span>
-        </div>
-
-        <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-
-        <div id="emptyProjectsState" class="hidden ios-glass rounded-3xl p-12 text-center my-6">
-          <p class="font-condensed text-2xl uppercase text-[#F5F3EF]">No matching .zip drops found</p>
-          <p class="text-xs text-[#F5F3EF]/60 mt-1">Reset your filters to view all available Techie07 creator builds.</p>
-          <button type="button" id="resetFiltersBtn" class="mt-4 btn-neon-lime px-6 py-2.5 rounded-full text-xs cursor-pointer">
-            Reset Filters
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. ZERO-LEAK SECURITY ARCHITECTURE STRIP -->
-    <section id="securitySection" class="relative z-10 py-14 px-4 sm:px-8 border-t border-[#F5F3EF]/[0.07]">
-      <div class="max-w-7xl mx-auto ios-glass rounded-3xl p-6 sm:p-10">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
-          <div>
-            <span class="font-mono-code text-xs text-[#C8FF00] uppercase tracking-widest">// ZERO-LEAK ARCHITECTURE</span>
-            <h3 class="font-condensed text-3xl sm:text-4xl uppercase text-[#F5F3EF] mt-1">
-              LOCKED UNTIL <span class="text-[#C8FF00]">VERIFIED</span>
-            </h3>
-            <p class="text-xs sm:text-sm text-[#F5F3EF]/65 mt-2 leading-relaxed">
-              Every <code>.zip</code> resides inside a private Cloudflare R2 bucket. Pre-signed download URLs are minted only after server-side Razorpay HMAC-SHA256 verification.
-            </p>
-            <button type="button" id="securityRecoverBtn" class="mt-4 ios-pill-glass px-4 py-2 rounded-full font-mono-code text-[11px] text-[#C8FF00] cursor-pointer">
-              Recover Order with Receipt Token →
-            </button>
-          </div>
-
-          <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="rounded-2xl p-4 bg-[#050606]/70 border border-[#F5F3EF]/10">
-              <div class="font-mono-code text-xs font-bold text-[#C8FF00] mb-1">01. PRIVATE R2</div>
-              <p class="text-xs text-[#F5F3EF]/70 leading-relaxed">Zero public URLs or static Drive links that can be scraped or leaked.</p>
-            </div>
-            <div class="rounded-2xl p-4 bg-[#050606]/70 border border-[#F5F3EF]/10">
-              <div class="font-mono-code text-xs font-bold text-[#C8FF00] mb-1">02. HMAC-SHA256</div>
-              <p class="text-xs text-[#F5F3EF]/70 leading-relaxed">Constant-time WebCrypto digest verification blocks client callback tampering.</p>
-            </div>
-            <div class="rounded-2xl p-4 bg-[#050606]/70 border border-[#F5F3EF]/10">
-              <div class="font-mono-code text-xs font-bold text-[#C8FF00] mb-1">03. 15-MIN TTL</div>
-              <p class="text-xs text-[#F5F3EF]/70 leading-relaxed">Signed R2 URLs expire in 900s; re-mint up to 5 times via receipt token.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    </main>
-
-    <footer class="relative z-10 border-t border-[#F5F3EF]/[0.07] py-8 px-4 sm:px-8">
-      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#F5F3EF]/50">
-        <div class="flex items-center gap-2.5">
-          <img src="/assets/techie07-logo.png" alt="Techie07" class="w-5 h-5 object-contain" />
-          <span class="font-condensed text-lg text-[#F5F3EF]">TECHIE<span class="text-[#C8FF00]">07</span></span>
-          <span>•</span>
-          <span>Creator Source Code Vault • Built for India UPI &amp; Cards</span>
-        </div>
-        <div class="font-mono-code text-[11px] text-[#C8FF00]/80">
-          CLOUDFLARE R2 PRIVATE BUCKET • HMAC-SHA256 VERIFIED
-        </div>
-      </div>
-    </footer>
-
-    <!-- MODAL 1: LOCKED FILE TREE INSPECTOR -->
-    <div id="treeInspectorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div class="ios-glass-modal rounded-3xl max-w-2xl w-full overflow-hidden animate-modal">
-        <div class="px-6 py-4 border-b border-[#F5F3EF]/12 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="font-mono-code text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#C8FF00]/15 border border-[#C8FF00]/35 text-[#C8FF00] shrink-0">
-              FILE TREE INSPECTOR
-            </span>
-            <h3 id="inspModalTitle" class="font-condensed text-xl uppercase tracking-wide text-[#F5F3EF] truncate">Project Title</h3>
-          </div>
-          <button type="button" id="closeInspectorBtn" class="ios-pill-glass w-8 h-8 rounded-full flex items-center justify-center text-[#F5F3EF] shrink-0 cursor-pointer">✕</button>
-        </div>
-
-        <div class="p-6 max-h-[75vh] overflow-y-auto space-y-5">
-          <div class="rounded-2xl p-3.5 bg-[#050606]/75 border border-[#F5F3EF]/12 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 text-xs text-[#F5F3EF]/85">
-              <span class="text-[#C8FF00] font-bold">🔒</span>
-              <span>Payload locked prior to payment. Inspect complete manifest &amp; file sizes below.</span>
-            </div>
-            <span id="inspModalSize" class="font-mono-code text-xs text-[#C8FF00] shrink-0">24.6 MB</span>
-          </div>
-
-          <div id="inspModalTags" class="flex flex-wrap gap-2"></div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="font-mono-code text-[11px] uppercase tracking-wider text-[#F5F3EF]/55">INTERNAL ARCHIVE STRUCTURE</span>
-              <span id="inspModalFilename" class="font-mono-code text-xs text-[#C8FF00]">project.zip</span>
-            </div>
-            <div id="inspModalTreeList" class="rounded-2xl bg-[#050606]/90 border border-[#F5F3EF]/12 p-4 font-mono-code text-xs space-y-2 overflow-x-auto"></div>
-          </div>
-        </div>
-
-        <div class="px-6 py-4 border-t border-[#F5F3EF]/12 bg-[#050606]/60 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div class="flex items-baseline gap-2">
-            <span id="inspModalPrice" class="font-mono-code text-2xl font-bold text-[#F5F3EF]">₹299</span>
-            <span class="font-mono-code text-[11px] text-[#F5F3EF]/50">INR • INSTANT .ZIP UNLOCK</span>
-          </div>
-          <button type="button" id="inspModalCtaBtn" class="w-full sm:w-auto btn-neon-lime px-6 py-2.5 rounded-full text-xs sm:text-sm cursor-pointer">
-            Buy &amp; Unlock
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODAL 2: RAZORPAY INDIA CHECKOUT & REAL WORKER VERIFICATION -->
-    <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div class="ios-glass-modal rounded-3xl max-w-md w-full overflow-hidden animate-modal">
-        <div class="px-6 py-4 border-b border-[#F5F3EF]/12 flex items-start justify-between gap-3 bg-[#F5F3EF]/[0.03]">
-          <div>
-            <div class="flex items-center gap-2">
-              <img src="/assets/techie07-logo.png" alt="Techie07" class="w-4 h-4 object-contain" />
-              <span class="font-mono-code text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#C8FF00]/15 text-[#C8FF00] border border-[#C8FF00]/30">
-                TECHIE07 • RAZORPAY CHECKOUT
-              </span>
-            </div>
-            <h3 id="chkProjectTitle" class="font-bold text-base text-[#F5F3EF] mt-1.5">Project Name</h3>
-            <p id="chkFileInfo" class="font-mono-code text-[11px] text-[#F5F3EF]/55 mt-0.5">archive.zip • 18.2 MB</p>
-          </div>
-          <div class="text-right shrink-0">
-            <button type="button" id="closeCheckoutBtn" class="ios-pill-glass w-8 h-8 rounded-full inline-flex items-center justify-center text-[#F5F3EF] cursor-pointer">✕</button>
-            <div id="chkAmountHeader" class="font-mono-code text-xl font-bold text-[#C8FF00] mt-1">₹299</div>
-          </div>
-        </div>
-
-        <div id="chkStepPay" class="p-6 space-y-4">
-          <div id="chkErrorBanner" class="hidden rounded-2xl p-3 bg-red-500/15 border border-red-400/40 text-xs text-red-200"></div>
-
-          <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-[#050606]/75 border border-[#F5F3EF]/12">
-            <button type="button" id="tabBtn-upi" class="py-2 rounded-xl text-xs font-bold bg-[#C8FF00] text-[#050606] transition cursor-pointer">UPI / QR</button>
-            <button type="button" id="tabBtn-card" class="py-2 rounded-xl text-xs font-semibold text-[#F5F3EF]/65 hover:text-[#F5F3EF] transition cursor-pointer">Cards</button>
-            <button type="button" id="tabBtn-net" class="py-2 rounded-xl text-xs font-semibold text-[#F5F3EF]/65 hover:text-[#F5F3EF] transition cursor-pointer">Netbanking</button>
-          </div>
-
-          <div id="tabPanel-upi" class="space-y-3">
-            <div class="rounded-2xl p-4 bg-[#050606]/80 border border-[#F5F3EF]/12 flex items-center gap-4">
-              <div class="p-2 rounded-xl bg-[#F5F3EF] shrink-0">
-                <svg class="w-18 h-18 text-[#050606]" viewBox="0 0 100 100" fill="currentColor">
-                  <rect x="6" y="6" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
-                  <rect x="13" y="13" width="12" height="12" rx="1"/>
-                  <rect x="68" y="6" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
-                  <rect x="75" y="13" width="12" height="12" rx="1"/>
-                  <rect x="6" y="68" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
-                  <rect x="13" y="75" width="12" height="12" rx="1"/>
-                  <rect x="41" y="41" width="18" height="18" rx="4" fill="#050606"/>
-                  <circle cx="50" cy="50" r="4.5" fill="#C8FF00"/>
-                  <rect x="42" y="8" width="6" height="12"/>
-                  <rect x="8" y="42" width="12" height="6"/>
-                  <rect x="66" y="42" width="12" height="6"/>
-                  <rect x="42" y="66" width="8" height="14"/>
-                  <rect x="72" y="72" width="14" height="14"/>
-                </svg>
-              </div>
-              <div class="space-y-1">
-                <div class="flex flex-wrap gap-1.5">
-                  <span class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[#F5F3EF]/10 text-[#F5F3EF]">GPay</span>
-                  <span class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[#F5F3EF]/10 text-[#F5F3EF]">PhonePe</span>
-                  <span class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[#F5F3EF]/10 text-[#F5F3EF]">Paytm</span>
-                </div>
-                <p class="text-xs font-semibold text-[#F5F3EF]">Instant UPI / Razorpay Order</p>
-                <p class="text-[11px] text-[#F5F3EF]/55">Price verified server-side in INR.</p>
-              </div>
-            </div>
-            <div>
-              <label class="block font-mono-code text-[11px] text-[#F5F3EF]/60 mb-1">BUYER EMAIL (FOR RECEIPT REFERENCE)</label>
-              <input id="chkBuyerEmail" type="email" placeholder="dev@techie07.in" class="w-full px-3.5 py-2.5 rounded-xl bg-[#050606]/85 border border-[#F5F3EF]/15 font-mono-code text-xs text-[#F5F3EF] focus:outline-none focus:border-[#C8FF00]" />
-            </div>
-          </div>
-
-          <div id="tabPanel-card" class="hidden space-y-3">
-            <div>
-              <label class="block font-mono-code text-[11px] text-[#F5F3EF]/60 mb-1">CARD NETWORK</label>
-              <div class="px-3.5 py-2.5 rounded-xl bg-[#050606]/85 border border-[#F5F3EF]/15 font-mono-code text-xs text-[#F5F3EF]/80">
-                RuPay • Visa • Mastercard • Amex (Processed via Razorpay)
-              </div>
-            </div>
-          </div>
-
-          <div id="tabPanel-net" class="hidden grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center gap-2 p-3 rounded-xl bg-[#050606]/80 border border-[#C8FF00]/50 text-[#F5F3EF] cursor-pointer">
-              <input type="radio" name="bankChoice" checked class="accent-[#C8FF00]" /> HDFC Bank
-            </label>
-            <label class="flex items-center gap-2 p-3 rounded-xl bg-[#050606]/80 border border-[#F5F3EF]/12 text-[#F5F3EF] cursor-pointer">
-              <input type="radio" name="bankChoice" class="accent-[#C8FF00]" /> ICICI Bank
-            </label>
-            <label class="flex items-center gap-2 p-3 rounded-xl bg-[#050606]/80 border border-[#F5F3EF]/12 text-[#F5F3EF] cursor-pointer">
-              <input type="radio" name="bankChoice" class="accent-[#C8FF00]" /> SBI Online
-            </label>
-            <label class="flex items-center gap-2 p-3 rounded-xl bg-[#050606]/80 border border-[#F5F3EF]/12 text-[#F5F3EF] cursor-pointer">
-              <input type="radio" name="bankChoice" class="accent-[#C8FF00]" /> Axis Bank
-            </label>
-          </div>
-
-          <button type="button" id="chkPaySubmitBtn" class="w-full btn-neon-lime py-3.5 px-5 rounded-full text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
-            <span id="chkSubmitLabel">Pay ₹299 &amp; Unlock .ZIP →</span>
-          </button>
-        </div>
-
-        <div id="chkStepVerify" class="hidden p-8 text-center space-y-4">
-          <div class="w-14 h-14 rounded-full border-2 border-[#C8FF00]/25 border-t-[#C8FF00] mx-auto spin-loader"></div>
-          <div>
-            <p id="verifyHeadline" class="font-bold text-base text-[#F5F3EF]">Verifying HMAC-SHA256 Signature...</p>
-            <p id="verifySubline" class="font-mono-code text-xs text-[#C8FF00] mt-1">Validating Razorpay payment_id &amp; order_id</p>
-          </div>
-          <div class="rounded-2xl bg-[#050606]/85 border border-[#F5F3EF]/12 p-3.5 font-mono-code text-[11px] text-left space-y-1 text-[#F5F3EF]/70">
-            <div>ORDER_ID : <span id="verifyOrderTag" class="text-[#F5F3EF]">order_T07...</span></div>
-            <div>BUCKET   : <span class="text-[#F5F3EF]">r2://techie07-private-archives</span></div>
-            <div>TTL      : <span class="text-[#C8FF00]">900 SECONDS (15:00)</span></div>
-          </div>
-        </div>
-
-        <div id="chkStepSuccess" class="hidden p-6 space-y-4">
-          <div class="rounded-2xl p-4 bg-[#C8FF00]/12 border border-[#C8FF00]/40 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-mono-code text-xs font-bold text-[#C8FF00]">● HMAC-SHA256 VERIFIED</span>
-              <span class="font-mono-code text-[11px] text-[#F5F3EF]/75">UNLOCKED</span>
-            </div>
-            <p class="text-xs text-[#F5F3EF]/85 leading-relaxed">
-              Your signed download URL is active and saved in your <strong>Unlocked Vault</strong>.
-            </p>
-          </div>
-
-          <div class="rounded-2xl bg-[#050606]/85 border border-[#F5F3EF]/12 p-3.5 space-y-2">
-            <div class="flex items-center justify-between font-mono-code text-xs">
-              <span class="text-[#F5F3EF]/60">SIGNED URL EXPIRES IN:</span>
-              <span id="signedCountdownText" class="font-bold text-[#C8FF00] bg-[#C8FF00]/15 px-2.5 py-0.5 rounded-full">15:00</span>
-            </div>
-            <div id="signedUrlDisplay" class="font-mono-code text-[11px] text-[#F5F3EF]/80 truncate bg-[#F5F3EF]/[0.04] px-3 py-2 rounded-xl border border-[#F5F3EF]/10"></div>
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <span class="font-mono-code text-[10px] text-[#F5F3EF]/55 truncate">
-                RECOVERY TOKEN: <strong id="chkReceiptTokenText" class="text-[#F5F3EF]">t07_rcpt_...</strong>
-              </span>
-              <button type="button" id="copyReceiptTokenBtn" class="ios-pill-glass px-2.5 py-1 rounded-full font-mono-code text-[10px] text-[#C8FF00] shrink-0 cursor-pointer">
-                Copy
+                <span>How delivery works</span>
               </button>
             </div>
           </div>
 
-          <button type="button" id="downloadRealZipBtn" class="w-full btn-neon-lime py-3.5 px-5 rounded-full text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
-            <span id="downloadRealZipLabel">Download .ZIP Archive ↓</span>
+          <!-- Live Interactive Product Workbench Preview -->
+          <div class="lg:col-span-6">
+            <div class="surface-panel rounded-[16px] overflow-hidden">
+              <div class="bg-[#090A0C] px-4 py-2.5 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between gap-3">
+                <div id="heroPreviewTabs" class="flex flex-wrap items-center gap-1"></div>
+                <span class="font-mono-code text-[11px] text-[#8B92A3] hidden sm:inline whitespace-nowrap shrink-0">Live manifest</span>
+              </div>
+
+              <div class="p-5 space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <h2 id="heroPreviewTitle" class="text-base font-medium text-[#EEF0F5] leading-6">Archive Title</h2>
+                    <p id="heroPreviewMeta" class="font-mono-code tabular-nums text-xs text-[#8B92A3] mt-0.5">v1.0 • 7.6 MB</p>
+                  </div>
+                  <span id="heroPreviewStatus" class="font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] surface-inset text-[#8B92A3] inline-flex items-center gap-1.5 shrink-0">
+                    ${iconSvg('lock', 'w-3 h-3')}
+                    <span>Sealed</span>
+                  </span>
+                </div>
+
+                <div id="heroPreviewTree" class="rounded-[8px] surface-inset px-3.5 py-2.5 font-mono-code text-xs space-y-1.5"></div>
+
+                <div class="rounded-[8px] surface-inset px-3.5 py-3 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2 font-mono-code text-xs text-[#A3A9B8]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A] shrink-0" aria-hidden="true"></span>
+                    <span>R2 signed link • 900s TTL</span>
+                  </div>
+
+                  <div class="flex items-center gap-2 ml-auto">
+                    <button
+                      type="button"
+                      id="heroPreviewInspectBtn"
+                      class="btn-secondary h-8 px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    >
+                      ${iconSvg('folderTree', 'w-3.5 h-3.5')}
+                      <span>Inspect</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="heroPreviewBuyBtn"
+                      class="btn-primary h-8 px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    >
+                      <span>Buy • ₹1</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INTERACTIVE ARCHIVE SHOWCASE -->
+      <section id="stageSection" class="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-[rgba(238,240,245,0.08)] overflow-x-clip">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <div class="font-mono-code text-xs text-[#8B92A3]">Showcase</div>
+              <h2 class="text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#EEF0F5] mt-1">
+                Inspect every release
+              </h2>
+            </div>
+            <p class="text-sm text-[#A3A9B8] max-w-md leading-6">
+              Drag, press left or right arrow keys, or pick a card to inspect key repository files before checkout.
+            </p>
+          </div>
+
+          <div id="stage3DViewport" class="stage-viewport relative w-full">
+            <div id="stage3DTrack" class="stage-track"></div>
+          </div>
+
+          <div class="mt-6 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              id="carouselPrevBtn"
+              aria-label="Previous project"
+              class="btn-secondary w-9 h-9 inline-flex items-center justify-center cursor-pointer"
+            >
+              ${iconSvg('arrowLeft', 'w-4 h-4')}
+            </button>
+            <div id="carouselDots" class="surface-card rounded-[8px] px-3 py-2 flex items-center gap-2"></div>
+            <button
+              type="button"
+              id="carouselNextBtn"
+              aria-label="Next project"
+              class="btn-secondary w-9 h-9 inline-flex items-center justify-center cursor-pointer"
+            >
+              ${iconSvg('arrowRight', 'w-4 h-4')}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. FILTERABLE PROJECT CATALOG -->
+      <section id="projectsSection" class="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+          <div class="surface-card rounded-[12px] p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div id="categoryFilterBar" class="flex flex-wrap items-center gap-1.5">
+              ${CATEGORIES.map(
+                (cat, i) => `
+                <button
+                  type="button"
+                  data-cat="${cat}"
+                  class="filter-tab ${i === 0 ? 'active' : ''} h-9 px-3.5 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer shrink-0"
+                >
+                  ${cat}
+                </button>`
+              ).join('')}
+            </div>
+
+            <div class="relative w-full md:w-72 shrink-0">
+              <span class="text-[#8B92A3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none inline-flex">
+                ${iconSvg('search', 'w-4 h-4')}
+              </span>
+              <input
+                id="projectSearchInput"
+                type="text"
+                aria-label="Search archives"
+                placeholder="Search"
+                class="w-full h-9 pl-9 pr-3 rounded-[8px] bg-[#090A0C] border border-[rgba(238,240,245,0.08)] text-sm text-[#EEF0F5] placeholder:text-[#8B92A3] focus:border-[#B8F227] transition-colors"
+              />
+            </div>
+          </div>
+
+          <div class="mt-6 mb-5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-mono-code tabular-nums text-xs text-[#A3A9B8]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#B8F227]" aria-hidden="true"></span>
+              <span id="gridCountLabel">7 curated archives</span>
+            </div>
+            <span class="font-mono-code text-xs text-[#8B92A3]">
+              INR pricing • Razorpay UPI &amp; cards
+            </span>
+          </div>
+
+          <div id="spotlightContainer" class="mb-6 hidden"></div>
+
+          <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+          <div id="emptyProjectsState" class="hidden surface-card rounded-[16px] p-10 text-center my-6">
+            <p class="text-lg font-medium text-[#EEF0F5]">No matching archives found</p>
+            <p class="text-sm text-[#A3A9B8] mt-1">Clear your category or search filter to list all repositories.</p>
+            <button type="button" id="resetFiltersBtn" class="mt-5 btn-primary h-9 px-4 text-xs cursor-pointer">
+              Reset filters
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PRIVATE DELIVERY ARCHITECTURE -->
+      <section id="securitySection" class="relative pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto surface-card rounded-[16px] p-6 sm:p-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start lg:items-center">
+            <div class="lg:col-span-4 space-y-3">
+              <div class="font-mono-code text-xs text-[#8B92A3]">Private delivery</div>
+              <h2 class="text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#EEF0F5]">
+                Locked until verified
+              </h2>
+              <p class="text-sm text-[#A3A9B8] leading-6">
+                Every .zip archive stays inside a private Cloudflare R2 bucket. Signed URLs are minted only after server-side Razorpay HMAC-SHA256 verification.
+              </p>
+              <div class="pt-1">
+                <button
+                  type="button"
+                  id="securityRecoverBtn"
+                  class="btn-secondary h-9 px-4 text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer"
+                >
+                  ${iconSvg('keyRound', 'w-4 h-4 text-[#A3A9B8]')}
+                  <span>Recover with receipt token</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="rounded-[12px] p-5 surface-inset space-y-2.5">
+                <div class="flex items-center gap-2.5 text-[#EEF0F5]">
+                  ${iconSvg('lock', 'w-4 h-4 text-[#B8F227]')}
+                  <span class="text-sm font-medium">Private R2 bucket</span>
+                </div>
+                <p class="text-xs text-[#A3A9B8] leading-5">No public object URLs or static links exposed anywhere in client code.</p>
+              </div>
+
+              <div class="rounded-[12px] p-5 surface-inset space-y-2.5">
+                <div class="flex items-center gap-2.5 text-[#EEF0F5]">
+                  ${iconSvg('shieldCheck', 'w-4 h-4 text-[#B8F227]')}
+                  <span class="text-sm font-medium">HMAC-SHA256 check</span>
+                </div>
+                <p class="text-xs text-[#A3A9B8] leading-5">Constant-time WebCrypto verification prevents tampered payment callbacks.</p>
+              </div>
+
+              <div class="rounded-[12px] p-5 surface-inset space-y-2.5">
+                <div class="flex items-center gap-2.5 text-[#EEF0F5]">
+                  ${iconSvg('clock', 'w-4 h-4 text-[#B8F227]')}
+                  <span class="text-sm font-medium">15-minute signed link</span>
+                </div>
+                <p class="text-xs text-[#A3A9B8] leading-5">Links expire in 900s and can be re-minted up to 5 times via receipt token.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-[rgba(238,240,245,0.08)] py-8 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#8B92A3]">
+        <div class="flex items-center gap-2.5">
+          <img src="/assets/techie07-logo.png" alt="Techie07" width="20" height="20" class="w-5 h-5 object-contain" />
+          <span class="text-sm font-medium text-[#EEF0F5]">Techie07</span>
+          <span>• Source code archives for India UPI &amp; cards</span>
+        </div>
+        <div class="font-mono-code text-xs text-[#8B92A3]">
+          Private Cloudflare R2 • Razorpay HMAC-SHA256
+        </div>
+      </div>
+    </footer>
+
+    <!-- MODAL 1: FILE TREE INSPECTOR -->
+    <div id="treeInspectorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+      <div class="surface-panel rounded-[16px] max-w-2xl w-full overflow-hidden animate-panel">
+        <div class="px-5 py-4 border-b border-[rgba(238,240,245,0.08)] flex items-start justify-between gap-3">
+          <div class="min-w-0 space-y-1">
+            <div class="font-mono-code text-xs text-[#8B92A3]">Archive manifest</div>
+            <h3 id="inspModalTitle" class="text-lg sm:text-xl font-medium text-[#EEF0F5] leading-7">Project Title</h3>
+          </div>
+          <button type="button" id="closeInspectorBtn" aria-label="Close inspector" class="btn-secondary w-8 h-8 inline-flex items-center justify-center shrink-0 cursor-pointer">
+            ${iconSvg('x', 'w-4 h-4')}
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 max-h-[70vh] overflow-y-auto space-y-5">
+          <div class="rounded-[12px] p-3.5 surface-inset flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 text-xs text-[#A3A9B8]">
+              ${iconSvg('lock', 'w-4 h-4 text-[#8B92A3] shrink-0')}
+              <span>Archive sealed until payment verifies. Key repository files shown below.</span>
+            </div>
+            <span id="inspModalSize" class="font-mono-code tabular-nums text-xs text-[#EEF0F5] shrink-0">v3.4 • 24.6 MB</span>
+          </div>
+
+          <div id="inspModalTags" class="flex flex-wrap gap-1.5"></div>
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-medium text-[#A3A9B8]">Key archive entries</span>
+              <span id="inspModalFilename" class="font-mono-code text-xs text-[#8B92A3] break-all">project.zip</span>
+            </div>
+            <div id="inspModalTreeList" class="rounded-[12px] surface-inset p-4 font-mono-code text-xs overflow-x-auto"></div>
+          </div>
+        </div>
+
+        <div class="px-5 py-4 border-t border-[rgba(238,240,245,0.08)] bg-[#090A0C] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex items-baseline gap-2">
+            <span id="inspModalPrice" class="font-mono-code tabular-nums text-xl font-medium text-[#EEF0F5]">₹499</span>
+            <span class="font-mono-code text-xs text-[#8B92A3]">INR license</span>
+          </div>
+          <button type="button" id="inspModalCtaBtn" class="w-full sm:w-auto btn-primary h-10 px-5 text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+            <span>Buy archive</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 2: RAZORPAY CHECKOUT & WORKER VERIFICATION -->
+    <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+      <div class="surface-panel rounded-[16px] max-w-md w-full overflow-hidden animate-panel">
+        <div class="px-5 py-4 border-b border-[rgba(238,240,245,0.08)] flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="inline-flex items-center gap-2 font-mono-code text-xs text-[#8B92A3]">
+              <img src="/assets/techie07-logo.png" alt="Techie07" width="14" height="14" class="w-3.5 h-3.5 object-contain" />
+              <span>Razorpay checkout</span>
+            </div>
+            <h3 id="chkProjectTitle" class="font-medium text-base text-[#EEF0F5] mt-1 leading-6">Project Name</h3>
+            <p id="chkFileInfo" class="font-mono-code tabular-nums text-xs text-[#8B92A3] mt-0.5 break-all">archive.zip • 18.2 MB</p>
+          </div>
+          <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
+            <button type="button" id="closeCheckoutBtn" aria-label="Close checkout" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer">
+              ${iconSvg('x', 'w-4 h-4')}
+            </button>
+            <div id="chkAmountHeader" class="font-mono-code tabular-nums text-lg font-medium text-[#EEF0F5]">₹499</div>
+          </div>
+        </div>
+
+        <div id="chkStepPay" class="p-5 sm:p-6 space-y-4">
+          <div id="chkErrorBanner" class="hidden rounded-[8px] p-3 bg-[#E5484D]/12 border border-[#E5484D]/35 text-xs text-[#EEF0F5]"></div>
+
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-[10px] surface-inset">
+            <button type="button" id="tabBtn-upi" class="py-2 rounded-[6px] text-xs font-medium bg-[#EEF0F5] text-[#090A0C] transition-colors cursor-pointer">UPI / QR</button>
+            <button type="button" id="tabBtn-card" class="py-2 rounded-[6px] text-xs font-medium text-[#A3A9B8] hover:text-[#EEF0F5] transition-colors cursor-pointer">Cards</button>
+            <button type="button" id="tabBtn-net" class="py-2 rounded-[6px] text-xs font-medium text-[#A3A9B8] hover:text-[#EEF0F5] transition-colors cursor-pointer">Netbanking</button>
+          </div>
+
+          <div id="tabPanel-upi" class="space-y-3">
+            <div class="rounded-[12px] p-4 surface-inset space-y-1.5">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[4px] bg-[#1B1F26] text-[#EEF0F5]">GPay</span>
+                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[4px] bg-[#1B1F26] text-[#EEF0F5]">PhonePe</span>
+                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[4px] bg-[#1B1F26] text-[#EEF0F5]">Paytm</span>
+              </div>
+              <p class="text-xs font-medium text-[#EEF0F5] pt-1">UPI collect or QR via Razorpay</p>
+              <p class="text-xs text-[#8B92A3]">Canonical INR total verified on the Cloudflare Worker.</p>
+            </div>
+            <div>
+              <label for="chkBuyerEmail" class="block text-xs text-[#A3A9B8] mb-1.5">Buyer email (optional receipt)</label>
+              <input id="chkBuyerEmail" type="email" placeholder="name@domain.com" class="w-full h-10 px-3 rounded-[8px] bg-[#090A0C] border border-[rgba(238,240,245,0.12)] font-mono-code text-xs text-[#EEF0F5] placeholder:text-[#8B92A3] focus:border-[#B8F227]" />
+            </div>
+          </div>
+
+          <div id="tabPanel-card" class="hidden space-y-2">
+            <div class="rounded-[12px] p-4 surface-inset text-xs text-[#A3A9B8] leading-5">
+              RuPay, Visa, Mastercard, and Amex debit or credit cards processed through Razorpay Checkout.
+            </div>
+          </div>
+
+          <div id="tabPanel-net" class="hidden grid grid-cols-2 gap-2 text-xs">
+            <label class="flex items-center gap-2 p-3 rounded-[8px] surface-inset text-[#EEF0F5] cursor-pointer">
+              <input type="radio" name="bankChoice" checked class="accent-[#B8F227]" /> HDFC Bank
+            </label>
+            <label class="flex items-center gap-2 p-3 rounded-[8px] surface-inset text-[#EEF0F5] cursor-pointer">
+              <input type="radio" name="bankChoice" class="accent-[#B8F227]" /> ICICI Bank
+            </label>
+            <label class="flex items-center gap-2 p-3 rounded-[8px] surface-inset text-[#EEF0F5] cursor-pointer">
+              <input type="radio" name="bankChoice" class="accent-[#B8F227]" /> SBI Online
+            </label>
+            <label class="flex items-center gap-2 p-3 rounded-[8px] surface-inset text-[#EEF0F5] cursor-pointer">
+              <input type="radio" name="bankChoice" class="accent-[#B8F227]" /> Axis Bank
+            </label>
+          </div>
+
+          <button type="button" id="chkPaySubmitBtn" class="w-full btn-primary h-11 px-5 text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+            <span id="chkSubmitLabel">Pay ₹499 via Razorpay</span>
+          </button>
+        </div>
+
+        <div id="chkStepVerify" class="hidden p-6 sm:p-8 text-center space-y-4">
+          <div class="w-10 h-10 rounded-full border-2 border-[rgba(238,240,245,0.14)] border-t-[#B8F227] mx-auto spin-loader"></div>
+          <div>
+            <p id="verifyHeadline" class="font-medium text-base text-[#EEF0F5]">Verifying HMAC-SHA256 digest</p>
+            <p id="verifySubline" class="font-mono-code text-xs text-[#A3A9B8] mt-1">Checking order signature against D1 ledger</p>
+          </div>
+          <div class="rounded-[12px] surface-inset p-3.5 font-mono-code text-xs text-left space-y-1 text-[#A3A9B8]">
+            <div>Order  : <span id="verifyOrderTag" class="text-[#EEF0F5]">Pending</span></div>
+            <div>Bucket : <span class="text-[#EEF0F5]">r2://techie07-private-archives</span></div>
+            <div>TTL    : <span class="text-[#B8F227]">900s (15:00)</span></div>
+          </div>
+        </div>
+
+        <div id="chkStepSuccess" class="hidden p-5 sm:p-6 space-y-4">
+          <div class="rounded-[12px] p-4 bg-[#1B1F26] border border-[#4CC38A]/35 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-code text-xs font-medium text-[#EEF0F5] inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span>
+                <span>Signature verified</span>
+              </span>
+              <span class="font-mono-code text-xs text-[#8B92A3]">Unlocked</span>
+            </div>
+            <p class="text-xs text-[#A3A9B8] leading-5">
+              Signed download active and stored in your browser Vault.
+            </p>
+          </div>
+
+          <div class="rounded-[12px] surface-inset p-4 space-y-2.5">
+            <div class="flex items-center justify-between font-mono-code text-xs">
+              <span class="text-[#8B92A3]">Link expires in</span>
+              <span id="signedCountdownText" class="tabular-nums font-medium text-[#B8F227]">15:00</span>
+            </div>
+            <div id="signedUrlDisplay" class="font-mono-code text-[11px] text-[#A3A9B8] truncate bg-[#13161B] px-3 py-2 rounded-[6px] border border-[rgba(238,240,245,0.08)]"></div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="font-mono-code text-[11px] text-[#8B92A3] truncate">
+                Token: <strong id="chkReceiptTokenText" class="text-[#EEF0F5] font-medium">...</strong>
+              </span>
+              <button type="button" id="copyReceiptTokenBtn" class="btn-secondary h-7 px-2.5 text-[11px] inline-flex items-center gap-1 shrink-0 cursor-pointer">
+                ${iconSvg('copy', 'w-3 h-3')}
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" id="downloadRealZipBtn" class="w-full btn-primary h-11 px-5 text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+            ${iconSvg('download', 'w-4 h-4')}
+            <span id="downloadRealZipLabel">Download .zip archive</span>
           </button>
 
           <div class="flex items-center justify-between gap-2">
-            <button type="button" id="chkViewReceiptBtn" class="ios-pill-glass px-4 py-2 rounded-full font-mono-code text-[11px] text-[#F5F3EF] cursor-pointer">
-              View Payment Receipt
+            <button type="button" id="chkViewReceiptBtn" class="btn-secondary h-9 px-3.5 text-xs inline-flex items-center gap-1.5 cursor-pointer">
+              ${iconSvg('receipt', 'w-3.5 h-3.5')}
+              <span>View receipt</span>
             </button>
-            <button type="button" id="chkContinueBrowsingBtn" class="py-1.5 font-mono-code text-[11px] text-[#F5F3EF]/55 hover:text-[#F5F3EF] cursor-pointer">
-              CONTINUE BROWSING →
+            <button type="button" id="chkContinueBrowsingBtn" class="text-xs text-[#A3A9B8] hover:text-[#EEF0F5] cursor-pointer">
+              Continue browsing
             </button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- MODAL 3: HOW UNLOCK WORKS -->
-    <div id="howItWorksModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div class="ios-glass-modal rounded-3xl max-w-lg w-full overflow-hidden animate-modal">
-        <div class="px-6 py-4 border-b border-[#F5F3EF]/12 flex items-center justify-between">
-          <span class="font-condensed text-2xl uppercase text-[#F5F3EF]">HOW PAY-TO-UNLOCK <span class="text-[#C8FF00]">WORKS</span></span>
-          <button type="button" id="closeHowItWorksBtn" class="ios-pill-glass w-8 h-8 rounded-full flex items-center justify-center text-[#F5F3EF] cursor-pointer">✕</button>
-        </div>
-        <div class="p-6 space-y-4 text-xs sm:text-sm text-[#F5F3EF]/80">
-          <div class="rounded-2xl p-4 bg-[#050606]/75 border border-[#F5F3EF]/10">
-            <div class="font-mono-code text-xs font-bold text-[#C8FF00] mb-1">STEP 1 — INSPECT TREE FREE</div>
-            <p>Verify the exact folder layout, <code>package.json</code> dependencies, and <code>.env.example</code> keys before paying.</p>
-          </div>
-          <div class="rounded-2xl p-4 bg-[#050606]/75 border border-[#F5F3EF]/10">
-            <div class="font-mono-code text-xs font-bold text-[#C8FF00] mb-1">STEP 2 — INSTANT UPI / CARD CHECKOUT</div>
-            <p>Pay in INR via GPay, PhonePe, Paytm, or Cards. Our Cloudflare Worker validates the Razorpay HMAC-SHA256 signature.</p>
-          </div>
-          <div class="rounded-2xl p-4 bg-[#050606]/75 border border-[#F5F3EF]/10">
-            <div class="font-mono-code text-xs font-bold text-[#C8FF00] mb-1">STEP 3 — 15-MIN SIGNED .ZIP + RECOVERY TOKEN</div>
-            <p>Download immediately via private R2 signed URL and save your <code>receipt_token</code> to re-mint links on any device (max 5 downloads).</p>
-          </div>
-          <button type="button" id="howItWorksDoneBtn" class="w-full btn-neon-lime py-3 rounded-full text-xs sm:text-sm cursor-pointer">
-            Got It — Browse Projects →
+    <!-- MODAL 3: HOW DELIVERY WORKS -->
+    <div id="howItWorksModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+      <div class="surface-panel rounded-[16px] max-w-lg w-full overflow-hidden animate-panel">
+        <div class="px-5 py-4 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between">
+          <span class="text-lg font-medium text-[#EEF0F5]">How delivery works</span>
+          <button type="button" id="closeHowItWorksBtn" aria-label="Close modal" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer">
+            ${iconSvg('x', 'w-4 h-4')}
           </button>
         </div>
+        <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm text-[#A3A9B8]">
+          <div class="rounded-[12px] p-4 surface-inset space-y-1">
+            <div class="font-mono-code text-xs text-[#EEF0F5]">1. Inspect directory tree</div>
+            <p class="leading-5">Review project folders, config files, and dependencies before starting checkout.</p>
+          </div>
+          <div class="rounded-[12px] p-4 surface-inset space-y-1">
+            <div class="font-mono-code text-xs text-[#EEF0F5]">2. Pay via Razorpay INR</div>
+            <p class="leading-5">Complete payment with GPay, PhonePe, Paytm, cards, or netbanking. The Worker verifies the HMAC-SHA256 signature server-side.</p>
+          </div>
+          <div class="rounded-[12px] p-4 surface-inset space-y-1">
+            <div class="font-mono-code text-xs text-[#EEF0F5]">3. Mint 15-minute signed .zip</div>
+            <p class="leading-5">Download directly from private Cloudflare R2 and save your receipt token to recover links across devices (up to 5 downloads).</p>
+          </div>
+          <div class="pt-2">
+            <button type="button" id="howItWorksDoneBtn" class="w-full btn-primary h-10 px-4 text-sm cursor-pointer">
+              Done
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- MODAL 4: CROSS-DEVICE RECEIPT TOKEN RECOVERY -->
-    <div id="recoveryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div class="ios-glass-modal rounded-3xl max-w-md w-full overflow-hidden animate-modal">
-        <div class="px-6 py-4 border-b border-[#F5F3EF]/12 flex items-center justify-between">
-          <span class="font-condensed text-2xl uppercase text-[#F5F3EF]">RECOVER <span class="text-[#C8FF00]">DOWNLOAD</span></span>
-          <button type="button" id="closeRecoveryBtn" class="ios-pill-glass w-8 h-8 rounded-full flex items-center justify-center text-[#F5F3EF] cursor-pointer">✕</button>
+    <!-- MODAL 4: RECEIPT RECOVERY -->
+    <div id="recoveryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+      <div class="surface-panel rounded-[16px] max-w-md w-full overflow-hidden animate-panel">
+        <div class="px-5 py-4 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between">
+          <span class="text-lg font-medium text-[#EEF0F5]">Recover download</span>
+          <button type="button" id="closeRecoveryBtn" aria-label="Close recovery modal" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer">
+            ${iconSvg('x', 'w-4 h-4')}
+          </button>
         </div>
-        <div class="p-6 space-y-4">
-          <p class="text-xs text-[#F5F3EF]/75 leading-relaxed">
-            Switched devices or cleared browser storage? Paste your Techie07 <code>receipt_token</code> to mint a fresh 15-minute signed R2 URL.
+        <div class="p-5 sm:p-6 space-y-4">
+          <p class="text-xs sm:text-sm text-[#A3A9B8] leading-5">
+            Switched browsers or cleared local storage? Enter your Techie07 receipt token to mint a new 15-minute signed R2 URL.
           </p>
-          <div id="recoveryErrorMsg" class="hidden rounded-xl p-3 bg-red-500/15 border border-red-400/40 text-xs text-red-200"></div>
+          <div id="recoveryErrorMsg" class="hidden rounded-[8px] p-3 bg-[#E5484D]/12 border border-[#E5484D]/35 text-xs text-[#EEF0F5]"></div>
           <div>
-            <label class="block font-mono-code text-[11px] text-[#F5F3EF]/60 mb-1.5">RECEIPT TOKEN</label>
-            <input id="recoveryTokenInput" type="text" placeholder="t07_rcpt_..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#050606]/85 border border-[#F5F3EF]/15 font-mono-code text-xs text-[#F5F3EF] focus:outline-none focus:border-[#C8FF00]" />
+            <label for="recoveryTokenInput" class="block text-xs text-[#A3A9B8] mb-1.5">Receipt token</label>
+            <input id="recoveryTokenInput" type="text" placeholder="Paste receipt token" class="w-full h-10 px-3 rounded-[8px] bg-[#090A0C] border border-[rgba(238,240,245,0.12)] font-mono-code text-xs text-[#EEF0F5] placeholder:text-[#8B92A3] focus:border-[#B8F227]" />
           </div>
-          <button type="button" id="recoverySubmitBtn" class="w-full btn-neon-lime py-3 rounded-full text-xs sm:text-sm cursor-pointer">
-            Verify Token &amp; Mint 15-Min Link →
+          <button type="button" id="recoverySubmitBtn" class="w-full btn-primary h-10 px-4 text-sm cursor-pointer">
+            Verify token &amp; mint link
           </button>
         </div>
       </div>
     </div>
 
-    <!-- MODAL 5: PRINTABLE NON-GST PAYMENT RECEIPT -->
-    <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div class="ios-glass-modal rounded-3xl max-w-md w-full overflow-hidden animate-modal">
-        <div class="px-6 py-4 border-b border-[#F5F3EF]/12 flex items-center justify-between">
+    <!-- MODAL 5: PAYMENT RECEIPT -->
+    <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+      <div class="surface-panel rounded-[16px] max-w-md w-full overflow-hidden animate-panel">
+        <div class="px-5 py-4 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <img src="/assets/techie07-logo.png" alt="Techie07" class="w-5 h-5 object-contain" />
-            <span class="font-condensed text-xl uppercase text-[#F5F3EF]">TECHIE<span class="text-[#C8FF00]">07</span> RECEIPT</span>
+            <img src="/assets/techie07-logo.png" alt="Techie07" width="20" height="20" class="w-5 h-5 object-contain" />
+            <span class="text-base font-medium text-[#EEF0F5]">Payment receipt</span>
           </div>
-          <button type="button" id="closeReceiptBtn" class="ios-pill-glass w-8 h-8 rounded-full flex items-center justify-center text-[#F5F3EF] cursor-pointer">✕</button>
+          <button type="button" id="closeReceiptBtn" aria-label="Close receipt" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer">
+            ${iconSvg('x', 'w-4 h-4')}
+          </button>
         </div>
-        <div class="p-6 space-y-4 text-xs font-mono-code">
-          <div class="rounded-2xl p-4 bg-[#050606]/85 border border-[#F5F3EF]/12 space-y-2.5">
-            <div class="flex justify-between"><span class="text-[#F5F3EF]/55">SELLER</span><span class="text-[#F5F3EF]">Techie07 Digital (Non-GST)</span></div>
-            <div class="flex justify-between"><span class="text-[#F5F3EF]/55">ORDER ID</span><span id="rcptOrderId" class="text-[#F5F3EF]">-</span></div>
-            <div class="flex justify-between"><span class="text-[#F5F3EF]/55">PAYMENT ID</span><span id="rcptPaymentId" class="text-[#F5F3EF]">-</span></div>
-            <div class="flex justify-between gap-2"><span class="text-[#F5F3EF]/55">ARCHIVE</span><span id="rcptFilename" class="text-[#C8FF00] text-right truncate">-</span></div>
-            <div class="flex justify-between gap-2"><span class="text-[#F5F3EF]/55">PROJECT</span><span id="rcptProjectTitle" class="text-[#F5F3EF] text-right">-</span></div>
-            <div class="flex justify-between"><span class="text-[#F5F3EF]/55">PAID AT</span><span id="rcptDate" class="text-[#F5F3EF]">-</span></div>
-            <div class="pt-2 border-t border-[#F5F3EF]/12 flex justify-between text-sm font-bold">
-              <span class="text-[#F5F3EF]">TOTAL PAID</span>
-              <span id="rcptAmount" class="text-[#C8FF00]">₹0.00 INR</span>
+        <div class="p-5 sm:p-6 space-y-4 text-xs font-mono-code">
+          <div class="rounded-[12px] p-4 surface-inset space-y-2.5">
+            <div class="flex justify-between gap-2"><span class="text-[#8B92A3]">Seller</span><span class="text-[#EEF0F5]">Techie07 Digital (Non-GST)</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[#8B92A3]">Order</span><span id="rcptOrderId" class="text-[#EEF0F5]">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[#8B92A3]">Payment</span><span id="rcptPaymentId" class="text-[#EEF0F5]">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[#8B92A3]">Archive</span><span id="rcptFilename" class="text-[#EEF0F5] text-right truncate">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[#8B92A3]">Project</span><span id="rcptProjectTitle" class="text-[#EEF0F5] text-right">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[#8B92A3]">Paid at</span><span id="rcptDate" class="text-[#EEF0F5] tabular-nums">-</span></div>
+            <div class="pt-2.5 border-t border-[rgba(238,240,245,0.08)] flex justify-between text-sm font-medium">
+              <span class="text-[#EEF0F5]">Total paid</span>
+              <span id="rcptAmount" class="text-[#B8F227] tabular-nums">₹0.00 INR</span>
             </div>
           </div>
-          <div class="rounded-xl p-3 bg-[#C8FF00]/10 border border-[#C8FF00]/30">
-            <div class="text-[10px] text-[#C8FF00] mb-1">CROSS-DEVICE RECOVERY TOKEN</div>
-            <div id="rcptToken" class="text-[11px] text-[#F5F3EF] break-all">-</div>
+          <div class="rounded-[10px] p-3 surface-inset">
+            <div class="text-[11px] text-[#8B92A3] mb-1">Recovery token</div>
+            <div id="rcptToken" class="text-[11px] text-[#EEF0F5] break-all">-</div>
           </div>
-          <button type="button" id="printReceiptBtn" class="w-full btn-neon-lime py-3 rounded-full text-xs cursor-pointer">
-            Print / Save PDF Receipt
+          <button type="button" id="printReceiptBtn" class="w-full btn-primary h-10 px-4 text-xs inline-flex items-center justify-center gap-2 cursor-pointer">
+            ${iconSvg('printer', 'w-4 h-4')}
+            <span>Print or save PDF</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- SLIDE-OVER UNLOCKED VAULT DRAWER -->
+    <!-- SLIDE-OVER VAULT DRAWER (fixed mobile clipping via inset-x bounds on <sm) -->
     <div id="vaultDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs">
-      <aside id="vaultDrawerPanel" class="ios-glass-modal fixed top-3 right-3 bottom-3 w-[calc(100vw-24px)] max-w-md rounded-3xl flex flex-col overflow-hidden animate-modal">
-        <div class="px-6 py-4 border-b border-[#F5F3EF]/12 flex items-center justify-between">
+      <aside id="vaultDrawerPanel" class="surface-panel fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[420px] rounded-[16px] flex flex-col overflow-hidden animate-panel">
+        <div class="px-5 py-4 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#C8FF00]"></span>
-            <h3 class="font-condensed text-2xl uppercase tracking-wide text-[#F5F3EF]">UNLOCKED VAULT</h3>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#B8F227]" aria-hidden="true"></span>
+            <h3 class="text-base font-medium text-[#EEF0F5]">Unlocked Vault</h3>
           </div>
-          <button type="button" id="closeVaultDrawerBtn" class="ios-pill-glass w-8 h-8 rounded-full flex items-center justify-center text-[#F5F3EF] cursor-pointer">✕</button>
+          <button type="button" id="closeVaultDrawerBtn" aria-label="Close vault drawer" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer">
+            ${iconSvg('x', 'w-4 h-4')}
+          </button>
         </div>
 
         <div id="vaultDrawerBody" class="flex-1 p-5 overflow-y-auto space-y-3"></div>
 
-        <div class="px-6 py-3.5 border-t border-[#F5F3EF]/12 font-mono-code text-[11px] text-[#F5F3EF]/55 flex items-center justify-between gap-2">
-          <button type="button" id="vaultOpenRecoveryBtn" class="text-[#C8FF00] hover:underline cursor-pointer">
-            + Recover via Token
+        <div class="px-5 py-3.5 border-t border-[rgba(238,240,245,0.08)] font-mono-code text-xs text-[#8B92A3] flex items-center justify-between gap-2">
+          <button type="button" id="vaultOpenRecoveryBtn" class="text-[#EEF0F5] hover:underline cursor-pointer">
+            Recover via token
           </button>
-          <span>PRIVATE R2 VAULT</span>
+          <span>Private R2</span>
         </div>
       </aside>
     </div>
 
     <!-- TOAST -->
-    <div id="techieToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden ios-glass rounded-full px-5 py-2.5 flex items-center gap-2.5 shadow-2xl animate-modal">
-      <span class="w-2 h-2 rounded-full bg-[#C8FF00]"></span>
-      <span id="techieToastMsg" class="font-mono-code text-xs text-[#F5F3EF]">Archive ready</span>
+    <div id="techieToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden surface-panel rounded-[8px] px-4 py-2.5 flex items-center gap-2 max-w-[calc(100vw-32px)] animate-panel">
+      <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A] shrink-0" aria-hidden="true"></span>
+      <span id="techieToastMsg" class="font-mono-code text-xs text-[#EEF0F5] truncate">Archive ready</span>
     </div>
   `;
 }
@@ -617,6 +640,7 @@ function bootstrapApp(): void {
   let projects: ProjectItem[] = [...FALLBACK_PROJECTS];
   let vaultEntries: UnlockedVaultEntry[] = loadVaultEntries();
   let activeCarouselIdx = 0;
+  let activeHeroPreviewId = 'pizza-bite';
   let selectedCategory: ProjectCategory = 'All Drops';
   let searchKeyword = '';
   let toastTimeout: number | null = null;
@@ -637,20 +661,118 @@ function bootstrapApp(): void {
     const badge = document.getElementById('navVaultBadge');
     if (!badge) return;
     badge.textContent = String(vaultEntries.length);
-    if (vaultEntries.length > 0) {
-      badge.className = 'font-mono-code text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#C8FF00] text-[#050606]';
-    }
+    badge.className =
+      vaultEntries.length > 0
+        ? 'font-mono-code tabular-nums text-xs text-[#B8F227] pl-1.5 border-l border-[rgba(238,240,245,0.12)]'
+        : 'font-mono-code tabular-nums text-xs text-[#8B92A3] pl-1.5 border-l border-[rgba(238,240,245,0.12)]';
   };
 
   const getUnlockedIdSet = () => new Set(vaultEntries.map((v) => v.projectId));
 
+  const renderHeroPreview = () => {
+    const tabsWrap = document.getElementById('heroPreviewTabs');
+    const titleEl = document.getElementById('heroPreviewTitle');
+    const metaEl = document.getElementById('heroPreviewMeta');
+    const statusEl = document.getElementById('heroPreviewStatus');
+    const treeEl = document.getElementById('heroPreviewTree');
+    const inspectBtn = document.getElementById('heroPreviewInspectBtn') as HTMLButtonElement | null;
+    const buyBtn = document.getElementById('heroPreviewBuyBtn') as HTMLButtonElement | null;
+
+    if (!tabsWrap || !titleEl || !metaEl || !statusEl || !treeEl || !inspectBtn || !buyBtn) return;
+
+    const featuredCandidates = ['pizza-bite', 'saas-razorpay-kit', 'cloudflare-upi-gate']
+      .map((id) => projects.find((p) => p.id === id))
+      .filter((p): p is ProjectItem => Boolean(p));
+
+    const previewPool = featuredCandidates.length > 0 ? featuredCandidates : projects.slice(0, 3);
+    const activeProj = previewPool.find((p) => p.id === activeHeroPreviewId) ?? previewPool[0];
+    if (!activeProj) return;
+    activeHeroPreviewId = activeProj.id;
+
+    const isUnlocked = getUnlockedIdSet().has(activeProj.id);
+
+    const previewShortNames: Record<string, string> = {
+      'pizza-bite': 'Pizza Bite • ₹1',
+      'saas-razorpay-kit': 'AI SaaS • ₹499',
+      'cloudflare-upi-gate': 'CF Gate • ₹199',
+    };
+
+    tabsWrap.innerHTML = previewPool
+      .map((p) => {
+        const selected = p.id === activeProj.id;
+        const tabLabel = previewShortNames[p.id] ?? p.title.split(' ').slice(0, 2).join(' ');
+        return `
+          <button
+            type="button"
+            data-hero-tab="${escapeHtml(p.id)}"
+            class="px-2.5 py-1 rounded-[6px] font-mono-code tabular-nums text-[11px] whitespace-nowrap transition-colors cursor-pointer ${
+              selected
+                ? 'bg-[#1B1F26] text-[#EEF0F5] border border-[rgba(238,240,245,0.14)]'
+                : 'text-[#8B92A3] hover:text-[#EEF0F5] border border-transparent'
+            }"
+          >
+            ${escapeHtml(tabLabel)}
+          </button>
+        `;
+      })
+      .join('');
+
+    tabsWrap.querySelectorAll<HTMLElement>('[data-hero-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeHeroPreviewId = btn.dataset.heroTab!;
+        renderHeroPreview();
+      });
+    });
+
+    titleEl.textContent = activeProj.title;
+    metaEl.textContent = `${activeProj.filename} • ${activeProj.version} • ${activeProj.size}`;
+
+    statusEl.innerHTML = isUnlocked
+      ? `<span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span><span>Unlocked</span>`
+      : `${iconSvg('lock', 'w-3 h-3')}<span>Sealed</span>`;
+    statusEl.className = isUnlocked
+      ? 'font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] bg-[#1B1F26] border border-[#4CC38A]/35 text-[#EEF0F5] inline-flex items-center gap-1.5 shrink-0'
+      : 'font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] surface-inset text-[#8B92A3] inline-flex items-center gap-1.5 shrink-0';
+
+    const previewFiles = activeProj.files.slice(0, 4);
+    treeEl.innerHTML = previewFiles
+      .map((f, idx) => {
+        const connector = idx === previewFiles.length - 1 ? '└──' : '├──';
+        const lastSlash = f.path.lastIndexOf('/');
+        const dirPart = lastSlash >= 0 ? f.path.slice(0, lastSlash + 1) : '';
+        const basePart = lastSlash >= 0 ? f.path.slice(lastSlash + 1) : f.path;
+        const escapedDir = dirPart ? escapeHtml(dirPart).split('/').join('/<wbr>') : '';
+        return `
+          <div class="flex items-start justify-between gap-3 py-0.5">
+            <span class="text-[#8B92A3] break-words min-w-0 leading-5">
+              ${connector} ${escapedDir}<span class="text-[#EEF0F5] whitespace-nowrap">${escapeHtml(basePart)}</span>
+            </span>
+            <span class="text-[#8B92A3] tabular-nums shrink-0 leading-5">${escapeHtml(f.size)}</span>
+          </div>
+        `;
+      })
+      .join('');
+
+    inspectBtn.onclick = () => modals.openTreeInspector(activeProj.id);
+    if (isUnlocked) {
+      buyBtn.innerHTML = `${iconSvg('download', 'w-3.5 h-3.5')}<span>Download</span>`;
+      buyBtn.onclick = () => void modals.downloadProjectOrRemint(activeProj.id);
+    } else {
+      buyBtn.innerHTML = `<span>Buy • <span class="tabular-nums">₹${escapeHtml(activeProj.priceInr)}</span></span>`;
+      buyBtn.onclick = () => modals.openCheckoutModal(activeProj.id);
+    }
+  };
+
   const renderViews = () => {
     const track = document.getElementById('stage3DTrack');
     const dots = document.getElementById('carouselDots');
+    const spotlight = document.getElementById('spotlightContainer');
     const grid = document.getElementById('projectsGrid');
     const emptyBox = document.getElementById('emptyProjectsState');
     const countLabel = document.getElementById('gridCountLabel');
     const unlockedIds = getUnlockedIdSet();
+
+    renderHeroPreview();
 
     if (track && dots) {
       render3DCarouselStage(track, dots, {
@@ -667,7 +789,7 @@ function bootstrapApp(): void {
       });
     }
 
-    if (grid && emptyBox && countLabel) {
+    if (spotlight && grid && emptyBox && countLabel) {
       const kw = searchKeyword.trim().toLowerCase();
       const filtered = projects.filter((p) => {
         const matchCat = selectedCategory === 'All Drops' || p.category === selectedCategory;
@@ -680,9 +802,16 @@ function bootstrapApp(): void {
         return matchCat && matchKw;
       });
 
-      renderProjectsGrid(grid, emptyBox, countLabel, {
+      const isUnfiltered = selectedCategory === 'All Drops' && !kw;
+      const filterParts: string[] = [];
+      if (selectedCategory !== 'All Drops') filterParts.push(selectedCategory);
+      if (kw) filterParts.push(`"${searchKeyword.trim()}"`);
+
+      renderProjectsGrid(spotlight, grid, emptyBox, countLabel, {
         projects: filtered,
         unlockedIds,
+        spotlightEnabled: isUnfiltered,
+        filterSummary: filterParts.length > 0 ? filterParts.join(' + ') : undefined,
         onInspect: (pid) => modals.openTreeInspector(pid),
         onBuy: (pid) => modals.openCheckoutModal(pid),
         onDownload: (pid) => void modals.downloadProjectOrRemint(pid),
@@ -702,17 +831,39 @@ function bootstrapApp(): void {
     showToast
   );
 
-  // Mascot initialization
-  const mascotCanvas = document.getElementById('mascotCanvas') as HTMLCanvasElement | null;
-  const mascotFallback = document.getElementById('mascotSvgFallback') as SVGSVGElement | null;
-  const mascotContainer = document.getElementById('mascotStageContainer');
-  if (mascotCanvas && mascotFallback && mascotContainer) {
-    initThreeMascot(mascotCanvas, mascotFallback, mascotContainer);
+  // Code-glyph backdrop in hero
+  const glyphCanvas = document.getElementById('heroGlyphCanvas') as HTMLCanvasElement | null;
+  const glyphContainer = document.getElementById('heroGlyphContainer');
+  if (glyphCanvas && glyphContainer) {
+    initHeroGlyphStage(glyphCanvas, glyphContainer);
   }
+
+  // Mobile menu toggle
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const mobileNavDrawer = document.getElementById('mobileNavDrawer');
+  const closeMobileMenu = () => {
+    mobileNavDrawer?.classList.add('hidden');
+    mobileMenuBtn?.setAttribute('aria-expanded', 'false');
+  };
+
+  mobileMenuBtn?.addEventListener('click', () => {
+    const isHidden = mobileNavDrawer?.classList.toggle('hidden');
+    mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+  });
+
+  document.querySelectorAll('[data-mobile-nav]').forEach((link) => {
+    link.addEventListener('click', closeMobileMenu);
+  });
+
+  document.getElementById('mobileRecoverBtn')?.addEventListener('click', () => {
+    closeMobileMenu();
+    modals.openRecoveryModal();
+  });
 
   // Carousel controls
   const rotateCarousel = (step: number) => {
     const len = projects.length;
+    if (len === 0) return;
     activeCarouselIdx = (activeCarouselIdx + step + len) % len;
     renderViews();
   };
@@ -749,15 +900,15 @@ function bootstrapApp(): void {
     searchKeyword = '';
     const searchInput = document.getElementById('projectSearchInput') as HTMLInputElement | null;
     if (searchInput) searchInput.value = '';
-    document.querySelectorAll<HTMLElement>('#categoryFilterBar .filter-chip').forEach((chip) => {
+    document.querySelectorAll<HTMLElement>('#categoryFilterBar .filter-tab').forEach((chip) => {
       chip.classList.toggle('active', chip.dataset.cat === 'All Drops');
     });
     renderViews();
   };
 
-  document.querySelectorAll<HTMLElement>('#categoryFilterBar .filter-chip').forEach((btn) => {
+  document.querySelectorAll<HTMLElement>('#categoryFilterBar .filter-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('#categoryFilterBar .filter-chip').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('#categoryFilterBar .filter-tab').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       selectedCategory = (btn.dataset.cat as ProjectCategory) || 'All Drops';
       renderViews();

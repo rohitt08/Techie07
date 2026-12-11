@@ -1,93 +1,20 @@
 import type { ProjectItem } from '../types/project';
-import { renderCardActionCta, renderLockStatusBadge } from './cardHelpers';
+import { escapeHtml, renderCardActionCta, renderLockStatusBadge } from './cardHelpers';
+import { iconSvg } from './icons';
+import { renderProjectSchematic } from './projectVisuals';
 
 interface GridRenderOptions {
   projects: ProjectItem[];
   unlockedIds: Set<string>;
+  spotlightEnabled: boolean;
+  filterSummary?: string;
   onInspect: (projectId: string) => void;
   onBuy: (projectId: string) => void;
   onDownload: (projectId: string) => void;
 }
 
-export function renderProjectsGrid(
-  grid: HTMLElement,
-  emptyBox: HTMLElement,
-  countLabel: HTMLElement,
-  opts: GridRenderOptions
-): void {
-  const { projects, unlockedIds } = opts;
-
-  countLabel.textContent = `SHOWING ${String(projects.length).padStart(2, '0')} VERIFIED .ZIP DROP${
-    projects.length === 1 ? '' : 'S'
-  }`;
-
-  if (projects.length === 0) {
-    grid.innerHTML = '';
-    emptyBox.classList.remove('hidden');
-    return;
-  }
-
-  emptyBox.classList.add('hidden');
-  grid.innerHTML = projects
-    .map((proj) => {
-      const isUnlocked = unlockedIds.has(proj.id);
-      return `
-        <article class="archive-card ios-glass rounded-3xl p-6 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <span class="font-mono-code text-[11px] text-[#F5F3EF]/55">${proj.version} • ${proj.size}</span>
-              ${renderLockStatusBadge(isUnlocked)}
-            </div>
-
-            <div class="h-32 rounded-2xl bg-[#050606]/80 border border-[#F5F3EF]/10 mb-4 flex items-center justify-center overflow-hidden">
-              <svg class="w-full h-full" viewBox="0 0 340 128" fill="none">
-                <rect x="34" y="22" width="272" height="84" rx="12" stroke="rgba(245,243,239,0.14)" fill="rgba(200,255,0,0.02)"/>
-                <circle cx="84" cy="64" r="22" stroke="#C8FF00" stroke-width="1.4" fill="rgba(200,255,0,0.1)"/>
-                <line x1="126" y1="50" x2="274" y2="50" stroke="rgba(245,243,239,0.35)" stroke-width="2" stroke-linecap="round"/>
-                <line x1="126" y1="66" x2="242" y2="66" stroke="rgba(245,243,239,0.18)" stroke-width="2" stroke-linecap="round"/>
-                <rect x="126" y="78" width="68" height="12" rx="6" fill="#C8FF00" fill-opacity="0.85"/>
-              </svg>
-            </div>
-
-            <div class="font-mono-code text-[11px] text-[#C8FF00] mb-1">${proj.category}</div>
-            <h3 class="text-lg font-bold text-[#F5F3EF] leading-snug">${proj.title}</h3>
-            <p class="text-xs text-[#F5F3EF]/60 mt-1.5 leading-relaxed">${proj.tagline}</p>
-
-            <div class="mt-4 flex flex-wrap gap-1.5">
-              ${proj.tags
-                .map(
-                  (tag) =>
-                    `<span class="font-mono-code text-[10px] px-2.5 py-1 rounded-full bg-[#F5F3EF]/[0.05] border border-[#F5F3EF]/12 text-[#F5F3EF]/80">${tag}</span>`
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="mt-6 pt-4 border-t border-[#F5F3EF]/12 flex items-center justify-between gap-2">
-            <div>
-              <span class="block font-mono-code text-[10px] text-[#F5F3EF]/45">INR LICENSE</span>
-              <span class="font-mono-code text-xl font-bold text-[#F5F3EF]">₹${proj.priceInr}</span>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                data-grid-action="inspect"
-                data-project-id="${proj.id}"
-                class="ios-pill-glass px-3.5 py-2.5 rounded-full font-mono-code text-[11px] font-semibold text-[#F5F3EF] cursor-pointer"
-              >
-                Inspect Tree
-              </button>
-
-              ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'px-4 py-2.5', false)}
-            </div>
-          </div>
-        </article>
-      `;
-    })
-    .join('');
-
-  grid.querySelectorAll<HTMLElement>('[data-grid-action]').forEach((btn) => {
+function bindGridActions(container: HTMLElement, opts: GridRenderOptions): void {
+  container.querySelectorAll<HTMLElement>('[data-grid-action]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const action = btn.dataset.gridAction;
       const pid = btn.dataset.projectId!;
@@ -96,4 +23,172 @@ export function renderProjectsGrid(
       if (action === 'download') opts.onDownload(pid);
     });
   });
+}
+
+function renderSpotlightCard(proj: ProjectItem, isUnlocked: boolean): string {
+  const safeId = escapeHtml(proj.id);
+  const filesPreview = proj.files.slice(0, 3);
+
+  return `
+    <article class="catalog-card surface-card rounded-[16px] p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex items-center gap-2 font-mono-code text-xs text-[#A3A9B8]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#B8F227]" aria-hidden="true"></span>
+            <span>Starter archive</span>
+            <span class="text-[#8B92A3] tabular-nums">• ${escapeHtml(proj.version)} • ${escapeHtml(proj.size)}</span>
+          </div>
+          ${renderLockStatusBadge(isUnlocked)}
+        </div>
+
+        <div>
+          <h3 class="text-xl sm:text-2xl font-medium tracking-[-0.015em] text-[#EEF0F5]">${escapeHtml(proj.title)}</h3>
+          <p class="text-sm text-[#A3A9B8] mt-1.5 leading-6">${escapeHtml(proj.tagline)}</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          ${proj.tags
+            .map(
+              (tag) =>
+                `<span class="font-mono-code text-[11px] px-2.5 py-1 rounded-[6px] bg-[#1B1F26] border border-[rgba(238,240,245,0.08)] text-[#A3A9B8]">${escapeHtml(tag)}</span>`
+            )
+            .join('')}
+        </div>
+
+        <div class="pt-4 border-t border-[rgba(238,240,245,0.08)] flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-baseline gap-2">
+            <span class="font-mono-code tabular-nums text-2xl font-medium text-[#EEF0F5]">₹${escapeHtml(proj.priceInr)}</span>
+            <span class="font-mono-code text-xs text-[#8B92A3]">INR license</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              data-grid-action="inspect"
+              data-project-id="${safeId}"
+              class="btn-secondary h-9 px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            >
+              ${iconSvg('folderTree', 'w-3.5 h-3.5 shrink-0')}
+              <span>Inspect</span>
+            </button>
+            ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'h-9 px-4', true)}
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-3">
+        <div class="h-32 rounded-[8px] surface-inset overflow-hidden flex items-center justify-center">
+          ${renderProjectSchematic(proj.id)}
+        </div>
+        <div class="rounded-[8px] surface-inset px-3.5 py-2.5 font-mono-code text-xs space-y-1">
+          <div class="flex items-center justify-between text-[#8B92A3] pb-1 border-b border-[rgba(238,240,245,0.08)]">
+            <span class="truncate">${escapeHtml(proj.filename)}</span>
+            <span class="shrink-0 ml-2">Manifest</span>
+          </div>
+          ${filesPreview
+            .map(
+              (f, idx) => `
+              <div class="flex items-center justify-between gap-2 text-[#A3A9B8]">
+                <span class="truncate">${idx === filesPreview.length - 1 ? '└──' : '├──'} ${escapeHtml(f.path)}</span>
+                <span class="text-[#8B92A3] tabular-nums shrink-0">${escapeHtml(f.size)}</span>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+export function renderProjectsGrid(
+  spotlightWrap: HTMLElement,
+  grid: HTMLElement,
+  emptyBox: HTMLElement,
+  countLabel: HTMLElement,
+  opts: GridRenderOptions
+): void {
+  const { projects, unlockedIds, spotlightEnabled, filterSummary } = opts;
+
+  countLabel.textContent = filterSummary
+    ? `${projects.length} archive${projects.length === 1 ? '' : 's'} matching ${filterSummary}`
+    : `${projects.length} curated archive${projects.length === 1 ? '' : 's'}`;
+
+  if (projects.length === 0) {
+    spotlightWrap.innerHTML = '';
+    spotlightWrap.classList.add('hidden');
+    grid.innerHTML = '';
+    emptyBox.classList.remove('hidden');
+    return;
+  }
+
+  emptyBox.classList.add('hidden');
+
+  let gridProjects = projects;
+  if (spotlightEnabled && projects.length > 1 && projects.length % 3 === 1) {
+    const featured = projects.find((p) => p.id === 'pizza-bite') ?? projects[0];
+    gridProjects = projects.filter((p) => p.id !== featured.id);
+    spotlightWrap.innerHTML = renderSpotlightCard(featured, unlockedIds.has(featured.id));
+    spotlightWrap.classList.remove('hidden');
+    bindGridActions(spotlightWrap, opts);
+  } else {
+    spotlightWrap.innerHTML = '';
+    spotlightWrap.classList.add('hidden');
+  }
+
+  grid.innerHTML = gridProjects
+    .map((proj) => {
+      const isUnlocked = unlockedIds.has(proj.id);
+      return `
+        <article class="catalog-card surface-card rounded-[16px] p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono-code tabular-nums text-xs text-[#8B92A3]">${escapeHtml(proj.version)} • ${escapeHtml(proj.size)}</span>
+              ${renderLockStatusBadge(isUnlocked)}
+            </div>
+
+            <div class="h-28 rounded-[8px] surface-inset mb-4 flex items-center justify-center overflow-hidden">
+              ${renderProjectSchematic(proj.id)}
+            </div>
+
+            <div class="font-mono-code text-xs text-[#B8F227] mb-1">${escapeHtml(proj.category)}</div>
+            <h3 class="text-base font-medium text-[#EEF0F5] leading-6">${escapeHtml(proj.title)}</h3>
+            <p class="text-[13px] text-[#A3A9B8] mt-1.5 leading-5">${escapeHtml(proj.tagline)}</p>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              ${proj.tags
+                .map(
+                  (tag) =>
+                    `<span class="font-mono-code text-[11px] px-2.5 py-0.5 rounded-[6px] bg-[#1B1F26] border border-[rgba(238,240,245,0.08)] text-[#A3A9B8]">${escapeHtml(tag)}</span>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-[rgba(238,240,245,0.08)] flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <span class="block font-mono-code text-[11px] text-[#8B92A3] whitespace-nowrap">INR</span>
+              <span class="font-mono-code tabular-nums text-xl font-medium text-[#EEF0F5] whitespace-nowrap">₹${escapeHtml(proj.priceInr)}</span>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-grid-action="inspect"
+                data-project-id="${escapeHtml(proj.id)}"
+                class="btn-secondary h-9 px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              >
+                ${iconSvg('folderTree', 'w-3.5 h-3.5 shrink-0')}
+                <span>Inspect</span>
+              </button>
+
+              ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'h-9 px-3.5', false)}
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  bindGridActions(grid, opts);
 }

@@ -1,43 +1,71 @@
 import type { ProjectItem } from '../types/project';
+import { iconSvg } from './icons';
+
+const HTML_ESCAPE_MAP: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
 
 /**
- * Renders the LOCKED / UNLOCKED status pill shared across the 3D Stage and Project Grid.
+ * Escapes untrusted strings before interpolation into innerHTML templates.
  */
-export function renderLockStatusBadge(isUnlocked: boolean): string {
-  if (isUnlocked) {
-    return `<span class="font-mono-code text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#C8FF00] text-[#050606]">UNLOCKED</span>`;
-  }
-  return `<span class="font-mono-code text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F3EF]/[0.08] border border-[#F5F3EF]/14 text-[#F5F3EF]/85">LOCKED .ZIP</span>`;
+export function escapeHtml(value: string | number): string {
+  return String(value).replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch] || ch);
 }
 
 /**
- * Renders the primary Buy & Unlock / Download .ZIP pill CTA for project cards.
+ * Renders a restrained Locked / Unlocked indicator matching the dark ink token ramp.
+ */
+export function renderLockStatusBadge(isUnlocked: boolean): string {
+  if (isUnlocked) {
+    return `<span class="font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-[#1B1F26] border border-[#4CC38A]/35 text-[#EEF0F5] inline-flex items-center gap-1.5 whitespace-nowrap">
+      <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span>
+      <span>Unlocked</span>
+    </span>`;
+  }
+  return `<span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] bg-[#090A0C] border border-[rgba(238,240,245,0.08)] text-[#8B92A3] inline-flex items-center gap-1.5 whitespace-nowrap">
+    ${iconSvg('lock', 'w-3 h-3 shrink-0')}
+    <span>Locked</span>
+  </span>`;
+}
+
+/**
+ * Renders the single-line primary CTA button (off-white surface with dark ink) for project cards.
  */
 export function renderCardActionCta(
   proj: ProjectItem,
   isUnlocked: boolean,
   actionAttr: 'data-action' | 'data-grid-action',
-  paddingClasses: string,
+  sizeClasses: string,
   includePriceWhenLocked: boolean
 ): string {
+  const safeId = escapeHtml(proj.id);
+
   if (isUnlocked) {
     return `<button
       type="button"
       ${actionAttr}="download"
-      data-project-id="${proj.id}"
-      class="btn-neon-lime ${paddingClasses} rounded-full text-xs cursor-pointer"
+      data-project-id="${safeId}"
+      class="btn-primary ${sizeClasses} text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
     >
-      Download .ZIP ↓
+      ${iconSvg('download', 'w-3.5 h-3.5 shrink-0')}
+      <span>Download</span>
     </button>`;
   }
 
-  const label = includePriceWhenLocked ? `Buy &amp; Unlock ₹${proj.priceInr}` : 'Buy &amp; Unlock';
+  const label = includePriceWhenLocked
+    ? `Buy • <span class="tabular-nums">₹${escapeHtml(proj.priceInr)}</span>`
+    : 'Buy archive';
+
   return `<button
     type="button"
     ${actionAttr}="buy"
-    data-project-id="${proj.id}"
-    class="btn-neon-lime ${paddingClasses} rounded-full text-xs cursor-pointer"
+    data-project-id="${safeId}"
+    class="btn-primary ${sizeClasses} text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
   >
-    ${label}
+    <span>${label}</span>
   </button>`;
 }

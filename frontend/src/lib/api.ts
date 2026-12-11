@@ -63,8 +63,17 @@ export async function recoverServerDownload(receiptToken: string): Promise<
 }
 
 export function triggerArchiveDownload(downloadUrl: string, filename: string): void {
+  let parsed: URL;
+  try {
+    parsed = new URL(downloadUrl);
+  } catch {
+    throw new Error('Invalid download URL');
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error('Insecure download protocol rejected');
+  }
   const link = document.createElement('a');
-  link.href = downloadUrl;
+  link.href = parsed.toString();
   link.download = filename;
   link.rel = 'noopener noreferrer';
   document.body.appendChild(link);

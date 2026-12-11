@@ -3,7 +3,7 @@
   <h1>Techie07</h1>
   <p><strong>Zero-Leak Pay-to-Unlock Source Code &amp; Creator .ZIP Storefront</strong></p>
   <p>
-    Built for online production deployment on Cloudflare Pages, Cloudflare Workers, Cloudflare R2, Cloudflare D1, Vite, TypeScript, Tailwind CSS v4, Three.js, and Razorpay India.
+    Built for online production deployment on Cloudflare Pages, Cloudflare Workers, Cloudflare R2, Cloudflare D1, Vite, TypeScript, Tailwind CSS v4, and Razorpay India.
   </p>
 </div>
 
@@ -11,7 +11,7 @@
 
 ## Highlights
 
-- **Dark Creator Editorial UI:** `#050606` Midnight Black, `#F5F3EF` Frost White, `#C8FF00` Neon Lime, iOS 27 smoked glassmorphism, interactive Three.js 3D hero mascot, and 3D Coverflow showcase stage.
+- **Dark Workbench UI:** Stepped graphite surfaces (`#0D0F12`, `#13161B`, `#1B1F26`), crisp `IBM Plex Sans` + `JetBrains Mono` typography, restrained `#B8F227` signal accent, interactive code-glyph hero canvas + live archive preview, and responsive coverflow showcase stage.
 - **Pre-Purchase Transparency:** Locked File Tree Inspector shows exact internal folder paths, file sizes, and tech stack tags prior to checkout.
 - **Zero-Leak Security Architecture:**
   - Paid `.zip` archives live exclusively inside a **private Cloudflare R2 bucket** (`₹0` egress fees) and never touch Git or `frontend/dist/`.
@@ -26,14 +26,14 @@
 
 ```text
 Techie07/
-├── frontend/                   # Public Storefront UI (Vite + TypeScript + Tailwind v4 + Three.js -> Cloudflare Pages)
-│   ├── public/                 # Techie07 logo, favicon, robots.txt, sitemap.xml
+├── frontend/                   # Public Storefront UI (Vite + TypeScript + Tailwind v4 -> Cloudflare Pages)
+│   ├── public/                 # Techie07 logo, favicon, _headers (CSP/security), robots.txt, sitemap.xml
 │   └── src/
-│       ├── components/         # mascot3d.ts, carousel3d.ts, grid.ts, cardHelpers.ts, modals.ts
+│       ├── components/         # glyphStage.ts, projectVisuals.ts, icons.ts, carousel3d.ts, grid.ts, cardHelpers.ts, modals.ts
 │       ├── data/catalog.ts     # Public catalog metadata & locked file trees
 │       ├── lib/                # api.ts (Worker client), vaultStorage.ts
-│       ├── styles/main.css     # Midnight Black + Neon Lime + iOS 27 glass tokens
-│       └── main.ts             # Storefront shell & DOM mounting
+│       ├── styles/main.css     # Dark graphite ramp, tabular numbers, & accessibility tokens
+│       └── main.ts             # Storefront shell, live hero preview & event wiring
 │
 ├── backend/                    # Production Edge API & Cryptography (Cloudflare Worker + D1 + R2)
 │   ├── migrations/             # D1 schema (0001_init_orders.sql)

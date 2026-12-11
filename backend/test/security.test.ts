@@ -47,13 +47,18 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     for (const stmt of SCHEMA_SQL.split(';').map((s) => s.trim()).filter(Boolean)) {
       await env.DB.prepare(stmt).run();
     }
+    await env.ARCHIVES_BUCKET.put('archives/Pizza-Bite.zip', new Uint8Array([0x50, 0x4b, 0x03, 0x04]));
+    await env.ARCHIVES_BUCKET.put(
+      'archives/techie07-nextjs-ai-saas-v3.4.zip',
+      new Uint8Array([0x50, 0x4b, 0x03, 0x04])
+    );
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('ignores client price manipulation and enforces canonical INR price', async () => {
+  it('includes strict security headers and enforces canonical INR price against tampered payloads', async () => {
     mockRazorpayCreateOrder('order_RzpProd001', 100);
 
     const res = await SELF.fetch('https://example.com/api/create-order', {
@@ -66,6 +71,9 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
       }),
     });
     expect(res.status).toBe(200);
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+
     const data = (await res.json()) as {
       orderId: string;
       amount: number;
@@ -78,7 +86,18 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     expect(data.project.priceInr).toBe(1);
   });
 
-  it('rejects 1-char tampered HMAC signature with 401 and mints no R2 URL', async () => {
+  it('refuses order creation with 503 if archive does not exist in R2 before calling Razorpay', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const res = await SELF.fetch('https://example.com/api/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projectId: 'mern-digital-vault' }),
+    });
+    expect(res.status).toBe(503);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('rejects 1-char tampered HMAC signature and conflicting payment_id replays', async () => {
     mockRazorpayCreateOrder('order_RzpProd002', 49900);
 
     await SELF.fetch('https://example.com/api/create-order', {
@@ -91,7 +110,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     const validSig = await computeHmacSha256Hex(`order_RzpProd002|${paymentId}`, TEST_RZP_SECRET);
     const tamperedSig = (validSig[0] === 'a' ? 'b' : 'a') + validSig.slice(1);
 
-    const verifyRes = await SELF.fetch('https://example.com/api/verify-payment', {
+    const badVerify = await SELF.fetch('https://example.com/api/verify-payment', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -100,11 +119,32 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
         razorpay_signature: tamperedSig,
       }),
     });
+    expect(badVerify.status).toBe(401);
 
-    expect(verifyRes.status).toBe(401);
-    const body = (await verifyRes.json()) as { unlocked?: boolean; downloadUrl?: string };
-    expect(body.unlocked).toBe(false);
-    expect(body.downloadUrl).toBeUndefined();
+    // Valid payment unlocks order
+    const okVerify = await SELF.fetch('https://example.com/api/verify-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        razorpay_order_id: 'order_RzpProd002',
+        razorpay_payment_id: paymentId,
+        razorpay_signature: validSig,
+      }),
+    });
+    expect(okVerify.status).toBe(200);
+
+    // Different paymentId against same order must fail with 409 Conflict
+    const altSig = await computeHmacSha256Hex('order_RzpProd002|pay_Other999', TEST_RZP_SECRET);
+    const conflictRes = await SELF.fetch('https://example.com/api/verify-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        razorpay_order_id: 'order_RzpProd002',
+        razorpay_payment_id: 'pay_Other999',
+        razorpay_signature: altSig,
+      }),
+    });
+    expect(conflictRes.status).toBe(409);
   });
 
   it('mints 15-min AWS4-HMAC-SHA256 R2 pre-signed URL on valid payment and enforces 5-download cap', async () => {

@@ -17,7 +17,7 @@ export const FALLBACK_PROJECTS: ProjectItem[] = [
     size: '24.6 MB',
     filename: 'techie07-nextjs-ai-saas-v3.4.zip',
     priceInr: 499,
-    tagline: 'Production App Router SaaS with UPI credit top-ups, HMAC webhook verifier & Supabase RLS.',
+    tagline: 'Production App Router SaaS with UPI credit top-ups, HMAC webhook verifier & Supabase RLS',
     tags: ['Next.js 15', 'TypeScript', 'Razorpay', 'Supabase'],
     files: [
       { path: 'src/app/api/razorpay/verify/route.ts', size: '6.4 KB' },
@@ -37,7 +37,7 @@ export const FALLBACK_PROJECTS: ProjectItem[] = [
     size: '19.8 MB',
     filename: 'techie07-threejs-creator-kit-v2.1.zip',
     priceInr: 399,
-    tagline: 'Interactive 60fps WebGL mascot & coverflow stage with iOS 27 smoked glassmorphism components.',
+    tagline: 'Interactive Three.js stage and horizontal coverflow viewer with keyboard and pointer navigation',
     tags: ['React 19', 'Three.js', 'Tailwind CSS', 'WebGL'],
     files: [
       { path: 'src/components/MascotStage3D.tsx', size: '18.7 KB' },
@@ -56,7 +56,7 @@ export const FALLBACK_PROJECTS: ProjectItem[] = [
     size: '16.2 MB',
     filename: 'techie07-rag-pdf-citations-v2.4.zip',
     priceInr: 349,
-    tagline: 'FastAPI + FAISS semantic document parser returning exact page & paragraph bounding citations.',
+    tagline: 'FastAPI + FAISS semantic document parser returning exact page & paragraph bounding citations',
     tags: ['Python 3.12', 'FastAPI', 'FAISS', 'React'],
     files: [
       { path: 'api/core/hybrid_chunker.py', size: '9.8 KB' },
@@ -75,7 +75,7 @@ export const FALLBACK_PROJECTS: ProjectItem[] = [
     size: '28.4 MB',
     filename: 'techie07-mern-pay-unlock-v4.0.zip',
     priceInr: 599,
-    tagline: 'Complete creator digital marketplace with R2 signed URLs, receipts & UPI QR checkout.',
+    tagline: 'Complete creator digital marketplace with R2 signed URLs, receipts & UPI QR checkout',
     tags: ['MongoDB', 'Express', 'React', 'Cloudflare R2'],
     files: [
       { path: 'server/controllers/webhookHmac.js', size: '7.2 KB' },
@@ -94,7 +94,7 @@ export const FALLBACK_PROJECTS: ProjectItem[] = [
     size: '6.8 MB',
     filename: 'techie07-cf-worker-upi-gate-v1.6.zip',
     priceInr: 199,
-    tagline: 'Serverless edge worker on Cloudflare Free Tier that verifies Razorpay signatures & unlocks R2.',
+    tagline: 'Serverless edge worker on Cloudflare Free Tier that verifies Razorpay signatures & unlocks R2',
     tags: ['Cloudflare Workers', 'TypeScript', 'R2', 'UPI'],
     files: [
       { path: 'src/index.ts', size: '8.4 KB' },
@@ -113,7 +113,7 @@ export const FALLBACK_PROJECTS: ProjectItem[] = [
     size: '21.3 MB',
     filename: 'techie07-realtime-exam-v2.8.zip',
     priceInr: 449,
-    tagline: 'Timed assessment engine with anti-tab-switch telemetry, live rank sync & instant scorecards.',
+    tagline: 'Timed assessment engine with anti-tab-switch telemetry, live rank sync & instant scorecards',
     tags: ['Next.js', 'Supabase Realtime', 'Tailwind CSS'],
     files: [
       { path: 'src/app/exam/[slug]/page.tsx', size: '16.8 KB' },
@@ -132,7 +132,7 @@ export const FALLBACK_PROJECTS: ProjectItem[] = [
     size: '7.6 MB',
     filename: 'Pizza-Bite.zip',
     priceInr: 1, // Set to ₹1 for your first live test, then raise to ₹299 or ₹499!
-    tagline: 'Complete restaurant ordering storefront with cart, menu filters & checkout flow.',
+    tagline: 'Complete restaurant ordering storefront with cart, menu filters & checkout flow',
     tags: ['React', 'Node.js', 'Tailwind CSS'],
     files: [
       { path: 'README.md', size: '4.2 KB' },

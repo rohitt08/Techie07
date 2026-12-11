@@ -30,7 +30,7 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
     priceInr: 499,
     amountPaise: 49900,
     tagline:
-      "Production App Router SaaS with UPI credit top-ups, HMAC webhook verifier & Supabase RLS.",
+      "Production App Router SaaS with UPI credit top-ups, HMAC webhook verifier & Supabase RLS",
     tags: ["Next.js 15", "TypeScript", "Razorpay", "Supabase"],
     files: [
       { path: "src/app/api/razorpay/verify/route.ts", size: "6.4 KB" },
@@ -53,7 +53,7 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
     priceInr: 399,
     amountPaise: 39900,
     tagline:
-      "Interactive 60fps WebGL mascot & coverflow stage with iOS 27 smoked glassmorphism components.",
+      "Interactive Three.js stage and horizontal coverflow viewer with keyboard and pointer navigation",
     tags: ["React 19", "Three.js", "Tailwind CSS", "WebGL"],
     files: [
       { path: "src/components/MascotStage3D.tsx", size: "18.7 KB" },
@@ -75,7 +75,7 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
     priceInr: 349,
     amountPaise: 34900,
     tagline:
-      "FastAPI + FAISS semantic document parser returning exact page & paragraph bounding citations.",
+      "FastAPI + FAISS semantic document parser returning exact page & paragraph bounding citations",
     tags: ["Python 3.12", "FastAPI", "FAISS", "React"],
     files: [
       { path: "api/core/hybrid_chunker.py", size: "9.8 KB" },
@@ -97,7 +97,7 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
     priceInr: 599,
     amountPaise: 59900,
     tagline:
-      "Complete creator digital marketplace with R2 signed URLs, receipts & UPI QR checkout.",
+      "Complete creator digital marketplace with R2 signed URLs, receipts & UPI QR checkout",
     tags: ["MongoDB", "Express", "React", "Cloudflare R2"],
     files: [
       { path: "server/controllers/webhookHmac.js", size: "7.2 KB" },
@@ -119,7 +119,7 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
     priceInr: 199,
     amountPaise: 19900,
     tagline:
-      "Serverless edge worker on Cloudflare Free Tier that verifies Razorpay signatures & unlocks R2.",
+      "Serverless edge worker on Cloudflare Free Tier that verifies Razorpay signatures & unlocks R2",
     tags: ["Cloudflare Workers", "TypeScript", "R2", "UPI"],
     files: [
       { path: "src/index.ts", size: "8.4 KB" },
@@ -141,7 +141,7 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
     priceInr: 449,
     amountPaise: 44900,
     tagline:
-      "Timed assessment engine with anti-tab-switch telemetry, live rank sync & instant scorecards.",
+      "Timed assessment engine with anti-tab-switch telemetry, live rank sync & instant scorecards",
     tags: ["Next.js", "Supabase Realtime", "Tailwind CSS"],
     files: [
       { path: "src/app/exam/[slug]/page.tsx", size: "16.8 KB" },
@@ -163,7 +163,7 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
     priceInr: 1,
     amountPaise: 100, // Always priceInr * 100 (100 paise = ₹1)
     tagline:
-      "Complete restaurant ordering storefront with cart, menu filters & checkout flow.",
+      "Complete restaurant ordering storefront with cart, menu filters & checkout flow",
     tags: ["React", "Node.js", "Tailwind CSS"],
     files: [
       { path: "README.md", size: "4.2 KB" },

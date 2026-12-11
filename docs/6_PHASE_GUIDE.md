@@ -5,25 +5,25 @@ This guide covers all **6 phases** of **Techie07** for live online deployment on
 ---
 
 ## Phase 1: Brand Identity, Repo Hygiene & Cloud Accounts
-- **Zero-Leak Exclusions:** [.gitignore](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/.gitignore) blocks `*.zip`, `upload-zips/*`, and `frontend/.env.*`.
-- **Brand Assets:** Transparent logo and favicon live in [techie07-logo.png](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/public/assets/techie07-logo.png) and [favicon.png](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/public/favicon.png).
+- **Zero-Leak Exclusions:** [.gitignore](../.gitignore) blocks `*.zip`, `upload-zips/*`, and `frontend/.env.*`.
+- **Brand Assets:** Transparent logo and favicon live in [techie07-logo.png](../frontend/public/assets/techie07-logo.png) and [favicon.png](../frontend/public/favicon.png).
 - **Cloud Accounts:**
   1. **Cloudflare R2:** Create private bucket `techie07-private-archives` (Public Access **Disabled**) and generate an **Object Read only** API token (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`).
   2. **Razorpay India:** Complete KYC, activate UPI/Cards/Netbanking, and generate `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET`.
 
-## Phase 2: Design System, Hero Stage & 3D Mascot
-- **Styles & Glass Tokens:** [main.css](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/styles/main.css) defines `#050606` Midnight Black, `#F5F3EF` Frost White, `#C8FF00` Neon Lime, iOS 27 smoked glassmorphism, and `@media (prefers-reduced-motion: reduce)` support.
-- **Navbar, Hero & 3D Mascot:** [main.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/main.ts) and [mascot3d.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/components/mascot3d.ts).
+## Phase 2: Design System, Hero Workbench & Code-Glyph Stage
+- **Styles & Tokens:** [main.css](../frontend/src/styles/main.css) defines stepped dark graphite surfaces (`#0D0F12`, `#13161B`, `#1B1F26`), `#B8F227` accent highlights, `tabular-nums`, focus rings, and `@media (prefers-reduced-motion: reduce)` support.
+- **Navbar, Hero Preview & Glyph Stage:** [main.ts](../frontend/src/main.ts), [glyphStage.ts](../frontend/src/components/glyphStage.ts), and [icons.ts](../frontend/src/components/icons.ts).
 
-## Phase 3: 3D Coverflow Stage, Project Grid & Locked File Tree Inspector
-- **3D Archive Stage:** [carousel3d.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/components/carousel3d.ts).
-- **Catalog & Filters:** [grid.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/components/grid.ts) and [frontend/src/data/catalog.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/data/catalog.ts).
-- **Locked File Tree Inspector:** [modals.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/components/modals.ts).
+## Phase 3: Showcase Stage, Spotlight + 3x2 Catalog & Tree Inspector
+- **Showcase Stage & Schematics:** [carousel3d.ts](../frontend/src/components/carousel3d.ts) and [projectVisuals.ts](../frontend/src/components/projectVisuals.ts).
+- **Catalog & Filters:** [grid.ts](../frontend/src/components/grid.ts) and [frontend/src/data/catalog.ts](../frontend/src/data/catalog.ts).
+- **File Tree Inspector:** [modals.ts](../frontend/src/components/modals.ts).
 
 ## Phase 4: Cloudflare Edge Backend, D1 Ledger & Zero-Leak Cryptography
-- **D1 Schema:** [0001_init_orders.sql](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/backend/migrations/0001_init_orders.sql).
-- **Server Allowlist:** [backend/src/catalog.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/backend/src/catalog.ts).
-- **Cryptography & R2 Pre-Signing:** [hmac.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/backend/src/crypto/hmac.ts) + [r2Sign.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/backend/src/storage/r2Sign.ts).
+- **D1 Schema:** [0001_init_orders.sql](../backend/migrations/0001_init_orders.sql).
+- **Server Allowlist:** [backend/src/catalog.ts](../backend/src/catalog.ts).
+- **Cryptography & R2 Pre-Signing:** [hmac.ts](../backend/src/crypto/hmac.ts) + [r2Sign.ts](../backend/src/storage/r2Sign.ts).
 - **Production D1 Setup:**
   ```bash
   cd backend
@@ -39,7 +39,7 @@ This guide covers all **6 phases** of **Techie07** for live online deployment on
    cd backend
    npx wrangler r2 object put "techie07-private-archives/archives/<filename>.zip" --file="../upload-zips/<filename>.zip" --remote
    ```
-2. **Checkout & Recovery:** [api.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/lib/api.ts), [vaultStorage.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/lib/vaultStorage.ts), and [modals.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/components/modals.ts) integrate live Razorpay Checkout, persistent `localStorage` Vault with `15:00` TTL countdowns, `receipt_token` cross-device recovery, and printable receipts.
+2. **Checkout & Recovery:** [api.ts](../frontend/src/lib/api.ts), [vaultStorage.ts](../frontend/src/lib/vaultStorage.ts), and [modals.ts](../frontend/src/components/modals.ts) integrate live Razorpay Checkout, persistent `localStorage` Vault with `15:00` TTL countdowns, `receipt_token` cross-device recovery, and printable receipts.
 
 ## Phase 6: Security Testing & Production Deployment
 1. **Run Typechecks, Security Suite & Build:**
@@ -62,7 +62,7 @@ This guide covers all **6 phases** of **Techie07** for live online deployment on
    Point Razorpay Dashboard → *Webhooks* (`payment.captured`) to `https://<your-worker-url>/api/webhooks/razorpay`.
 3. **Deploy Frontend to Cloudflare Pages:**
    - Create `frontend/.env.production` (gitignored) with `VITE_API_BASE_URL=https://<your-worker-url>`.
-   - Update `ALLOWED_ORIGINS` in [wrangler.jsonc](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/backend/wrangler.jsonc) if using a custom domain.
+   - Update `ALLOWED_ORIGINS` in [wrangler.jsonc](../backend/wrangler.jsonc) if using a custom domain.
    - Run:
      ```bash
      npm run deploy:frontend

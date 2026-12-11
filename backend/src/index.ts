@@ -21,6 +21,10 @@ interface OrderRow {
   paid_at: string | null;
 }
 
+const MAX_BODY_BYTES = 16 * 1024;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const HEX_64_REGEX = /^[0-9a-f]{64}$/i;
+
 function logJson(level: 'info' | 'warn' | 'error', message: string, meta: Record<string, unknown> = {}) {
   const line = JSON.stringify({ level, message, timestamp: new Date().toISOString(), ...meta });
   if (level === 'error') {
@@ -75,10 +79,25 @@ function jsonResponse(
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
       ...getCorsHeaders(request, env),
       ...extraHeaders,
     },
   });
+}
+
+async function readBoundedText(request: Request): Promise<{ ok: true; text: string } | { ok: false; status: number; error: string }> {
+  const lenHeader = request.headers.get('Content-Length');
+  if (lenHeader && Number(lenHeader) > MAX_BODY_BYTES) {
+    return { ok: false, status: 413, error: 'Payload too large' };
+  }
+  const text = await request.text();
+  if (text.length > MAX_BODY_BYTES) {
+    return { ok: false, status: 413, error: 'Payload too large' };
+  }
+  return { ok: true, text };
 }
 
 async function mintSignedDownloadUrl(
@@ -121,27 +140,41 @@ async function insertPendingOrder(
 }
 
 async function handleCreateOrder(request: Request, env: Env): Promise<Response> {
-  if (!hasLiveRazorpayConfig(env)) {
-    return jsonResponse({ error: 'Razorpay credentials are not configured on this server' }, 503, request, env);
+  if (!hasLiveRazorpayConfig(env) || !hasRealR2PresignConfig(env)) {
+    return jsonResponse({ error: 'Payment or storage credentials are not configured on this server' }, 503, request, env);
+  }
+
+  const rawResult = await readBoundedText(request);
+  if (!rawResult.ok) {
+    return jsonResponse({ error: rawResult.error }, rawResult.status, request, env);
   }
 
   let body: { projectId?: unknown; buyerEmail?: unknown };
   try {
-    body = (await request.json()) as { projectId?: unknown; buyerEmail?: unknown };
+    body = JSON.parse(rawResult.text) as { projectId?: unknown; buyerEmail?: unknown };
   } catch {
     return jsonResponse({ error: 'Invalid JSON request body' }, 400, request, env);
   }
 
   const projectId = typeof body.projectId === 'string' ? body.projectId.trim() : '';
+  if (!projectId || projectId.length > 64) {
+    return jsonResponse({ error: 'Invalid projectId' }, 400, request, env);
+  }
+
   const project = SERVER_CATALOG[projectId];
   if (!project) {
     return jsonResponse({ error: 'Unknown projectId' }, 404, request, env);
   }
 
-  const buyerEmail =
-    typeof body.buyerEmail === 'string' && body.buyerEmail.includes('@')
-      ? body.buyerEmail.trim().slice(0, 120)
-      : null;
+  // Verify the paid .zip actually exists in R2 BEFORE creating a Razorpay charge order
+  const archiveHead = await env.ARCHIVES_BUCKET.head(project.r2ObjectKey);
+  if (!archiveHead) {
+    logJson('error', 'archive_missing_in_r2', { projectId: project.id, r2ObjectKey: project.r2ObjectKey });
+    return jsonResponse({ error: 'This project archive is currently unavailable' }, 503, request, env);
+  }
+
+  const rawEmail = typeof body.buyerEmail === 'string' ? body.buyerEmail.trim() : '';
+  const buyerEmail = rawEmail && rawEmail.length <= 120 && EMAIL_REGEX.test(rawEmail) ? rawEmail : null;
 
   const maxDownloads = Math.max(1, Number(env.MAX_DOWNLOADS_PER_ORDER || 5));
   const nowIso = new Date().toISOString();
@@ -156,7 +189,7 @@ async function handleCreateOrder(request: Request, env: Env): Promise<Response> 
     body: JSON.stringify({
       amount: project.amountPaise,
       currency: 'INR',
-      receipt: `t07_${Date.now()}`,
+      receipt: `t07_${Date.now()}_${generateSecureHexToken(4)}`,
       notes: { projectId: project.id },
     }),
   });
@@ -202,13 +235,18 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
     return jsonResponse({ error: 'Server payment or storage secrets are not configured' }, 503, request, env);
   }
 
+  const rawResult = await readBoundedText(request);
+  if (!rawResult.ok) {
+    return jsonResponse({ error: rawResult.error }, rawResult.status, request, env);
+  }
+
   let body: {
     razorpay_order_id?: unknown;
     razorpay_payment_id?: unknown;
     razorpay_signature?: unknown;
   };
   try {
-    body = (await request.json()) as typeof body;
+    body = JSON.parse(rawResult.text) as typeof body;
   } catch {
     return jsonResponse({ error: 'Invalid JSON request body' }, 400, request, env);
   }
@@ -217,8 +255,12 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
   const paymentId = typeof body.razorpay_payment_id === 'string' ? body.razorpay_payment_id.trim() : '';
   const signature = typeof body.razorpay_signature === 'string' ? body.razorpay_signature.trim() : '';
 
-  if (!orderId || !paymentId || !signature) {
-    return jsonResponse({ error: 'Missing required payment verification fields' }, 400, request, env);
+  if (!orderId || !paymentId || !signature || orderId.length > 64 || paymentId.length > 64) {
+    return jsonResponse({ error: 'Missing or invalid payment verification fields' }, 400, request, env);
+  }
+
+  if (!HEX_64_REGEX.test(signature)) {
+    return jsonResponse({ error: 'Invalid payment signature', unlocked: false }, 401, request, env);
   }
 
   const order = await env.DB.prepare('SELECT * FROM orders WHERE order_id = ?').bind(orderId).first<OrderRow>();
@@ -232,7 +274,7 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
   }
 
   const expectedSignature = await computeHmacSha256Hex(`${orderId}|${paymentId}`, env.RAZORPAY_KEY_SECRET!);
-  const validSignature = await timingSafeEqualStrings(signature, expectedSignature);
+  const validSignature = await timingSafeEqualStrings(signature.toLowerCase(), expectedSignature);
 
   if (!validSignature) {
     logJson('warn', 'signature_verification_failed', { orderId, paymentId });
@@ -263,14 +305,16 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
          receipt_token = COALESCE(receipt_token, ?),
          paid_at = COALESCE(paid_at, ?),
          download_count = download_count + 1
-     WHERE order_id = ? AND download_count < max_downloads
+     WHERE order_id = ?
+       AND download_count < max_downloads
+       AND (payment_id IS NULL OR payment_id = ?)
      RETURNING *`
   )
-    .bind(paymentId, receiptToken, paidAt, orderId)
+    .bind(paymentId, receiptToken, paidAt, orderId, paymentId)
     .first<OrderRow>();
 
   if (!updated) {
-    return jsonResponse({ error: 'Download entitlement exhausted for this order' }, 429, request, env);
+    return jsonResponse({ error: 'Download entitlement exhausted or payment conflict' }, 429, request, env);
   }
 
   const { downloadUrl, expiresInSeconds } = await mintSignedDownloadUrl(env, project);
@@ -308,14 +352,22 @@ async function handleRazorpayWebhook(request: Request, env: Env): Promise<Respon
     return jsonResponse({ error: 'Webhook secret not configured' }, 503, request, env);
   }
 
-  const signatureHeader = request.headers.get('X-Razorpay-Signature') || '';
+  const signatureHeader = (request.headers.get('X-Razorpay-Signature') || '').trim();
   if (!signatureHeader) {
     return jsonResponse({ error: 'Missing X-Razorpay-Signature header' }, 401, request, env);
   }
 
-  const rawBody = await request.text();
-  const expectedSig = await computeHmacSha256Hex(rawBody, webhookSecret);
-  const valid = await timingSafeEqualStrings(signatureHeader.trim(), expectedSig);
+  if (!HEX_64_REGEX.test(signatureHeader)) {
+    return jsonResponse({ error: 'Invalid webhook signature' }, 401, request, env);
+  }
+
+  const rawResult = await readBoundedText(request);
+  if (!rawResult.ok) {
+    return jsonResponse({ error: rawResult.error }, rawResult.status, request, env);
+  }
+
+  const expectedSig = await computeHmacSha256Hex(rawResult.text, webhookSecret);
+  const valid = await timingSafeEqualStrings(signatureHeader.toLowerCase(), expectedSig);
 
   if (!valid) {
     logJson('warn', 'webhook_signature_invalid');
@@ -336,7 +388,7 @@ async function handleRazorpayWebhook(request: Request, env: Env): Promise<Respon
   };
 
   try {
-    eventPayload = JSON.parse(rawBody);
+    eventPayload = JSON.parse(rawResult.text);
   } catch {
     return jsonResponse({ error: 'Invalid webhook JSON' }, 400, request, env);
   }
@@ -346,19 +398,11 @@ async function handleRazorpayWebhook(request: Request, env: Env): Promise<Respon
   }
 
   const entity = eventPayload.payload?.payment?.entity;
-  const paymentId = entity?.id;
-  const orderId = entity?.order_id;
+  const paymentId = typeof entity?.id === 'string' ? entity.id.trim() : '';
+  const orderId = typeof entity?.order_id === 'string' ? entity.order_id.trim() : '';
 
   if (!paymentId || !orderId) {
     return jsonResponse({ error: 'Missing payment entity identifiers' }, 400, request, env);
-  }
-
-  const existingEvent = await env.DB.prepare('SELECT event_key FROM webhook_events WHERE event_key = ?')
-    .bind(paymentId)
-    .first<{ event_key: string }>();
-
-  if (existingEvent) {
-    return jsonResponse({ ok: true, duplicate: true }, 200, request, env);
   }
 
   const existingOrder = await env.DB.prepare('SELECT * FROM orders WHERE order_id = ?').bind(orderId).first<OrderRow>();
@@ -372,21 +416,27 @@ async function handleRazorpayWebhook(request: Request, env: Env): Promise<Respon
   }
 
   const nowIso = new Date().toISOString();
-  const receiptToken = existingOrder.receipt_token || `t07_rcpt_${generateSecureHexToken(20)}`;
+  const insertResult = await env.DB.prepare(
+    `INSERT OR IGNORE INTO webhook_events (event_key, order_id, event_type, received_at) VALUES (?, ?, 'payment.captured', ?)`
+  )
+    .bind(paymentId, orderId, nowIso)
+    .run();
 
-  await env.DB.batch([
-    env.DB.prepare(
-      `INSERT INTO webhook_events (event_key, order_id, event_type, received_at) VALUES (?, ?, 'payment.captured', ?)`
-    ).bind(paymentId, orderId, nowIso),
-    env.DB.prepare(
-      `UPDATE orders
-       SET status = 'PAID',
-           payment_id = COALESCE(payment_id, ?),
-           receipt_token = COALESCE(receipt_token, ?),
-           paid_at = COALESCE(paid_at, ?)
-       WHERE order_id = ?`
-    ).bind(paymentId, receiptToken, nowIso, orderId),
-  ]);
+  if ((insertResult.meta?.changes ?? 0) === 0) {
+    return jsonResponse({ ok: true, duplicate: true }, 200, request, env);
+  }
+
+  const receiptToken = existingOrder.receipt_token || `t07_rcpt_${generateSecureHexToken(20)}`;
+  await env.DB.prepare(
+    `UPDATE orders
+     SET status = 'PAID',
+         payment_id = COALESCE(payment_id, ?),
+         receipt_token = COALESCE(receipt_token, ?),
+         paid_at = COALESCE(paid_at, ?)
+     WHERE order_id = ?`
+  )
+    .bind(paymentId, receiptToken, nowIso, orderId)
+    .run();
 
   logJson('info', 'webhook_payment_captured', { orderId, paymentId });
   return jsonResponse({ ok: true, orderId, status: 'PAID' }, 200, request, env);
@@ -397,15 +447,20 @@ async function handleRecoverDownload(request: Request, env: Env): Promise<Respon
     return jsonResponse({ error: 'R2 storage secrets are not configured' }, 503, request, env);
   }
 
+  const rawResult = await readBoundedText(request);
+  if (!rawResult.ok) {
+    return jsonResponse({ error: rawResult.error }, rawResult.status, request, env);
+  }
+
   let body: { receiptToken?: unknown };
   try {
-    body = (await request.json()) as { receiptToken?: unknown };
+    body = JSON.parse(rawResult.text) as { receiptToken?: unknown };
   } catch {
     return jsonResponse({ error: 'Invalid JSON request body' }, 400, request, env);
   }
 
   const receiptToken = typeof body.receiptToken === 'string' ? body.receiptToken.trim() : '';
-  if (!receiptToken) {
+  if (!receiptToken || receiptToken.length > 128) {
     return jsonResponse({ error: 'receiptToken is required' }, 400, request, env);
   }
 

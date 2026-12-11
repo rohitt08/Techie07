@@ -8,23 +8,26 @@
 
 ```text
 Techie07/
-├── frontend/                   # Public Web App (Vite + TypeScript + Tailwind v4 + Three.js -> Cloudflare Pages)
+├── frontend/                   # Public Web App (Vite + TypeScript + Tailwind v4 -> Cloudflare Pages)
 │   ├── public/
 │   │   ├── assets/             # Techie07 logo (techie07-logo.png)
+│   │   ├── _headers            # Cloudflare Pages security headers & strict CSP
 │   │   ├── favicon.png
 │   │   ├── robots.txt          # Google crawler directives
 │   │   └── sitemap.xml         # Sitemap for Google Search Console
 │   └── src/
 │       ├── components/         # UI modules:
-│       │   ├── mascot3d.ts     # Hero 3D Three.js mascot + SVG fallback
-│       │   ├── carousel3d.ts   # Interactive 3D Coverflow showcase
-│       │   ├── grid.ts         # Filterable project cards & search grid
-│       │   ├── cardHelpers.ts  # Shared status pills & action buttons
-│       │   └── modals.ts       # File Tree Inspector, Razorpay Checkout, Vault, Recovery, Receipt modals
+│       │   ├── glyphStage.ts   # Code-glyph hero backdrop canvas
+│       │   ├── projectVisuals.ts # Per-project architecture schematic cards
+│       │   ├── icons.ts        # Unified Lucide 16px stroke icons
+│       │   ├── carousel3d.ts   # Interactive showcase stage
+│       │   ├── grid.ts         # Spotlight drop + balanced catalog grid & search
+│       │   ├── cardHelpers.ts  # HTML escaping, status indicators & card actions
+│       │   └── modals.ts       # Tree Inspector, Razorpay Checkout, Vault, Recovery, Receipt modals
 │       ├── data/catalog.ts     # Public catalog metadata, tags & locked file trees
 │       ├── lib/                # api.ts (Worker HTTP client), vaultStorage.ts (localStorage TTL vault)
-│       ├── styles/main.css     # Midnight Black (#050606), Neon Lime (#C8FF00), iOS 27 glass CSS
-│       └── main.ts             # Page shell & event wiring
+│       ├── styles/main.css     # Dark graphite (#0D0F12) & #B8F227 signal tokens
+│       └── main.ts             # Page shell, live hero preview & event wiring
 │
 ├── backend/                    # Production Edge API & Zero-Leak Security (Cloudflare Worker + D1 + R2)
 │   ├── migrations/
@@ -50,13 +53,13 @@ Techie07/
 
 | Task | Exact File(s) |
 | :--- | :--- |
-| Change website name, hero text, or navbar | [frontend/src/main.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/main.ts) |
-| Change colors, fonts, or glass styles | [frontend/src/styles/main.css](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/styles/main.css) |
-| Swap website logo or favicon | [frontend/public/assets/techie07-logo.png](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/public/assets/techie07-logo.png) |
-| Add/edit projects, prices, or file trees | [frontend/src/data/catalog.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/frontend/src/data/catalog.ts) **and** [backend/src/catalog.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/backend/src/catalog.ts) |
-| Store real `.zip` files before R2 upload | [upload-zips/README.md](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/upload-zips/README.md) |
-| Change API routes, Razorpay, or rate limits | [backend/src/index.ts](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/backend/src/index.ts) |
-| Set Cloudflare D1 ID & allowed domains | [backend/wrangler.jsonc](file:///c:/Users/bicky/OneDrive/Desktop/Projects/Techie07/backend/wrangler.jsonc) |
+| Change website name, hero text, or navbar | [frontend/src/main.ts](../frontend/src/main.ts) |
+| Change colors, fonts, or glass styles | [frontend/src/styles/main.css](../frontend/src/styles/main.css) |
+| Swap website logo or favicon | [frontend/public/assets/techie07-logo.png](../frontend/public/assets/techie07-logo.png) |
+| Add/edit projects, prices, or file trees | [frontend/src/data/catalog.ts](../frontend/src/data/catalog.ts) **and** [backend/src/catalog.ts](../backend/src/catalog.ts) |
+| Store real `.zip` files before R2 upload | [upload-zips/README.md](../upload-zips/README.md) |
+| Change API routes, Razorpay, or rate limits | [backend/src/index.ts](../backend/src/index.ts) |
+| Set Cloudflare D1 ID & allowed domains | [backend/wrangler.jsonc](../backend/wrangler.jsonc) |
 
 ---
 

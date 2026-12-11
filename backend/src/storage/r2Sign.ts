@@ -40,13 +40,15 @@ export async function generateR2PresignedGetUrl(opts: R2PresignOptions): Promise
   const cleanKey = opts.objectKey.replace(/^\/+/, '');
   const canonicalUri = `/${encodeRfc3986(opts.bucketName)}/${encodeS3Path(cleanKey)}`;
 
+  const safeFilename = opts.downloadFilename.replace(/["\r\n;/\\]/g, '_');
+
   const queryEntries: Array<[string, string]> = [
     ['X-Amz-Algorithm', 'AWS4-HMAC-SHA256'],
     ['X-Amz-Credential', `${opts.accessKeyId}/${credentialScope}`],
     ['X-Amz-Date', amzDate],
     ['X-Amz-Expires', String(ttl)],
     ['X-Amz-SignedHeaders', 'host'],
-    ['response-content-disposition', `attachment; filename="${opts.downloadFilename}"`],
+    ['response-content-disposition', `attachment; filename="${safeFilename}"`],
   ];
 
   queryEntries.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));

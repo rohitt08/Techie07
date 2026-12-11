@@ -1,5 +1,7 @@
 import type { ProjectItem } from '../types/project';
-import { renderCardActionCta, renderLockStatusBadge } from './cardHelpers';
+import { escapeHtml, renderCardActionCta, renderLockStatusBadge } from './cardHelpers';
+import { iconSvg } from './icons';
+import { renderProjectSchematic } from './projectVisuals';
 
 interface CarouselRenderOptions {
   projects: ProjectItem[];
@@ -18,6 +20,7 @@ export function render3DCarouselStage(
 ): void {
   const { projects, activeIdx, unlockedIds } = opts;
   const total = projects.length;
+  if (total === 0) return;
 
   track.innerHTML = projects
     .map((proj, idx) => {
@@ -28,71 +31,72 @@ export function render3DCarouselStage(
       if (offset < -total / 2) offset += total;
 
       const abs = Math.abs(offset);
+      const isActive = offset === 0;
       let transform = '';
       let opacity = 1;
       const zIndex = 30 - abs * 5;
       let pointerEvents = 'auto';
-      let borderColor = 'rgba(245, 243, 239, 0.14)';
+      let borderColor = 'rgba(238, 240, 245, 0.08)';
+      let bgColor = '#13161B';
 
       if (offset === 0) {
-        transform = 'translate3d(0px, 0px, 120px) rotateY(0deg) scale(1)';
-        borderColor = isUnlocked ? 'rgba(200, 255, 0, 0.65)' : 'rgba(200, 255, 0, 0.32)';
+        transform = 'translate3d(-50%, -50%, 100px) rotateY(0deg) scale(1)';
+        borderColor = isUnlocked ? 'rgba(76, 195, 138, 0.45)' : 'rgba(238, 240, 245, 0.22)';
+        bgColor = '#171B22';
       } else if (offset === -1) {
-        transform = 'translate3d(-260px, 8px, -65px) rotateY(28deg) scale(0.86)';
-        opacity = 0.76;
+        transform = 'translate3d(calc(-50% - 268px), calc(-50% + 6px), -60px) rotateY(22deg) scale(0.88)';
+        opacity = 0.84;
       } else if (offset === 1) {
-        transform = 'translate3d(260px, 8px, -65px) rotateY(-28deg) scale(0.86)';
-        opacity = 0.76;
+        transform = 'translate3d(calc(-50% + 268px), calc(-50% + 6px), -60px) rotateY(-22deg) scale(0.88)';
+        opacity = 0.84;
       } else if (offset === -2) {
-        transform = 'translate3d(-445px, 16px, -195px) rotateY(42deg) scale(0.72)';
-        opacity = 0.34;
+        transform = 'translate3d(calc(-50% - 456px), calc(-50% + 12px), -180px) rotateY(34deg) scale(0.76)';
+        opacity = 0.45;
       } else if (offset === 2) {
-        transform = 'translate3d(445px, 16px, -195px) rotateY(-42deg) scale(0.72)';
-        opacity = 0.34;
+        transform = 'translate3d(calc(-50% + 456px), calc(-50% + 12px), -180px) rotateY(-34deg) scale(0.76)';
+        opacity = 0.45;
       } else {
-        transform = `translate3d(${offset * 220}px, 24px, -280px) scale(0.6)`;
+        transform = `translate3d(calc(-50% + ${offset * 210}px), calc(-50% + 16px), -260px) scale(0.65)`;
         opacity = 0;
         pointerEvents = 'none';
       }
 
+      const mobileVisibilityClass = isActive ? 'flex' : 'hidden sm:flex';
+
       return `
         <div
           data-carousel-idx="${idx}"
-          data-project-id="${proj.id}"
-          style="transform: ${transform}; opacity: ${opacity}; z-index: ${zIndex}; pointer-events: ${pointerEvents}; border-color: ${borderColor};"
-          class="carousel-3d-card ios-glass rounded-3xl p-5 cursor-pointer flex flex-col justify-between"
+          data-project-id="${escapeHtml(proj.id)}"
+          aria-hidden="${abs > 2 ? 'true' : 'false'}"
+          style="transform: ${transform}; opacity: ${opacity}; z-index: ${zIndex}; pointer-events: ${pointerEvents}; border-color: ${borderColor}; background-color: ${bgColor};"
+          class="stage-card rounded-[16px] p-5 cursor-pointer flex-col justify-between ${mobileVisibilityClass}"
         >
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="font-mono-code text-[11px] text-[#F5F3EF]/60">${proj.version} • ${proj.size}</span>
+              <span class="font-mono-code tabular-nums text-xs text-[#8B92A3]">${escapeHtml(proj.version)} • ${escapeHtml(proj.size)}</span>
               ${renderLockStatusBadge(isUnlocked)}
             </div>
 
-            <div class="h-28 rounded-2xl bg-[#050606]/80 border border-[#F5F3EF]/10 flex items-center justify-center mb-3.5 overflow-hidden">
-              <svg class="w-full h-full" viewBox="0 0 320 112" fill="none">
-                <circle cx="160" cy="56" r="42" stroke="rgba(200,255,0,0.22)" stroke-dasharray="4 4"/>
-                <ellipse cx="160" cy="56" rx="108" ry="28" stroke="#C8FF00" stroke-opacity="0.55" stroke-width="1.2"/>
-                <circle cx="160" cy="56" r="14" fill="rgba(200,255,0,0.16)" stroke="#C8FF00" stroke-width="1.5"/>
-                <circle cx="248" cy="44" r="3.5" fill="#C8FF00"/>
-                <circle cx="72" cy="68" r="3.5" fill="#F5F3EF"/>
-              </svg>
+            <div class="h-28 rounded-[8px] bg-[#090A0C] border border-[rgba(238,240,245,0.08)] flex items-center justify-center mb-4 overflow-hidden">
+              ${renderProjectSchematic(proj.id)}
             </div>
 
-            <div class="font-mono-code text-[11px] text-[#C8FF00] mb-1">${proj.category}</div>
-            <h3 class="font-bold text-base text-[#F5F3EF] leading-snug line-clamp-1">${proj.title}</h3>
-            <p class="text-xs text-[#F5F3EF]/60 mt-1 line-clamp-2 leading-relaxed">${proj.tagline}</p>
+            <div class="font-mono-code text-xs text-[#B8F227] mb-1">${escapeHtml(proj.category)}</div>
+            <h3 class="font-medium text-base text-[#EEF0F5] leading-6 min-h-[3rem] line-clamp-2">${escapeHtml(proj.title)}</h3>
+            <p class="text-[13px] text-[#A3A9B8] mt-1.5 leading-5 line-clamp-2">${escapeHtml(proj.tagline)}</p>
           </div>
 
-          <div class="mt-4 pt-3.5 border-t border-[#F5F3EF]/12 flex items-center justify-between gap-2">
+          <div class="mt-4 pt-4 border-t border-[rgba(238,240,245,0.08)] flex items-center justify-between gap-2">
             <button
               type="button"
               data-action="inspect"
-              data-project-id="${proj.id}"
-              class="ios-pill-glass px-3.5 py-2 rounded-full font-mono-code text-[11px] font-semibold text-[#F5F3EF] cursor-pointer"
+              data-project-id="${escapeHtml(proj.id)}"
+              class="btn-secondary h-9 px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
-              Inspect Tree
+              ${iconSvg('folderTree', 'w-3.5 h-3.5 shrink-0')}
+              <span>Inspect</span>
             </button>
-            ${renderCardActionCta(proj, isUnlocked, 'data-action', 'px-4 py-2', true)}
+            ${renderCardActionCta(proj, isUnlocked, 'data-action', 'h-9 px-4', true)}
           </div>
         </div>
       `;
@@ -101,20 +105,21 @@ export function render3DCarouselStage(
 
   dotsWrap.innerHTML = projects
     .map(
-      (_, i) => `
+      (proj, i) => `
       <button
         type="button"
         data-dot-idx="${i}"
-        aria-label="Slide ${i + 1}"
-        class="h-2 rounded-full transition-all cursor-pointer ${
-          i === activeIdx ? 'w-6 bg-[#C8FF00]' : 'w-2 bg-[#F5F3EF]/25 hover:bg-[#F5F3EF]/55'
+        aria-label="Show ${escapeHtml(proj.title)}"
+        aria-pressed="${i === activeIdx ? 'true' : 'false'}"
+        class="h-1.5 rounded-full transition-[width,background-color] duration-150 cursor-pointer ${
+          i === activeIdx ? 'w-6 bg-[#B8F227]' : 'w-2 bg-[#2A303B] hover:bg-[#8B92A3]'
         }"
       ></button>
     `
     )
     .join('');
 
-  track.querySelectorAll<HTMLElement>('.carousel-3d-card').forEach((card) => {
+  track.querySelectorAll<HTMLElement>('.stage-card').forEach((card) => {
     card.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
       const actionBtn = target.closest<HTMLElement>('[data-action]');
