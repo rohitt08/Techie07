@@ -32,16 +32,3 @@ export function upsertVaultEntry(entry: UnlockedVaultEntry): UnlockedVaultEntry[
   saveVaultEntries(current);
   return current;
 }
-
-export function formatRemainingSeconds(expiresAtMs: number): {
-  expired: boolean;
-  label: string;
-} {
-  const diffSec = Math.max(0, Math.floor((expiresAtMs - Date.now()) / 1000));
-  if (diffSec === 0) {
-    return { expired: true, label: 'EXPIRED' };
-  }
-  const m = String(Math.floor(diffSec / 60)).padStart(2, '0');
-  const s = String(diffSec % 60).padStart(2, '0');
-  return { expired: false, label: `${m}:${s}` };
-}

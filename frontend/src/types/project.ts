@@ -32,10 +32,7 @@ export interface UnlockedVaultEntry {
   paymentId: string;
   receiptToken: string;
   downloadUrl: string;
-  expiresAt: number;
   amountInr: number;
-  downloadCount: number;
-  maxDownloads: number;
   paidAt: string;
 }
 
@@ -59,10 +56,7 @@ export interface VerifyPaymentResponse {
   paymentId: string;
   filename: string;
   downloadUrl: string;
-  expiresInSeconds: number;
   receiptToken: string;
-  downloadCount: number;
-  maxDownloads: number;
   amountInr: number;
   paidAt: string;
 }

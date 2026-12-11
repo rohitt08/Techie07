@@ -4,7 +4,6 @@ import {
   triggerArchiveDownload,
   verifyServerPayment,
 } from '../lib/api';
-import { formatRemainingSeconds } from '../lib/vaultStorage';
 import type { ArchiveFileEntry, ProjectItem, UnlockedVaultEntry } from '../types/project';
 import { escapeHtml } from './cardHelpers';
 import { iconSvg } from './icons';
@@ -49,6 +48,10 @@ function formatInrDate(iso: string): string {
   }
 }
 
+function isLegacyExpiringUrl(url: string): boolean {
+  return !url || url.includes('r2.cloudflarestorage.com') || url.includes('&exp=');
+}
+
 export function renderManifestTreeRows(files: ArchiveFileEntry[], isUnlocked: boolean): string {
   return files
     .map((f, idx) => {
@@ -89,8 +92,6 @@ export function renderManifestTreeRows(files: ArchiveFileEntry[], isUnlocked: bo
 
 export class StorefrontModals {
   private currentCheckoutProject: ProjectItem | null = null;
-  private countdownTimer: number | null = null;
-  private vaultTimer: number | null = null;
 
   constructor(
     private getProjects: () => ProjectItem[],
@@ -164,10 +165,6 @@ export class StorefrontModals {
     if (!el) return;
     el.classList.add('hidden');
     el.classList.remove('flex');
-    if (id === 'checkoutModal' && this.countdownTimer !== null) {
-      clearInterval(this.countdownTimer);
-      this.countdownTimer = null;
-    }
   }
 
   openHowItWorks(): void {
@@ -232,10 +229,6 @@ export class StorefrontModals {
     if (!proj) return;
 
     this.currentCheckoutProject = proj;
-    if (this.countdownTimer !== null) {
-      clearInterval(this.countdownTimer);
-      this.countdownTimer = null;
-    }
 
     (document.getElementById('chkProjectTitle') as HTMLElement).textContent = proj.title;
     (document.getElementById('chkFileInfo') as HTMLElement).textContent = `${proj.filename} • ${proj.size}`;
@@ -372,10 +365,7 @@ export class StorefrontModals {
         paymentId: verified.paymentId,
         receiptToken: verified.receiptToken,
         downloadUrl: verified.downloadUrl,
-        expiresAt: Date.now() + verified.expiresInSeconds * 1000,
         amountInr: verified.amountInr,
-        downloadCount: verified.downloadCount,
-        maxDownloads: verified.maxDownloads,
         paidAt: verified.paidAt,
       };
 
@@ -416,22 +406,6 @@ export class StorefrontModals {
         this.openReceiptModal(entry);
       };
     }
-
-    this.startSuccessCountdown(entry.expiresAt);
-  }
-
-  private startSuccessCountdown(expiresAt: number): void {
-    if (this.countdownTimer !== null) {
-      clearInterval(this.countdownTimer);
-    }
-    const el = document.getElementById('signedCountdownText');
-    const tick = () => {
-      if (!el) return;
-      const { expired, label } = formatRemainingSeconds(expiresAt);
-      el.textContent = expired ? 'Expired' : label;
-    };
-    tick();
-    this.countdownTimer = window.setInterval(tick, 1000);
   }
 
   async downloadProjectOrRemint(projectId: string): Promise<void> {
@@ -441,30 +415,27 @@ export class StorefrontModals {
       return;
     }
 
-    const { expired } = formatRemainingSeconds(entry.expiresAt);
-    if (!expired) {
+    if (!isLegacyExpiringUrl(entry.downloadUrl)) {
       triggerArchiveDownload(entry.downloadUrl, entry.filename);
       this.showToast(`Downloading ${entry.filename}`);
       return;
     }
 
+    // Automatically upgrade legacy expiring/R2 URLs stored in localStorage to lifetime Worker download links
     try {
       const recovered = await recoverServerDownload(entry.receiptToken);
       const updated: UnlockedVaultEntry = {
         ...entry,
         downloadUrl: recovered.downloadUrl,
-        expiresAt: Date.now() + recovered.expiresInSeconds * 1000,
-        downloadCount: recovered.downloadCount,
-        maxDownloads: recovered.maxDownloads,
       };
       this.onUnlocked(updated);
       triggerArchiveDownload(updated.downloadUrl, updated.filename);
-      this.showToast(`Signed link renewed (${updated.downloadCount}/${updated.maxDownloads})`);
+      this.showToast(`Downloading ${updated.filename}`);
       if (!document.getElementById('vaultDrawerBackdrop')?.classList.contains('hidden')) {
         this.renderVaultDrawer();
       }
     } catch (err) {
-      this.showToast(err instanceof Error ? err.message : 'Unable to renew expired link');
+      this.showToast(err instanceof Error ? err.message : 'Unable to start download');
     }
   }
 
@@ -491,16 +462,13 @@ export class StorefrontModals {
         paymentId: recovered.paymentId,
         receiptToken: recovered.receiptToken,
         downloadUrl: recovered.downloadUrl,
-        expiresAt: Date.now() + recovered.expiresInSeconds * 1000,
         amountInr: recovered.amountInr,
-        downloadCount: recovered.downloadCount,
-        maxDownloads: recovered.maxDownloads,
         paidAt: recovered.paidAt,
       };
       this.onUnlocked(entry);
       this.closeModal('recoveryModal');
       this.openVaultDrawer();
-      this.showToast(`Recovered ${entry.filename} (${entry.downloadCount}/${entry.maxDownloads})`);
+      this.showToast(`Recovered ${entry.filename}`);
     } catch (e) {
       if (err) {
         err.textContent = e instanceof Error ? e.message : 'Receipt token could not be verified.';
@@ -512,30 +480,10 @@ export class StorefrontModals {
   openVaultDrawer(): void {
     this.renderVaultDrawer();
     document.getElementById('vaultDrawerBackdrop')?.classList.remove('hidden');
-    if (this.vaultTimer !== null) {
-      clearInterval(this.vaultTimer);
-    }
-    this.vaultTimer = window.setInterval(() => {
-      if (document.getElementById('vaultDrawerBackdrop')?.classList.contains('hidden')) {
-        if (this.vaultTimer !== null) clearInterval(this.vaultTimer);
-        return;
-      }
-      this.getVaultEntries().forEach((entry) => {
-        const el = document.getElementById(`vault-ttl-${entry.projectId}`);
-        if (el) {
-          const { expired, label } = formatRemainingSeconds(entry.expiresAt);
-          el.textContent = expired ? 'Expired' : label;
-        }
-      });
-    }, 1000);
   }
 
   closeVaultDrawer(): void {
     document.getElementById('vaultDrawerBackdrop')?.classList.add('hidden');
-    if (this.vaultTimer !== null) {
-      clearInterval(this.vaultTimer);
-      this.vaultTimer = null;
-    }
   }
 
   renderVaultDrawer(): void {
@@ -551,7 +499,7 @@ export class StorefrontModals {
           </div>
           <p class="text-base font-medium text-[#F1F3F5]">Vault is empty</p>
           <p class="text-xs text-[#A6ADBB] mt-1 max-w-xs leading-5">
-            Complete UPI or card checkout to store verified archives here, or recover an earlier purchase with your receipt token.
+            Complete UPI or card checkout to unlock archives here for lifetime access, or recover an earlier purchase with your receipt token.
           </p>
         </div>
       `;
@@ -560,28 +508,22 @@ export class StorefrontModals {
 
     body.innerHTML = items
       .map((item) => {
-        const ttl = formatRemainingSeconds(item.expiresAt);
         const safeId = escapeHtml(item.projectId);
         return `
           <div class="rounded-[12px] p-4 surface-inset space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-[#1E2228] border border-[#4CC38A]/35 text-[#F1F3F5] inline-flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span>
-                <span>Verified</span>
+                <span>Lifetime access</span>
               </span>
-              <span id="vault-ttl-${safeId}" class="font-mono-code tabular-nums text-xs font-medium ${
-                ttl.expired ? 'text-[#A6ADBB]' : 'text-[#34D399]'
-              }">
-                ${escapeHtml(ttl.expired ? 'Expired' : ttl.label)}
+              <span class="font-mono-code tabular-nums text-xs text-[#8C93A3]">
+                ${escapeHtml(item.orderId)}
               </span>
             </div>
 
             <div>
               <h4 class="font-medium text-sm text-[#F1F3F5]">${escapeHtml(item.title)}</h4>
               <p class="font-mono-code tabular-nums text-xs text-[#A6ADBB] mt-0.5 break-all">${escapeHtml(item.filename)} • ${escapeHtml(item.size)}</p>
-              <p class="font-mono-code tabular-nums text-[11px] text-[#8C93A3] mt-1">
-                Downloads ${escapeHtml(item.downloadCount)}/${escapeHtml(item.maxDownloads)} • ${escapeHtml(item.orderId)}
-              </p>
             </div>
 
             <div class="flex items-center gap-2">
@@ -591,7 +533,7 @@ export class StorefrontModals {
                 class="flex-1 btn-primary h-9 px-3.5 text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 ${iconSvg('download', 'w-3.5 h-3.5 shrink-0')}
-                <span>${ttl.expired ? 'Renew & download' : 'Download .zip'}</span>
+                <span>Download .zip</span>
               </button>
               <button
                 type="button"

@@ -147,7 +147,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     expect(conflictRes.status).toBe(409);
   });
 
-  it('mints 15-min AWS4-HMAC-SHA256 R2 pre-signed URL on valid payment and enforces 5-download cap', async () => {
+  it('streams .zip via lifetime receipt token and allows unlimited downloads & recovery', async () => {
     mockRazorpayCreateOrder('order_RzpProd003', 100);
 
     await SELF.fetch('https://example.com/api/create-order', {
@@ -174,48 +174,36 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
       unlocked: boolean;
       downloadUrl: string;
       receiptToken: string;
-      downloadCount: number;
-      maxDownloads: number;
     };
     expect(unlocked.unlocked).toBe(true);
-    expect(unlocked.downloadCount).toBe(1);
-    expect(unlocked.maxDownloads).toBe(5);
 
     const dlUrl = new URL(unlocked.downloadUrl);
     expect(dlUrl.protocol).toBe('https:');
     expect(dlUrl.pathname).toBe('/api/download');
-    expect(dlUrl.searchParams.get('p')).toBe('pizza-bite');
-    expect(dlUrl.searchParams.get('sig')).toMatch(/^[0-9a-f]{64}$/);
+    expect(dlUrl.searchParams.get('token')).toBe(unlocked.receiptToken);
 
-    // Verify signed Worker R2 stream returns the real .zip bytes with attachment header
+    // Verify lifetime Worker R2 stream returns the real .zip bytes with attachment header
     const dlRes = await SELF.fetch(unlocked.downloadUrl);
     expect(dlRes.status).toBe(200);
     expect(dlRes.headers.get('Content-Disposition')).toBe('attachment; filename="Pizza-Bite.zip"');
     const dlBytes = new Uint8Array(await dlRes.arrayBuffer());
     expect(Array.from(dlBytes)).toEqual([0x50, 0x4b, 0x03, 0x04]);
 
-    // Tampered signature must be rejected with 403
-    const badDlUrl = new URL(unlocked.downloadUrl);
-    const sig = badDlUrl.searchParams.get('sig')!;
-    badDlUrl.searchParams.set('sig', (sig[0] === 'a' ? 'b' : 'a') + sig.slice(1));
-    const badDlRes = await SELF.fetch(badDlUrl.toString());
+    // Invalid token must be rejected with 403
+    const badDlRes = await SELF.fetch('https://example.com/api/download?token=t07_rcpt_invalid');
     expect(badDlRes.status).toBe(403);
 
-    for (let i = 2; i <= 5; i++) {
+    // Confirm unlimited recovery & downloads (7 consecutive times with zero 429 cap)
+    for (let i = 1; i <= 7; i++) {
       const recRes = await SELF.fetch('https://example.com/api/recover-download', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ receiptToken: unlocked.receiptToken }),
       });
       expect(recRes.status).toBe(200);
+      const repeatDl = await SELF.fetch(unlocked.downloadUrl);
+      expect(repeatDl.status).toBe(200);
     }
-
-    const overLimit = await SELF.fetch('https://example.com/api/recover-download', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ receiptToken: unlocked.receiptToken }),
-    });
-    expect(overLimit.status).toBe(429);
   });
 
   it('verifies Razorpay webhook HMAC and deduplicates replays idempotently', async () => {

@@ -94,7 +94,7 @@ function renderShell(): void {
             </h1>
 
             <p class="mt-4 text-base sm:text-[18px] leading-[1.6] text-[#A6ADBB] max-w-[34rem]">
-              Techie07 packages production React, Next.js, Python, and full-stack repositories as signed .zip archives. Review folder structures upfront, pay via UPI or cards, and download for 15 minutes.
+              Techie07 packages production React, Next.js, Python, and full-stack repositories as verified .zip archives. Review folder structures upfront, pay via UPI or cards, and unlock lifetime access.
             </p>
 
             <div class="mt-7 flex flex-wrap items-center gap-3">
@@ -141,7 +141,7 @@ function renderShell(): void {
                 <div class="rounded-[8px] surface-inset px-3.5 py-3 flex flex-wrap items-center justify-between gap-3">
                   <div class="flex items-center gap-2 font-mono-code text-xs text-[#A6ADBB]">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A] shrink-0" aria-hidden="true"></span>
-                    <span>R2 signed link • 900s TTL</span>
+                    <span>Private R2 archive • Lifetime access</span>
                   </div>
 
                   <div class="flex items-center gap-2 ml-auto">
@@ -308,9 +308,9 @@ function renderShell(): void {
               <div class="rounded-[12px] p-5 surface-inset space-y-2.5">
                 <div class="flex items-center gap-2.5 text-[#F1F3F5]">
                   ${iconSvg('clock', 'w-4 h-4 text-[#34D399]')}
-                  <span class="text-sm font-medium">15-minute signed link</span>
+                  <span class="text-sm font-medium">Lifetime Vault access</span>
                 </div>
-                <p class="text-xs text-[#A6ADBB] leading-5">Links expire in 900s and can be re-minted up to 5 times via receipt token.</p>
+                <p class="text-xs text-[#A6ADBB] leading-5">Unlocked archives stay open in your Vault and via receipt token with no download cap.</p>
               </div>
             </div>
           </div>
@@ -456,7 +456,7 @@ function renderShell(): void {
           <div class="rounded-[12px] surface-inset p-3.5 font-mono-code text-xs text-left space-y-1 text-[#A6ADBB]">
             <div>Order  : <span id="verifyOrderTag" class="text-[#F1F3F5]">Pending</span></div>
             <div>Bucket : <span class="text-[#F1F3F5]">r2://techie07-private-archives</span></div>
-            <div>TTL    : <span class="text-[#34D399]">900s (15:00)</span></div>
+            <div>Access : <span class="text-[#34D399]">Lifetime unlock</span></div>
           </div>
         </div>
 
@@ -476,8 +476,8 @@ function renderShell(): void {
 
           <div class="rounded-[12px] surface-inset p-4 space-y-2.5">
             <div class="flex items-center justify-between font-mono-code text-xs">
-              <span class="text-[#8C93A3]">Link expires in</span>
-              <span id="signedCountdownText" class="tabular-nums font-medium text-[#34D399]">15:00</span>
+              <span class="text-[#8C93A3]">Access</span>
+              <span class="font-medium text-[#34D399]">Lifetime unlocked</span>
             </div>
             <div id="signedUrlDisplay" class="font-mono-code text-[11px] text-[#A6ADBB] truncate bg-[#16191D] px-3 py-2 rounded-[6px] border border-[rgba(241,243,245,0.08)]"></div>
             <div class="flex items-center justify-between gap-2 pt-1">
@@ -528,8 +528,8 @@ function renderShell(): void {
             <p class="leading-5">Complete payment with GPay, PhonePe, Paytm, cards, or netbanking. The Worker verifies the HMAC-SHA256 signature server-side.</p>
           </div>
           <div class="rounded-[12px] p-4 surface-inset space-y-1">
-            <div class="font-mono-code text-xs text-[#F1F3F5]">3. Mint 15-minute signed .zip</div>
-            <p class="leading-5">Download directly from private Cloudflare R2 and save your receipt token to recover links across devices (up to 5 downloads).</p>
+            <div class="font-mono-code text-xs text-[#F1F3F5]">3. Unlock lifetime .zip access</div>
+            <p class="leading-5">Download directly from private Cloudflare R2 anytime and save your receipt token to access your archive on any device.</p>
           </div>
           <div class="pt-2">
             <button type="button" id="howItWorksDoneBtn" class="w-full btn-primary h-10 px-4 text-sm cursor-pointer">
@@ -551,7 +551,7 @@ function renderShell(): void {
         </div>
         <div class="p-5 sm:p-6 space-y-4">
           <p class="text-xs sm:text-sm text-[#A6ADBB] leading-5">
-            Switched browsers or cleared local storage? Enter your Techie07 receipt token to mint a new 15-minute signed R2 URL.
+            Switched browsers or cleared local storage? Enter your Techie07 receipt token to restore lifetime access to your archive.
           </p>
           <div id="recoveryErrorMsg" class="hidden rounded-[8px] p-3 bg-[#E5484D]/12 border border-[#E5484D]/35 text-xs text-[#F1F3F5]"></div>
           <div>
@@ -559,7 +559,7 @@ function renderShell(): void {
             <input id="recoveryTokenInput" type="text" placeholder="Paste receipt token" class="w-full h-10 px-3 rounded-[8px] bg-[#0A0B0D] border border-[rgba(241,243,245,0.12)] font-mono-code text-xs text-[#F1F3F5] placeholder:text-[#8C93A3] focus:border-[#34D399]" />
           </div>
           <button type="button" id="recoverySubmitBtn" class="w-full btn-primary h-10 px-4 text-sm cursor-pointer">
-            Verify token &amp; mint link
+            Restore archive access
           </button>
         </div>
       </div>

@@ -95,51 +95,30 @@ async function readBoundedText(request: Request): Promise<{ ok: true; text: stri
   return { ok: true, text };
 }
 
-async function mintSignedDownloadUrl(
-  request: Request,
-  env: Env,
-  project: ServerCatalogEntry
-): Promise<{ downloadUrl: string; expiresInSeconds: number }> {
-  const ttl = Math.max(60, Math.min(900, Number(env.DOWNLOAD_TTL_SECONDS || 900)));
-  const signingSecret = env.RAZORPAY_KEY_SECRET?.trim() || env.R2_SECRET_ACCESS_KEY?.trim() || '';
-  if (!signingSecret) {
-    throw new Error('Download signing secret is not configured');
-  }
-
-  const exp = Math.floor(Date.now() / 1000) + ttl;
-  const sig = await computeHmacSha256Hex(`dl|${project.id}|${exp}`, signingSecret);
+function buildLifetimeDownloadUrl(request: Request, receiptToken: string): string {
   const origin = new URL(request.url).origin;
-  const downloadUrl = `${origin}/api/download?p=${encodeURIComponent(project.id)}&exp=${exp}&sig=${sig}`;
-
-  return { downloadUrl, expiresInSeconds: ttl };
+  return `${origin}/api/download?token=${encodeURIComponent(receiptToken)}`;
 }
 
-async function handleSignedDownload(request: Request, env: Env): Promise<Response> {
-  const signingSecret = env.RAZORPAY_KEY_SECRET?.trim() || env.R2_SECRET_ACCESS_KEY?.trim() || '';
-  if (!signingSecret) {
-    return jsonResponse({ error: 'Download signing secret not configured' }, 503, request, env);
-  }
-
+async function handleLifetimeDownload(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-  const projectId = (url.searchParams.get('p') || '').trim();
-  const expRaw = (url.searchParams.get('exp') || '').trim();
-  const sig = (url.searchParams.get('sig') || '').trim();
+  const receiptToken = (url.searchParams.get('token') || '').trim();
 
-  const project = SERVER_CATALOG[projectId];
-  const exp = Number(expRaw);
-
-  if (!project || !Number.isInteger(exp) || !HEX_64_REGEX.test(sig)) {
+  if (!receiptToken || !receiptToken.startsWith('t07_rcpt_') || receiptToken.length > 128) {
     return jsonResponse({ error: 'Invalid download token' }, 403, request, env);
   }
 
-  const expectedSig = await computeHmacSha256Hex(`dl|${project.id}|${exp}`, signingSecret);
-  const validSig = await timingSafeEqualStrings(sig.toLowerCase(), expectedSig);
-  if (!validSig) {
-    return jsonResponse({ error: 'Invalid download signature' }, 403, request, env);
+  const order = await env.DB.prepare('SELECT * FROM orders WHERE receipt_token = ?')
+    .bind(receiptToken)
+    .first<OrderRow>();
+
+  if (!order || order.status !== 'PAID') {
+    return jsonResponse({ error: 'Order is not verified or unlocked' }, 403, request, env);
   }
 
-  if (Math.floor(Date.now() / 1000) > exp) {
-    return jsonResponse({ error: 'Signed download link expired. Renew from Vault or Recover.' }, 410, request, env);
+  const project = SERVER_CATALOG[order.project_id];
+  if (!project) {
+    return jsonResponse({ error: 'Catalog item missing' }, 404, request, env);
   }
 
   const obj = await env.ARCHIVES_BUCKET.get(project.r2ObjectKey);
@@ -325,15 +304,6 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
     return jsonResponse({ error: 'Order already settled with another payment ID' }, 409, request, env);
   }
 
-  if (order.download_count >= order.max_downloads) {
-    return jsonResponse(
-      { error: `Maximum download links (${order.max_downloads}) reached for this order` },
-      429,
-      request,
-      env
-    );
-  }
-
   const receiptToken = order.receipt_token || `t07_rcpt_${generateSecureHexToken(20)}`;
   const paidAt = order.paid_at || new Date().toISOString();
 
@@ -342,26 +312,23 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
      SET status = 'PAID',
          payment_id = COALESCE(payment_id, ?),
          receipt_token = COALESCE(receipt_token, ?),
-         paid_at = COALESCE(paid_at, ?),
-         download_count = download_count + 1
+         paid_at = COALESCE(paid_at, ?)
      WHERE order_id = ?
-       AND download_count < max_downloads
        AND (payment_id IS NULL OR payment_id = ?)
      RETURNING *`
   )
     .bind(paymentId, receiptToken, paidAt, orderId, paymentId)
     .first<OrderRow>();
 
-  if (!updated) {
-    return jsonResponse({ error: 'Download entitlement exhausted or payment conflict' }, 429, request, env);
+  if (!updated || !updated.receipt_token) {
+    return jsonResponse({ error: 'Order already settled with another payment ID' }, 409, request, env);
   }
 
-  const { downloadUrl, expiresInSeconds } = await mintSignedDownloadUrl(request, env, project);
+  const downloadUrl = buildLifetimeDownloadUrl(request, updated.receipt_token);
 
   logJson('info', 'payment_verified_and_unlocked', {
     orderId,
     projectId: project.id,
-    downloadCount: updated.download_count,
   });
 
   return jsonResponse(
@@ -372,10 +339,7 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
       paymentId: updated.payment_id || paymentId,
       filename: project.filename,
       downloadUrl,
-      expiresInSeconds,
       receiptToken: updated.receipt_token,
-      downloadCount: updated.download_count,
-      maxDownloads: updated.max_downloads,
       amountInr: Math.round(updated.amount / 100),
       paidAt: updated.paid_at,
     },
@@ -515,43 +479,15 @@ async function handleRecoverDownload(request: Request, env: Env): Promise<Respon
     return jsonResponse({ error: 'Order payment is not settled yet' }, 403, request, env);
   }
 
-  if (order.download_count >= order.max_downloads) {
-    return jsonResponse(
-      { error: `Maximum download links (${order.max_downloads}) reached for this order` },
-      429,
-      request,
-      env
-    );
-  }
-
   const project = SERVER_CATALOG[order.project_id];
   if (!project) {
     return jsonResponse({ error: 'Catalog item missing' }, 404, request, env);
   }
 
-  const updated = await env.DB.prepare(
-    `UPDATE orders
-     SET download_count = download_count + 1
-     WHERE order_id = ? AND download_count < max_downloads
-     RETURNING *`
-  )
-    .bind(order.order_id)
-    .first<OrderRow>();
-
-  if (!updated) {
-    return jsonResponse(
-      { error: `Maximum download links (${order.max_downloads}) reached for this order` },
-      429,
-      request,
-      env
-    );
-  }
-
-  const { downloadUrl, expiresInSeconds } = await mintSignedDownloadUrl(request, env, project);
+  const downloadUrl = buildLifetimeDownloadUrl(request, order.receipt_token || receiptToken);
 
   logJson('info', 'download_recovered', {
     orderId: order.order_id,
-    downloadCount: updated.download_count,
   });
 
   return jsonResponse(
@@ -561,15 +497,12 @@ async function handleRecoverDownload(request: Request, env: Env): Promise<Respon
       title: project.title,
       filename: project.filename,
       size: project.size,
-      orderId: updated.order_id,
-      paymentId: updated.payment_id || 'settled_via_webhook',
-      receiptToken: updated.receipt_token,
+      orderId: order.order_id,
+      paymentId: order.payment_id || 'settled_via_webhook',
+      receiptToken: order.receipt_token || receiptToken,
       downloadUrl,
-      expiresInSeconds,
-      downloadCount: updated.download_count,
-      maxDownloads: updated.max_downloads,
-      amountInr: Math.round(updated.amount / 100),
-      paidAt: updated.paid_at,
+      amountInr: Math.round(order.amount / 100),
+      paidAt: order.paid_at,
     },
     200,
     request,
@@ -607,7 +540,7 @@ export default {
       }
 
       if (request.method === 'GET' && url.pathname === '/api/download') {
-        return await handleSignedDownload(request, env);
+        return await handleLifetimeDownload(request, env);
       }
 
       if (request.method === 'POST' && url.pathname === '/api/create-order') {

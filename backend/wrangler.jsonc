@@ -19,9 +19,7 @@
 	},
 	"vars": {
 		"ALLOWED_ORIGINS": "https://techie07.pages.dev,https://techie07.in",
-		"R2_BUCKET_NAME": "techie07-private-archives",
-		"DOWNLOAD_TTL_SECONDS": "900",
-		"MAX_DOWNLOADS_PER_ORDER": "5"
+		"R2_BUCKET_NAME": "techie07-private-archives"
 	},
 	"d1_databases": [
 		{
