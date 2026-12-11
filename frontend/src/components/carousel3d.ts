@@ -36,13 +36,13 @@ export function render3DCarouselStage(
       let opacity = 1;
       const zIndex = 30 - abs * 5;
       let pointerEvents = 'auto';
-      let borderColor = 'rgba(241, 243, 245, 0.08)';
-      let bgColor = '#16191D';
+      let borderColor = 'var(--hairline)';
+      let bgColor = 'var(--surface-card)';
 
       if (offset === 0) {
         transform = 'translate3d(-50%, -50%, 100px) rotateY(0deg) scale(1)';
-        borderColor = isUnlocked ? 'rgba(76, 195, 138, 0.45)' : 'rgba(241, 243, 245, 0.22)';
-        bgColor = '#1B1F24';
+        borderColor = isUnlocked ? 'rgba(76, 195, 138, 0.45)' : 'var(--hairline-strong)';
+        bgColor = 'var(--surface-card-active)';
       } else if (offset === -1) {
         transform = 'translate3d(calc(-50% - 268px), calc(-50% + 6px), -60px) rotateY(22deg) scale(0.88)';
         opacity = 0.84;
@@ -69,34 +69,34 @@ export function render3DCarouselStage(
           data-project-id="${escapeHtml(proj.id)}"
           aria-hidden="${abs > 2 ? 'true' : 'false'}"
           style="transform: ${transform}; opacity: ${opacity}; z-index: ${zIndex}; pointer-events: ${pointerEvents}; border-color: ${borderColor}; background-color: ${bgColor};"
-          class="stage-card rounded-[16px] p-5 cursor-pointer flex-col justify-between ${mobileVisibilityClass}"
+          class="stage-card rounded-[16px] p-6 cursor-pointer flex-col justify-between ${mobileVisibilityClass}"
         >
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="font-mono-code tabular-nums text-xs text-[#8C93A3]">${escapeHtml(proj.version)} • ${escapeHtml(proj.size)}</span>
+              <span class="font-mono-code tabular-nums text-xs text-muted">${escapeHtml(proj.version)} • ${escapeHtml(proj.size)}</span>
               ${renderLockStatusBadge(isUnlocked)}
             </div>
 
-            <div class="h-28 rounded-[8px] bg-[#0A0B0D] border border-[rgba(241,243,245,0.08)] flex items-center justify-center mb-4 overflow-hidden">
+            <div class="h-28 rounded-[8px] surface-inset flex items-center justify-center mb-4 overflow-hidden">
               ${renderProjectSchematic(proj.id)}
             </div>
 
-            <div class="font-mono-code text-xs text-[#34D399] mb-1">${escapeHtml(proj.category)}</div>
-            <h3 class="font-medium text-base text-[#F1F3F5] leading-6 min-h-[3rem] line-clamp-2">${escapeHtml(proj.title)}</h3>
-            <p class="text-[13px] text-[#A6ADBB] mt-1.5 leading-5 line-clamp-2">${escapeHtml(proj.tagline)}</p>
+            <div class="font-mono-code text-xs text-accent mb-1">${escapeHtml(proj.category)}</div>
+            <h3 class="font-medium text-base text-primary leading-6 min-h-[3rem] line-clamp-2">${escapeHtml(proj.title)}</h3>
+            <p class="text-[13px] text-secondary mt-1.5 leading-5 line-clamp-2">${escapeHtml(proj.tagline)}</p>
           </div>
 
-          <div class="mt-4 pt-4 border-t border-[rgba(241,243,245,0.08)] flex items-center justify-between gap-2">
+          <div class="mt-4 pt-4 border-t border-hairline flex items-center justify-between gap-2">
             <button
               type="button"
               data-action="inspect"
               data-project-id="${escapeHtml(proj.id)}"
-              class="btn-secondary h-9 px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              class="btn-secondary h-11 sm:h-9 px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
               ${iconSvg('folderTree', 'w-3.5 h-3.5 shrink-0')}
               <span>Inspect</span>
             </button>
-            ${renderCardActionCta(proj, isUnlocked, 'data-action', 'h-9 px-4', true)}
+            ${renderCardActionCta(proj, isUnlocked, 'data-action', 'h-11 sm:h-9 px-4', true)}
           </div>
         </div>
       `;
@@ -111,10 +111,12 @@ export function render3DCarouselStage(
         data-dot-idx="${i}"
         aria-label="Show ${escapeHtml(proj.title)}"
         aria-pressed="${i === activeIdx ? 'true' : 'false'}"
-        class="h-1.5 rounded-full transition-[width,background-color] duration-150 cursor-pointer ${
-          i === activeIdx ? 'w-6 bg-[#34D399]' : 'w-2 bg-[#2A303B] hover:bg-[#8C93A3]'
-        }"
-      ></button>
+        class="h-11 sm:h-6 px-1.5 inline-flex items-center justify-center cursor-pointer transition-opacity duration-200"
+      >
+        <span class="h-1.5 rounded-full ${
+          i === activeIdx ? 'w-6 status-dot-accent opacity-100' : 'w-2 bg-white/25 opacity-70 hover:opacity-100'
+        }"></span>
+      </button>
     `
     )
     .join('');

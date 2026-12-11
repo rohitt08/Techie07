@@ -63,25 +63,25 @@ export function renderManifestTreeRows(files: ArchiveFileEntry[], isUnlocked: bo
         ? escapeHtml(dirPart).split('/').join('/<wbr>')
         : '';
       const statusHtml = isUnlocked
-        ? `<span class="text-[11px] px-2 py-0.5 rounded-[6px] bg-[#1E2228] border border-[#4CC38A]/35 text-[#F1F3F5] inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span>
+        ? `<span class="badge-unlocked text-[11px] px-2 py-0.5 rounded-[6px] inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="status-dot-live w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
             <span>Unlocked</span>
           </span>`
-        : `<span class="text-[11px] px-2 py-0.5 rounded-[6px] bg-[#16191D] border border-[rgba(241,243,245,0.08)] text-[#8C93A3] inline-flex items-center gap-1 whitespace-nowrap">
+        : `<span class="badge-locked text-[11px] px-2 py-0.5 rounded-[6px] inline-flex items-center gap-1 whitespace-nowrap">
             ${iconSvg('lock', 'w-3 h-3 shrink-0')}
             <span>Locked</span>
           </span>`;
 
       return `
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3 py-2 border-b border-[rgba(241,243,245,0.06)] last:border-none">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3 py-2 border-b border-hairline last:border-none">
           <div class="flex items-start gap-2 min-w-0">
-            <span class="text-[#8C93A3] shrink-0 select-none">${connector}</span>
+            <span class="text-muted shrink-0 select-none">${connector}</span>
             <span class="break-words leading-5">
-              ${escapedDirWithBreaks ? `<span class="text-[#8C93A3]">${escapedDirWithBreaks}</span>` : ''}<span class="text-[#F1F3F5] font-medium whitespace-nowrap">${escapeHtml(basePart)}</span>
+              ${escapedDirWithBreaks ? `<span class="text-muted">${escapedDirWithBreaks}</span>` : ''}<span class="text-primary font-medium whitespace-nowrap">${escapeHtml(basePart)}</span>
             </span>
           </div>
           <div class="flex items-center justify-between sm:justify-end gap-2.5 pl-6 sm:pl-0 shrink-0">
-            <span class="text-[#8C93A3] tabular-nums text-[11px]">${escapeHtml(f.size)}</span>
+            <span class="text-muted tabular-nums text-[11px]">${escapeHtml(f.size)}</span>
             ${statusHtml}
           </div>
         </div>
@@ -197,7 +197,7 @@ export class StorefrontModals {
     (document.getElementById('inspModalTags') as HTMLElement).innerHTML = proj.tags
       .map(
         (t) =>
-          `<span class="font-mono-code text-[11px] px-2.5 py-1 rounded-[6px] bg-[#1E2228] border border-[rgba(241,243,245,0.08)] text-[#A6ADBB]">${escapeHtml(t)}</span>`
+          `<span class="tag-chip font-mono-code text-[11px] px-2.5 py-1 rounded-[6px]">${escapeHtml(t)}</span>`
       )
       .join('');
 
@@ -214,7 +214,7 @@ export class StorefrontModals {
         void this.downloadProjectOrRemint(proj.id);
       };
     } else {
-      ctaBtn.innerHTML = `<span>Buy archive • <span class="tabular-nums">₹${escapeHtml(proj.priceInr)}</span></span>${iconSvg('arrowRight', 'w-3.5 h-3.5 shrink-0')}`;
+      ctaBtn.innerHTML = `<span>Buy • <span class="tabular-nums">₹${escapeHtml(proj.priceInr)}</span></span>${iconSvg('arrowRight', 'w-3.5 h-3.5 shrink-0')}`;
       ctaBtn.onclick = () => {
         this.closeModal('treeInspectorModal');
         this.openCheckoutModal(proj.id);
@@ -258,12 +258,10 @@ export class StorefrontModals {
       const panel = document.getElementById(`tabPanel-${key}`);
       if (!btn || !panel) return;
       if (key === method) {
-        btn.className =
-          'py-2 rounded-[6px] text-xs font-medium bg-[#F1F3F5] text-[#0A0B0D] transition-colors cursor-pointer';
+        btn.className = 'filter-tab active h-11 sm:h-9 text-xs cursor-pointer';
         panel.classList.remove('hidden');
       } else {
-        btn.className =
-          'py-2 rounded-[6px] text-xs font-medium text-[#A6ADBB] hover:text-[#F1F3F5] transition-colors cursor-pointer';
+        btn.className = 'filter-tab h-11 sm:h-9 text-xs cursor-pointer';
         panel.classList.add('hidden');
       }
     });
@@ -297,7 +295,7 @@ export class StorefrontModals {
     stepPay?.classList.add('hidden');
     stepVerify?.classList.remove('hidden');
     if (headline) headline.textContent = 'Creating Razorpay order';
-    if (subline) subline.textContent = `Resolving server price for ${proj.id}`;
+    if (subline) subline.textContent = `Checking server price for ${proj.id}`;
 
     try {
       const order = await createServerOrder(proj.id, buyerEmail);
@@ -309,7 +307,7 @@ export class StorefrontModals {
 
       const loaded = await loadRazorpayScript();
       if (!loaded || !window.Razorpay) {
-        throw new Error('Unable to load Razorpay Checkout SDK.');
+        throw new Error('Unable to load Razorpay Checkout.');
       }
 
       const rzp = new window.Razorpay({
@@ -330,13 +328,13 @@ export class StorefrontModals {
         },
         modal: {
           ondismiss: () => {
-            this.showCheckoutError('Checkout closed before payment completion.');
+            this.showCheckoutError('Checkout closed before payment completed.');
           },
         },
       });
       rzp.open();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Payment verification failed';
+      const msg = err instanceof Error ? err.message : 'Payment failed';
       this.showCheckoutError(msg);
     }
   }
@@ -351,8 +349,8 @@ export class StorefrontModals {
   ): Promise<void> {
     const headline = document.getElementById('verifyHeadline');
     const subline = document.getElementById('verifySubline');
-    if (headline) headline.textContent = 'Verifying HMAC-SHA256 digest';
-    if (subline) subline.textContent = 'Checking payment signature against D1 order ledger';
+    if (headline) headline.textContent = 'Verifying payment';
+    if (subline) subline.textContent = 'Confirming signature with Razorpay';
 
     try {
       const verified = await verifyServerPayment(payload);
@@ -373,7 +371,7 @@ export class StorefrontModals {
       this.renderCheckoutSuccess(entry);
       this.showToast(`Unlocked ${entry.filename}`);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'HMAC signature verification rejected';
+      const msg = err instanceof Error ? err.message : 'Signature verification failed';
       this.showCheckoutError(msg);
     }
   }
@@ -390,7 +388,7 @@ export class StorefrontModals {
     if (copyBtn) {
       copyBtn.onclick = async () => {
         await navigator.clipboard.writeText(entry.receiptToken).catch(() => {});
-        this.showToast('Receipt recovery token copied');
+        this.showToast('Receipt token copied');
       };
     }
 
@@ -421,7 +419,6 @@ export class StorefrontModals {
       return;
     }
 
-    // Automatically upgrade legacy expiring/R2 URLs stored in localStorage to lifetime Worker download links
     try {
       const recovered = await recoverServerDownload(entry.receiptToken);
       const updated: UnlockedVaultEntry = {
@@ -494,12 +491,12 @@ export class StorefrontModals {
     if (items.length === 0) {
       body.innerHTML = `
         <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
-          <div class="w-10 h-10 rounded-[8px] surface-inset flex items-center justify-center text-[#8C93A3] mb-3">
+          <div class="w-10 h-10 rounded-[8px] surface-inset flex items-center justify-center text-muted mb-3">
             ${iconSvg('archive', 'w-4 h-4')}
           </div>
-          <p class="text-base font-medium text-[#F1F3F5]">Vault is empty</p>
-          <p class="text-xs text-[#A6ADBB] mt-1 max-w-xs leading-5">
-            Complete UPI or card checkout to unlock archives here for lifetime access, or recover an earlier purchase with your receipt token.
+          <p class="text-base font-medium text-primary">Vault is empty</p>
+          <p class="text-xs text-secondary text-measure mt-1.5 max-w-xs">
+            Buy any project to keep it here for lifetime downloads, or restore an earlier order with your receipt token.
           </p>
         </div>
       `;
@@ -512,25 +509,25 @@ export class StorefrontModals {
         return `
           <div class="rounded-[12px] p-4 surface-inset space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-[#1E2228] border border-[#4CC38A]/35 text-[#F1F3F5] inline-flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span>
+              <span class="badge-unlocked font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-[6px] inline-flex items-center gap-1.5">
+                <span class="status-dot-live w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
                 <span>Lifetime access</span>
               </span>
-              <span class="font-mono-code tabular-nums text-xs text-[#8C93A3]">
+              <span class="font-mono-code tabular-nums text-xs text-muted">
                 ${escapeHtml(item.orderId)}
               </span>
             </div>
 
             <div>
-              <h4 class="font-medium text-sm text-[#F1F3F5]">${escapeHtml(item.title)}</h4>
-              <p class="font-mono-code tabular-nums text-xs text-[#A6ADBB] mt-0.5 break-all">${escapeHtml(item.filename)} • ${escapeHtml(item.size)}</p>
+              <h4 class="font-medium text-sm text-primary">${escapeHtml(item.title)}</h4>
+              <p class="font-mono-code tabular-nums text-xs text-secondary mt-0.5 break-all">${escapeHtml(item.filename)} • ${escapeHtml(item.size)}</p>
             </div>
 
             <div class="flex items-center gap-2">
               <button
                 type="button"
                 data-vault-dl="${safeId}"
-                class="flex-1 btn-primary h-9 px-3.5 text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                class="flex-1 btn-primary h-11 sm:h-9 px-3.5 text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 ${iconSvg('download', 'w-3.5 h-3.5 shrink-0')}
                 <span>Download .zip</span>
@@ -538,7 +535,7 @@ export class StorefrontModals {
               <button
                 type="button"
                 data-vault-receipt="${safeId}"
-                class="btn-secondary h-9 px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                class="btn-secondary h-11 sm:h-9 px-3.5 text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 ${iconSvg('receipt', 'w-3.5 h-3.5 shrink-0')}
                 <span>Receipt</span>

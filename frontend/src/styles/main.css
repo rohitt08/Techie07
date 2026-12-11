@@ -7,16 +7,18 @@
   --surface-card-active: #1b1f24;
   --surface-raised: #1e2228;
   --surface-raised-hover: #252a32;
-  --hairline: rgba(241, 243, 245, 0.08);
-  --hairline-strong: rgba(241, 243, 245, 0.16);
+  --hairline: rgba(241, 243, 245, 0.1);
+  --hairline-strong: rgba(241, 243, 245, 0.18);
   --text-primary: #f1f3f5;
-  --text-secondary: #a6adbb;
-  --text-muted: #8c93a3;
+  --text-secondary: #b4bac6;
+  --text-muted: #939aa9;
   --accent: #34d399;
-  --accent-muted: rgba(52, 211, 153, 0.12);
+  --accent-soft: rgba(52, 211, 153, 0.14);
   --semantic-positive: #4cc38a;
   --semantic-negative: #e5484d;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 180ms;
+  --motion-base: 220ms;
 }
 
 * {
@@ -34,6 +36,7 @@ html {
 body {
   font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 400;
+  line-height: 1.5;
   background-color: var(--surface-bg);
   color: var(--text-primary);
   margin: 0;
@@ -52,6 +55,40 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Semantic color & typography roles */
+.text-primary {
+  color: var(--text-primary);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-accent {
+  color: var(--accent);
+}
+
+.text-measure {
+  max-width: 65ch;
+  line-height: 1.5;
+}
+
+.border-hairline {
+  border-color: var(--hairline);
+}
+
+.status-dot-live {
+  background-color: var(--semantic-positive);
+}
+
+.status-dot-accent {
+  background-color: var(--accent);
+}
+
 /* Focus ring for keyboard navigation */
 button:focus-visible,
 a:focus-visible,
@@ -62,13 +99,13 @@ input:focus-visible {
 
 /* Topbar with opaque backing so scrolled cards never bleed behind links */
 .site-header {
-  background-color: rgba(16, 18, 21, 0.9);
+  background-color: rgba(16, 18, 21, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--hairline);
 }
 
-/* Raised panel surfaces (opaque steps + hairlines, zero neon glow) */
+/* Raised panel surfaces */
 .surface-card {
   background-color: var(--surface-card);
   border: 1px solid var(--hairline);
@@ -88,7 +125,41 @@ input:focus-visible {
   border: 1px solid var(--hairline);
 }
 
-/* Primary off-white CTA on dark workbench surface (Tokens: 8px radius, 0 glow) */
+.tag-chip {
+  background-color: var(--surface-raised);
+  border: 1px solid var(--hairline);
+  color: var(--text-secondary);
+}
+
+.badge-unlocked {
+  background-color: var(--surface-raised);
+  border: 1px solid rgba(76, 195, 138, 0.38);
+  color: var(--text-primary);
+}
+
+.badge-locked {
+  background-color: var(--surface-deepest);
+  border: 1px solid var(--hairline);
+  color: var(--text-muted);
+}
+
+.field-input {
+  background-color: var(--surface-deepest);
+  border: 1px solid var(--hairline-strong);
+  color: var(--text-primary);
+}
+
+.field-input::placeholder {
+  color: var(--text-muted);
+}
+
+.alert-error {
+  background-color: rgba(229, 72, 77, 0.14);
+  border: 1px solid rgba(229, 72, 77, 0.42);
+  color: var(--text-primary);
+}
+
+/* Primary off-white CTA (transform + opacity transitions only) */
 .btn-primary {
   background-color: var(--text-primary);
   color: var(--surface-deepest);
@@ -96,13 +167,12 @@ input:focus-visible {
   border-radius: 8px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
   transition:
-    background-color 150ms var(--ease-out),
-    transform 120ms var(--ease-out),
-    opacity 150ms var(--ease-out);
+    transform var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
 }
 
 .btn-primary:hover {
-  background-color: #ffffff;
+  opacity: 0.92;
 }
 
 .btn-primary:active {
@@ -118,9 +188,8 @@ input:focus-visible {
   border-radius: 8px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transition:
-    background-color 150ms var(--ease-out),
-    border-color 150ms var(--ease-out),
-    transform 120ms var(--ease-out);
+    transform var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
 }
 
 .btn-secondary:hover {
@@ -132,13 +201,7 @@ input:focus-visible {
   transform: scale(0.98);
 }
 
-/* Quiet card hover highlight without bounce or layout lift */
-.catalog-card {
-  transition:
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out);
-}
-
+/* Catalog card hover */
 .catalog-card:hover {
   background-color: var(--surface-card-active);
   border-color: var(--hairline-strong);
@@ -152,9 +215,8 @@ input:focus-visible {
   border-radius: 6px;
   font-weight: 500;
   transition:
-    background-color 140ms var(--ease-out),
-    color 140ms var(--ease-out),
-    border-color 140ms var(--ease-out);
+    transform var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
 }
 
 .filter-tab:hover {
@@ -168,7 +230,7 @@ input:focus-visible {
   border-color: var(--text-primary);
 }
 
-/* 3D Coverflow Stage clipped strictly inside section bounds so mobile never zooms out */
+/* 3D Coverflow Stage clipped strictly inside section bounds */
 .stage-viewport {
   perspective: 1400px;
   overflow-x: clip;
@@ -179,7 +241,7 @@ input:focus-visible {
 .stage-track {
   position: relative;
   width: 100%;
-  height: 416px;
+  height: 432px;
   transform-style: preserve-3d;
 }
 
@@ -187,7 +249,7 @@ input:focus-visible {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 360px;
+  width: 368px;
   max-width: calc(100vw - 32px);
   transform: translate3d(-50%, -50%, 0);
   background-color: var(--surface-card);
@@ -196,10 +258,8 @@ input:focus-visible {
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 20px 48px -12px rgba(0, 0, 0, 0.72);
   transition:
-    transform 420ms var(--ease-out),
-    opacity 320ms var(--ease-out),
-    border-color 220ms var(--ease-out),
-    background-color 220ms var(--ease-out);
+    transform 240ms var(--ease-out),
+    opacity 220ms var(--ease-out);
   will-change: transform, opacity;
   user-select: none;
 }
@@ -207,7 +267,7 @@ input:focus-visible {
 @media (max-width: 639px) {
   .stage-track {
     height: auto;
-    min-height: 396px;
+    min-height: 400px;
   }
   .stage-card {
     position: relative;
@@ -225,7 +285,7 @@ input:focus-visible {
   mask-image: radial-gradient(ellipse 85% 85% at 72% 45%, #000 28%, transparent 82%);
 }
 
-/* Subtle modal reveal (Tokens: 6-10px rise, ease-out, no scale bounce) */
+/* Modal entrance (transform + opacity only) */
 @keyframes panelEnter {
   from {
     opacity: 0;
@@ -266,7 +326,6 @@ input:focus-visible {
     scroll-behavior: auto;
   }
   .stage-card,
-  .catalog-card,
   .btn-primary,
   .btn-secondary,
   .filter-tab {

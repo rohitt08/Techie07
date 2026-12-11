@@ -17,23 +17,23 @@ export function escapeHtml(value: string | number): string {
 }
 
 /**
- * Renders a restrained Locked / Unlocked indicator matching the dark ink token ramp.
+ * Renders a Locked / Unlocked status badge using CSS token classes.
  */
 export function renderLockStatusBadge(isUnlocked: boolean): string {
   if (isUnlocked) {
-    return `<span class="font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-[#1E2228] border border-[#4CC38A]/35 text-[#F1F3F5] inline-flex items-center gap-1.5 whitespace-nowrap">
-      <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span>
+    return `<span class="badge-unlocked font-mono-code text-[11px] font-medium px-2.5 py-0.5 rounded-[6px] inline-flex items-center gap-1.5 whitespace-nowrap">
+      <span class="status-dot-live w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
       <span>Unlocked</span>
     </span>`;
   }
-  return `<span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] bg-[#0A0B0D] border border-[rgba(241,243,245,0.08)] text-[#8C93A3] inline-flex items-center gap-1.5 whitespace-nowrap">
+  return `<span class="badge-locked font-mono-code text-[11px] px-2.5 py-0.5 rounded-[6px] inline-flex items-center gap-1.5 whitespace-nowrap">
     ${iconSvg('lock', 'w-3 h-3 shrink-0')}
     <span>Locked</span>
   </span>`;
 }
 
 /**
- * Renders the single-line primary CTA button (off-white surface with dark ink) for project cards.
+ * Renders the single-line primary CTA button with >=44px mobile touch target.
  */
 export function renderCardActionCta(
   proj: ProjectItem,
@@ -58,7 +58,7 @@ export function renderCardActionCta(
 
   const label = includePriceWhenLocked
     ? `Buy • <span class="tabular-nums">₹${escapeHtml(proj.priceInr)}</span>`
-    : 'Buy archive';
+    : 'Buy';
 
   return `<button
     type="button"
