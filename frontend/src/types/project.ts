@@ -43,17 +43,12 @@ export interface CreateOrderResponse {
   orderId: string;
   amount: number;
   currency: 'INR';
-  keyId: string | null;
-  mode: 'razorpay' | 'local_sandbox';
+  keyId: string;
   project: {
     id: string;
     title: string;
     filename: string;
     priceInr: number;
-  };
-  devMockAuth?: {
-    paymentId: string;
-    signature: string;
   };
 }
 

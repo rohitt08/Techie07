@@ -1,19 +1,17 @@
 # ==============================================================================
 # ZERO-LEAK ARCHIVE & SECRET EXCLUSIONS (CRITICAL)
-# Never commit .zip product archives, upload staging files, or local secrets.
+# Never commit .zip product archives, upload staging files, or secrets.
 # ==============================================================================
 *.zip
 upload-zips/*
 !upload-zips/README.md
 
-# Secrets & local environment files
+# Secrets & environment files
 .env
 .env.*
 !.env.example
-.dev.vars
-backend/.dev.vars
-backend/.dev.vars.*
-!backend/.dev.vars.example
+frontend/.env.*
+!frontend/.env.example
 
 # Dependencies & Build Outputs
 node_modules/

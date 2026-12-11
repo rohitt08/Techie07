@@ -1,6 +1,6 @@
 # Techie07 — Readable Architecture Guide
 
-**Techie07** is split into three clear top-level areas (**`frontend/`**, **`backend/`**, **`upload-zips/`**) plus helper **`scripts/`** and **`docs/`**.
+**Techie07** is split into three clear top-level areas (**`frontend/`**, **`backend/`**, **`upload-zips/`**) plus **`docs/`**.
 
 ---
 
@@ -11,40 +11,37 @@ Techie07/
 ├── frontend/                   # Public Web App (Vite + TypeScript + Tailwind v4 + Three.js -> Cloudflare Pages)
 │   ├── public/
 │   │   ├── assets/             # Techie07 logo (techie07-logo.png)
-│   │   └── favicon.png
+│   │   ├── favicon.png
+│   │   ├── robots.txt          # Google crawler directives
+│   │   └── sitemap.xml         # Sitemap for Google Search Console
 │   └── src/
 │       ├── components/         # UI modules:
 │       │   ├── mascot3d.ts     # Hero 3D Three.js mascot + SVG fallback
 │       │   ├── carousel3d.ts   # Interactive 3D Coverflow showcase
 │       │   ├── grid.ts         # Filterable project cards & search grid
-│       │   └── modals.ts       # File Tree Inspector, Checkout, Vault, Recovery, Receipt modals
+│       │   ├── cardHelpers.ts  # Shared status pills & action buttons
+│       │   └── modals.ts       # File Tree Inspector, Razorpay Checkout, Vault, Recovery, Receipt modals
 │       ├── data/catalog.ts     # Public catalog metadata, tags & locked file trees
-│       ├── lib/                # api.ts (backend HTTP client), vaultStorage.ts (localStorage TTL vault)
+│       ├── lib/                # api.ts (Worker HTTP client), vaultStorage.ts (localStorage TTL vault)
 │       ├── styles/main.css     # Midnight Black (#050606), Neon Lime (#C8FF00), iOS 27 glass CSS
 │       └── main.ts             # Page shell & event wiring
 │
-├── backend/                    # Edge API & Zero-Leak Security (Cloudflare Worker + D1 + R2)
+├── backend/                    # Production Edge API & Zero-Leak Security (Cloudflare Worker + D1 + R2)
 │   ├── migrations/
 │   │   └── 0001_init_orders.sql # D1 SQLite schema: orders & webhook_events
 │   ├── src/
-│   │   ├── crypto/hmac.ts      # WebCrypto constant-time HMAC-SHA256 & signed tokens
+│   │   ├── crypto/hmac.ts      # WebCrypto constant-time HMAC-SHA256 & token generator
 │   │   ├── storage/r2Sign.ts   # AWS4-HMAC-SHA256 15-min R2 pre-signed URL generator
 │   │   ├── catalog.ts          # Server-side canonical INR prices (paise) & private R2 keys
-│   │   ├── env-secrets.d.ts    # Runtime secret type declarations
+│   │   ├── env-secrets.d.ts    # Production secret type declarations
 │   │   └── index.ts            # Edge HTTP API router
 │   ├── test/security.test.ts   # Automated Cloudflare Workers security & tamper tests
-│   ├── wrangler.jsonc          # Cloudflare D1 & R2 bindings (never stores secrets)
-│   └── .dev.vars.example       # Local secret template (copy to backend/.dev.vars)
+│   └── wrangler.jsonc          # Cloudflare D1 & R2 bindings (never stores secrets)
 │
 ├── upload-zips/                # GITIGNORED Staging Folder for Paid .ZIP Files
 │   └── README.md               # Drop your real .zip archives here & upload to R2
 │
-├── scripts/                    # Local Automation Scripts
-│   ├── prepare-archives.mjs    # Builds starter sample .zip files into upload-zips/
-│   ├── seed-local.mjs          # Applies local D1 migrations & uploads upload-zips/*.zip to local R2
-│   └── dev-runner.mjs          # Starts frontend (5173) + backend (8787) together
-│
-└── docs/                       # Architecture & 6-Phase Build Guides
+└── docs/                       # Architecture & 6-Phase Production Setup Guides
 ```
 
 ---
@@ -73,7 +70,7 @@ Techie07/
            |                                   |-- Create Order ------->|                            |
            |<-- order_id + canonical amount ---|<-- order_id -----------|                            |
            |                                   |                        |                            |
-           |-- UPI / Card Checkout ------------------------------------>|                            |
+           |-- Razorpay UPI / Card Modal ------------------------------>|                            |
            |<-- payment_id + signature ---------------------------------|                            |
            |                                   |                        |                            |
            |-- POST /api/verify-payment ------>|                        |                            |

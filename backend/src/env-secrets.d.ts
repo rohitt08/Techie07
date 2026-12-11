@@ -1,7 +1,6 @@
 /**
- * Runtime secrets bound via `wrangler secret put` in production or `.dev.vars` locally.
- * Augmenting Wrangler's generated `Env` keeps binding definitions (`DB`, `ARCHIVES_BUCKET`, `vars`)
- * strictly managed by `wrangler types` without duplicating config bindings.
+ * Production runtime secrets bound via `wrangler secret put <NAME>`.
+ * Never commit secret values into `wrangler.jsonc` or source code.
  */
 interface Env {
   RAZORPAY_KEY_ID?: string;
@@ -10,6 +9,4 @@ interface Env {
   R2_ACCOUNT_ID?: string;
   R2_ACCESS_KEY_ID?: string;
   R2_SECRET_ACCESS_KEY?: string;
-  LOCAL_SIGNING_SECRET?: string;
-  ALLOW_DEV_MOCK_PAYMENTS?: string;
 }

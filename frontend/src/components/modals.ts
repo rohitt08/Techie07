@@ -49,7 +49,6 @@ function formatInrDate(iso: string): string {
 
 export class StorefrontModals {
   private currentCheckoutProject: ProjectItem | null = null;
-  private selectedMethod: 'upi' | 'card' | 'net' = 'upi';
   private countdownTimer: number | null = null;
   private vaultTimer: number | null = null;
 
@@ -234,7 +233,6 @@ export class StorefrontModals {
   }
 
   private selectCheckoutMethod(method: 'upi' | 'card' | 'net'): void {
-    this.selectedMethod = method;
     (['upi', 'card', 'net'] as const).forEach((key) => {
       const btn = document.getElementById(`tabBtn-${key}`);
       const panel = document.getElementById(`tabPanel-${key}`);
@@ -284,52 +282,38 @@ export class StorefrontModals {
       const order = await createServerOrder(proj.id, buyerEmail);
       if (orderTag) orderTag.textContent = order.orderId;
 
-      if (order.mode === 'razorpay' && order.keyId) {
-        const loaded = await loadRazorpayScript();
-        if (!loaded || !window.Razorpay) {
-          throw new Error('Unable to load Razorpay Checkout SDK.');
-        }
-
-        const rzp = new window.Razorpay({
-          key: order.keyId,
-          amount: order.amount,
-          currency: order.currency,
-          name: 'Techie07',
-          description: `${proj.title} (${proj.version})`,
-          order_id: order.orderId,
-          prefill: { email: buyerEmail || '' },
-          theme: { color: '#C8FF00' },
-          handler: async (response: {
-            razorpay_order_id: string;
-            razorpay_payment_id: string;
-            razorpay_signature: string;
-          }) => {
-            await this.completeServerVerification(proj, response);
-          },
-          modal: {
-            ondismiss: () => {
-              this.showCheckoutError('Checkout cancelled before payment completion.');
-            },
-          },
-        });
-        rzp.open();
-        return;
+      if (!order.keyId) {
+        throw new Error('Payment gateway key is unavailable.');
       }
 
-      if (!order.devMockAuth) {
-        throw new Error('Payment gateway returned an incomplete local sandbox order.');
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !window.Razorpay) {
+        throw new Error('Unable to load Razorpay Checkout SDK.');
       }
 
-      if (headline) headline.textContent = `Processing ${this.selectedMethod.toUpperCase()} & Verifying HMAC-SHA256...`;
-      if (subline) subline.textContent = 'Validating server-side signature & minting 15:00 R2 URL';
-
-      await new Promise((r) => setTimeout(r, 650));
-
-      await this.completeServerVerification(proj, {
-        razorpay_order_id: order.orderId,
-        razorpay_payment_id: order.devMockAuth.paymentId,
-        razorpay_signature: order.devMockAuth.signature,
+      const rzp = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'Techie07',
+        description: `${proj.title} (${proj.version})`,
+        order_id: order.orderId,
+        prefill: { email: buyerEmail || '' },
+        theme: { color: '#C8FF00' },
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          await this.completeServerVerification(proj, response);
+        },
+        modal: {
+          ondismiss: () => {
+            this.showCheckoutError('Checkout cancelled before payment completion.');
+          },
+        },
       });
+      rzp.open();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Payment verification failed';
       this.showCheckoutError(msg);

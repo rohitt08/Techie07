@@ -1,10 +1,8 @@
 import { getPublicCatalog, SERVER_CATALOG, type ServerCatalogEntry } from './catalog';
 import {
   computeHmacSha256Hex,
-  createLocalSignedDownloadToken,
   generateSecureHexToken,
   timingSafeEqualStrings,
-  verifyLocalSignedDownloadToken,
 } from './crypto/hmac';
 import { generateR2PresignedGetUrl } from './storage/r2Sign';
 
@@ -32,28 +30,15 @@ function logJson(level: 'info' | 'warn' | 'error', message: string, meta: Record
   }
 }
 
-function isPlaceholderSecret(val: string | undefined): boolean {
-  return !val || val.trim() === '' || val.includes('replace_with') || val.includes('replace_me');
-}
-
-function isLocalHostname(requestUrl: string): boolean {
-  try {
-    const host = new URL(requestUrl).hostname.toLowerCase();
-    return host === 'localhost' || host === '127.0.0.1' || host === 'example.com' || host === 'test';
-  } catch {
-    return false;
-  }
-}
-
 function hasLiveRazorpayConfig(env: Env): boolean {
-  return !isPlaceholderSecret(env.RAZORPAY_KEY_ID) && !isPlaceholderSecret(env.RAZORPAY_KEY_SECRET);
+  return Boolean(env.RAZORPAY_KEY_ID?.trim() && env.RAZORPAY_KEY_SECRET?.trim());
 }
 
 function hasRealR2PresignConfig(env: Env): boolean {
-  return (
-    !isPlaceholderSecret(env.R2_ACCOUNT_ID) &&
-    !isPlaceholderSecret(env.R2_ACCESS_KEY_ID) &&
-    !isPlaceholderSecret(env.R2_SECRET_ACCESS_KEY)
+  return Boolean(
+    env.R2_ACCOUNT_ID?.trim() &&
+      env.R2_ACCESS_KEY_ID?.trim() &&
+      env.R2_SECRET_ACCESS_KEY?.trim()
   );
 }
 
@@ -96,61 +81,26 @@ function jsonResponse(
   });
 }
 
-function getPaymentSigningSecret(env: Env, request: Request): string | null {
-  if (hasLiveRazorpayConfig(env) && env.RAZORPAY_KEY_SECRET) {
-    return env.RAZORPAY_KEY_SECRET;
-  }
-  if (env.ALLOW_DEV_MOCK_PAYMENTS === 'true' && isLocalHostname(request.url)) {
-    return env.LOCAL_SIGNING_SECRET || 'techie07-local-dev-hmac-secret';
-  }
-  return null;
-}
-
-function getWebhookSigningSecret(env: Env, request: Request): string | null {
-  if (!isPlaceholderSecret(env.RAZORPAY_WEBHOOK_SECRET) && env.RAZORPAY_WEBHOOK_SECRET) {
-    return env.RAZORPAY_WEBHOOK_SECRET;
-  }
-  if (env.ALLOW_DEV_MOCK_PAYMENTS === 'true' && isLocalHostname(request.url)) {
-    return env.LOCAL_SIGNING_SECRET || 'techie07-local-dev-hmac-secret';
-  }
-  return null;
-}
-
 async function mintSignedDownloadUrl(
   env: Env,
-  request: Request,
-  project: ServerCatalogEntry,
-  orderId: string
+  project: ServerCatalogEntry
 ): Promise<{ downloadUrl: string; expiresInSeconds: number }> {
   const ttl = Math.max(60, Math.min(900, Number(env.DOWNLOAD_TTL_SECONDS || 900)));
 
-  if (hasRealR2PresignConfig(env)) {
-    const downloadUrl = await generateR2PresignedGetUrl({
-      accountId: env.R2_ACCOUNT_ID!,
-      accessKeyId: env.R2_ACCESS_KEY_ID!,
-      secretAccessKey: env.R2_SECRET_ACCESS_KEY!,
-      bucketName: env.R2_BUCKET_NAME || 'techie07-private-archives',
-      objectKey: project.r2ObjectKey,
-      downloadFilename: project.filename,
-      expiresInSeconds: ttl,
-    });
-    return { downloadUrl, expiresInSeconds: ttl };
+  if (!hasRealR2PresignConfig(env)) {
+    throw new Error('R2 pre-signing credentials are not configured');
   }
 
-  // Local Wrangler / Miniflare R2 signed proxy token
-  const localSecret = env.LOCAL_SIGNING_SECRET || 'techie07-local-dev-hmac-secret';
-  const exp = Math.floor(Date.now() / 1000) + ttl;
-  const token = await createLocalSignedDownloadToken(
-    {
-      orderId,
-      key: project.r2ObjectKey,
-      filename: project.filename,
-      exp,
-    },
-    localSecret
-  );
-  const reqUrl = new URL(request.url);
-  const downloadUrl = `${reqUrl.origin}/api/local-r2-download?token=${encodeURIComponent(token)}`;
+  const downloadUrl = await generateR2PresignedGetUrl({
+    accountId: env.R2_ACCOUNT_ID!,
+    accessKeyId: env.R2_ACCESS_KEY_ID!,
+    secretAccessKey: env.R2_SECRET_ACCESS_KEY!,
+    bucketName: env.R2_BUCKET_NAME || 'techie07-private-archives',
+    objectKey: project.r2ObjectKey,
+    downloadFilename: project.filename,
+    expiresInSeconds: ttl,
+  });
+
   return { downloadUrl, expiresInSeconds: ttl };
 }
 
@@ -171,6 +121,10 @@ async function insertPendingOrder(
 }
 
 async function handleCreateOrder(request: Request, env: Env): Promise<Response> {
+  if (!hasLiveRazorpayConfig(env)) {
+    return jsonResponse({ error: 'Razorpay credentials are not configured on this server' }, 503, request, env);
+  }
+
   let body: { projectId?: unknown; buyerEmail?: unknown };
   try {
     body = (await request.json()) as { projectId?: unknown; buyerEmail?: unknown };
@@ -192,84 +146,49 @@ async function handleCreateOrder(request: Request, env: Env): Promise<Response> 
   const maxDownloads = Math.max(1, Number(env.MAX_DOWNLOADS_PER_ORDER || 5));
   const nowIso = new Date().toISOString();
 
-  if (hasLiveRazorpayConfig(env)) {
-    const authHeader = 'Basic ' + btoa(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`);
-    const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
-      method: 'POST',
-      headers: {
-        Authorization: authHeader,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        amount: project.amountPaise,
-        currency: 'INR',
-        receipt: `t07_${Date.now()}`,
-        notes: { projectId: project.id },
-      }),
-    });
+  const authHeader = 'Basic ' + btoa(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`);
+  const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
+    method: 'POST',
+    headers: {
+      Authorization: authHeader,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      amount: project.amountPaise,
+      currency: 'INR',
+      receipt: `t07_${Date.now()}`,
+      notes: { projectId: project.id },
+    }),
+  });
 
-    if (!rzpRes.ok) {
-      const errText = await rzpRes.text();
-      logJson('error', 'razorpay_order_creation_failed', { status: rzpRes.status, projectId });
-      return jsonResponse({ error: 'Payment gateway order creation failed', detail: errText.slice(0, 200) }, 502, request, env);
-    }
-
-    const rzpOrder = (await rzpRes.json()) as { id: string; amount: number; currency: 'INR' };
-
-    await insertPendingOrder(env, rzpOrder.id, project, buyerEmail, maxDownloads, nowIso);
-
-    logJson('info', 'order_created', { orderId: rzpOrder.id, projectId: project.id, mode: 'razorpay' });
-
+  if (!rzpRes.ok) {
+    const errText = await rzpRes.text();
+    logJson('error', 'razorpay_order_creation_failed', { status: rzpRes.status, projectId });
     return jsonResponse(
-      {
-        orderId: rzpOrder.id,
-        amount: project.amountPaise,
-        currency: 'INR',
-        keyId: env.RAZORPAY_KEY_ID,
-        mode: 'razorpay',
-        project: {
-          id: project.id,
-          title: project.title,
-          filename: project.filename,
-          priceInr: project.priceInr,
-        },
-      },
-      200,
+      { error: 'Payment gateway order creation failed', detail: errText.slice(0, 200) },
+      502,
       request,
       env
     );
   }
 
-  // Local Sandbox Mode (strictly gated)
-  const signingSecret = getPaymentSigningSecret(env, request);
-  if (!signingSecret) {
-    return jsonResponse({ error: 'Razorpay credentials are not configured on this server' }, 503, request, env);
-  }
+  const rzpOrder = (await rzpRes.json()) as { id: string; amount: number; currency: 'INR' };
 
-  const orderId = `order_T07${generateSecureHexToken(6).toUpperCase()}`;
-  const mockPaymentId = `pay_T07${generateSecureHexToken(6).toUpperCase()}`;
-  const mockSignature = await computeHmacSha256Hex(`${orderId}|${mockPaymentId}`, signingSecret);
+  await insertPendingOrder(env, rzpOrder.id, project, buyerEmail, maxDownloads, nowIso);
 
-  await insertPendingOrder(env, orderId, project, buyerEmail, maxDownloads, nowIso);
-
-  logJson('info', 'order_created', { orderId, projectId: project.id, mode: 'local_sandbox' });
+  logJson('info', 'order_created', { orderId: rzpOrder.id, projectId: project.id });
 
   return jsonResponse(
     {
-      orderId,
+      orderId: rzpOrder.id,
       amount: project.amountPaise,
       currency: 'INR',
-      keyId: null,
-      mode: 'local_sandbox',
+      keyId: env.RAZORPAY_KEY_ID!,
       project: {
         id: project.id,
         title: project.title,
         filename: project.filename,
         priceInr: project.priceInr,
-      },
-      devMockAuth: {
-        paymentId: mockPaymentId,
-        signature: mockSignature,
       },
     },
     200,
@@ -279,6 +198,10 @@ async function handleCreateOrder(request: Request, env: Env): Promise<Response> 
 }
 
 async function handleVerifyPayment(request: Request, env: Env): Promise<Response> {
+  if (!hasLiveRazorpayConfig(env) || !hasRealR2PresignConfig(env)) {
+    return jsonResponse({ error: 'Server payment or storage secrets are not configured' }, 503, request, env);
+  }
+
   let body: {
     razorpay_order_id?: unknown;
     razorpay_payment_id?: unknown;
@@ -298,11 +221,6 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
     return jsonResponse({ error: 'Missing required payment verification fields' }, 400, request, env);
   }
 
-  const signingSecret = getPaymentSigningSecret(env, request);
-  if (!signingSecret) {
-    return jsonResponse({ error: 'Verification secret unavailable' }, 503, request, env);
-  }
-
   const order = await env.DB.prepare('SELECT * FROM orders WHERE order_id = ?').bind(orderId).first<OrderRow>();
   if (!order) {
     return jsonResponse({ error: 'Order not found' }, 404, request, env);
@@ -313,7 +231,7 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
     return jsonResponse({ error: 'Catalog item no longer exists' }, 404, request, env);
   }
 
-  const expectedSignature = await computeHmacSha256Hex(`${orderId}|${paymentId}`, signingSecret);
+  const expectedSignature = await computeHmacSha256Hex(`${orderId}|${paymentId}`, env.RAZORPAY_KEY_SECRET!);
   const validSignature = await timingSafeEqualStrings(signature, expectedSignature);
 
   if (!validSignature) {
@@ -321,7 +239,6 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
     return jsonResponse({ error: 'Invalid payment signature', unlocked: false }, 401, request, env);
   }
 
-  // Enforce idempotency against conflicting payment IDs
   if (order.payment_id && order.payment_id !== paymentId) {
     logJson('warn', 'payment_id_conflict', { orderId, existingPaymentId: order.payment_id, paymentId });
     return jsonResponse({ error: 'Order already settled with another payment ID' }, 409, request, env);
@@ -356,7 +273,7 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
     return jsonResponse({ error: 'Download entitlement exhausted for this order' }, 429, request, env);
   }
 
-  const { downloadUrl, expiresInSeconds } = await mintSignedDownloadUrl(env, request, project, orderId);
+  const { downloadUrl, expiresInSeconds } = await mintSignedDownloadUrl(env, project);
 
   logJson('info', 'payment_verified_and_unlocked', {
     orderId,
@@ -386,7 +303,7 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
 }
 
 async function handleRazorpayWebhook(request: Request, env: Env): Promise<Response> {
-  const webhookSecret = getWebhookSigningSecret(env, request);
+  const webhookSecret = env.RAZORPAY_WEBHOOK_SECRET?.trim();
   if (!webhookSecret) {
     return jsonResponse({ error: 'Webhook secret not configured' }, 503, request, env);
   }
@@ -396,7 +313,6 @@ async function handleRazorpayWebhook(request: Request, env: Env): Promise<Respon
     return jsonResponse({ error: 'Missing X-Razorpay-Signature header' }, 401, request, env);
   }
 
-  // Razorpay webhooks are small bounded JSON payloads
   const rawBody = await request.text();
   const expectedSig = await computeHmacSha256Hex(rawBody, webhookSecret);
   const valid = await timingSafeEqualStrings(signatureHeader.trim(), expectedSig);
@@ -477,6 +393,10 @@ async function handleRazorpayWebhook(request: Request, env: Env): Promise<Respon
 }
 
 async function handleRecoverDownload(request: Request, env: Env): Promise<Response> {
+  if (!hasRealR2PresignConfig(env)) {
+    return jsonResponse({ error: 'R2 storage secrets are not configured' }, 503, request, env);
+  }
+
   let body: { receiptToken?: unknown };
   try {
     body = (await request.json()) as { receiptToken?: unknown };
@@ -533,7 +453,7 @@ async function handleRecoverDownload(request: Request, env: Env): Promise<Respon
     );
   }
 
-  const { downloadUrl, expiresInSeconds } = await mintSignedDownloadUrl(env, request, project, order.order_id);
+  const { downloadUrl, expiresInSeconds } = await mintSignedDownloadUrl(env, project);
 
   logJson('info', 'download_recovered', {
     orderId: order.order_id,
@@ -563,38 +483,6 @@ async function handleRecoverDownload(request: Request, env: Env): Promise<Respon
   );
 }
 
-async function handleLocalR2Download(request: Request, env: Env): Promise<Response> {
-  // Never serve R2 files through the Worker if real S3 presigning is configured in production
-  if (hasRealR2PresignConfig(env)) {
-    return jsonResponse({ error: 'Direct pre-signed R2 URLs are enforced in production' }, 403, request, env);
-  }
-
-  const url = new URL(request.url);
-  const token = url.searchParams.get('token') || '';
-  const localSecret = env.LOCAL_SIGNING_SECRET || 'techie07-local-dev-hmac-secret';
-  const verified = await verifyLocalSignedDownloadToken(token, localSecret);
-
-  if (!verified.valid) {
-    const msg = verified.reason === 'expired' ? 'Request has expired' : 'Access Denied';
-    return jsonResponse({ error: msg }, 403, request, env);
-  }
-
-  const object = await env.ARCHIVES_BUCKET.get(verified.payload.key);
-  if (!object || !object.body) {
-    return jsonResponse({ error: 'Archive object missing from private R2 bucket' }, 404, request, env);
-  }
-
-  return new Response(object.body, {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/zip',
-      'Content-Disposition': `attachment; filename="${verified.payload.filename}"`,
-      'Cache-Control': 'no-store',
-      ...getCorsHeaders(request, env),
-    },
-  });
-}
-
 export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     if (request.method === 'OPTIONS') {
@@ -612,7 +500,7 @@ export default {
           {
             ok: true,
             service: 'techie07-backend',
-            mode: hasLiveRazorpayConfig(env) ? 'razorpay' : 'local_sandbox',
+            mode: 'production',
           },
           200,
           request,
@@ -638,10 +526,6 @@ export default {
 
       if (request.method === 'POST' && url.pathname === '/api/recover-download') {
         return await handleRecoverDownload(request, env);
-      }
-
-      if (request.method === 'GET' && url.pathname === '/api/local-r2-download') {
-        return await handleLocalR2Download(request, env);
       }
 
       return jsonResponse({ error: 'Not found' }, 404, request, env);

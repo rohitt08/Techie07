@@ -5,9 +5,6 @@ import type {
 } from '../types/project';
 
 function buildApiUrl(path: string): string {
-  if (import.meta.env.DEV) {
-    return path;
-  }
   const base = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
   return `${base}${path}`;
 }

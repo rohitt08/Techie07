@@ -4,14 +4,11 @@
   "private": true,
   "description": "Techie07 — Zero-Leak Pay-to-Unlock Source Code & Creator .ZIP Marketplace on Cloudflare",
   "scripts": {
-    "dev": "node scripts/dev-runner.mjs",
-    "dev:frontend": "npm --prefix frontend run dev",
-    "dev:backend": "npm --prefix backend run dev",
     "build": "npm --prefix frontend run build",
     "typecheck": "npm --prefix frontend run typecheck && npm --prefix backend run typecheck",
     "test": "npm --prefix backend run test",
-    "prepare-archives": "node scripts/prepare-archives.mjs",
-    "seed:local": "node scripts/seed-local.mjs",
-    "cf-typegen": "npm --prefix backend run cf-typegen"
+    "cf-typegen": "npm --prefix backend run cf-typegen",
+    "deploy:backend": "npm --prefix backend run deploy",
+    "deploy:frontend": "npm run build && npx --prefix backend wrangler pages deploy frontend/dist --project-name=techie07"
   }
 }
