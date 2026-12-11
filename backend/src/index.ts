@@ -4,7 +4,6 @@ import {
   generateSecureHexToken,
   timingSafeEqualStrings,
 } from './crypto/hmac';
-import { generateR2PresignedGetUrl } from './storage/r2Sign';
 
 interface OrderRow {
   order_id: string;
@@ -38,12 +37,8 @@ function hasLiveRazorpayConfig(env: Env): boolean {
   return Boolean(env.RAZORPAY_KEY_ID?.trim() && env.RAZORPAY_KEY_SECRET?.trim());
 }
 
-function hasRealR2PresignConfig(env: Env): boolean {
-  return Boolean(
-    env.R2_ACCOUNT_ID?.trim() &&
-      env.R2_ACCESS_KEY_ID?.trim() &&
-      env.R2_SECRET_ACCESS_KEY?.trim()
-  );
+function hasDownloadSigningSecret(env: Env): boolean {
+  return Boolean(env.RAZORPAY_KEY_SECRET?.trim() || env.R2_SECRET_ACCESS_KEY?.trim());
 }
 
 function getCorsHeaders(request: Request, env: Env): Record<string, string> {
@@ -101,26 +96,70 @@ async function readBoundedText(request: Request): Promise<{ ok: true; text: stri
 }
 
 async function mintSignedDownloadUrl(
+  request: Request,
   env: Env,
   project: ServerCatalogEntry
 ): Promise<{ downloadUrl: string; expiresInSeconds: number }> {
   const ttl = Math.max(60, Math.min(900, Number(env.DOWNLOAD_TTL_SECONDS || 900)));
-
-  if (!hasRealR2PresignConfig(env)) {
-    throw new Error('R2 pre-signing credentials are not configured');
+  const signingSecret = env.RAZORPAY_KEY_SECRET?.trim() || env.R2_SECRET_ACCESS_KEY?.trim() || '';
+  if (!signingSecret) {
+    throw new Error('Download signing secret is not configured');
   }
 
-  const downloadUrl = await generateR2PresignedGetUrl({
-    accountId: env.R2_ACCOUNT_ID!,
-    accessKeyId: env.R2_ACCESS_KEY_ID!,
-    secretAccessKey: env.R2_SECRET_ACCESS_KEY!,
-    bucketName: env.R2_BUCKET_NAME || 'techie07-private-archives',
-    objectKey: project.r2ObjectKey,
-    downloadFilename: project.filename,
-    expiresInSeconds: ttl,
-  });
+  const exp = Math.floor(Date.now() / 1000) + ttl;
+  const sig = await computeHmacSha256Hex(`dl|${project.id}|${exp}`, signingSecret);
+  const origin = new URL(request.url).origin;
+  const downloadUrl = `${origin}/api/download?p=${encodeURIComponent(project.id)}&exp=${exp}&sig=${sig}`;
 
   return { downloadUrl, expiresInSeconds: ttl };
+}
+
+async function handleSignedDownload(request: Request, env: Env): Promise<Response> {
+  const signingSecret = env.RAZORPAY_KEY_SECRET?.trim() || env.R2_SECRET_ACCESS_KEY?.trim() || '';
+  if (!signingSecret) {
+    return jsonResponse({ error: 'Download signing secret not configured' }, 503, request, env);
+  }
+
+  const url = new URL(request.url);
+  const projectId = (url.searchParams.get('p') || '').trim();
+  const expRaw = (url.searchParams.get('exp') || '').trim();
+  const sig = (url.searchParams.get('sig') || '').trim();
+
+  const project = SERVER_CATALOG[projectId];
+  const exp = Number(expRaw);
+
+  if (!project || !Number.isInteger(exp) || !HEX_64_REGEX.test(sig)) {
+    return jsonResponse({ error: 'Invalid download token' }, 403, request, env);
+  }
+
+  const expectedSig = await computeHmacSha256Hex(`dl|${project.id}|${exp}`, signingSecret);
+  const validSig = await timingSafeEqualStrings(sig.toLowerCase(), expectedSig);
+  if (!validSig) {
+    return jsonResponse({ error: 'Invalid download signature' }, 403, request, env);
+  }
+
+  if (Math.floor(Date.now() / 1000) > exp) {
+    return jsonResponse({ error: 'Signed download link expired. Renew from Vault or Recover.' }, 410, request, env);
+  }
+
+  const obj = await env.ARCHIVES_BUCKET.get(project.r2ObjectKey);
+  if (!obj) {
+    return jsonResponse({ error: 'Archive unavailable in R2 storage' }, 404, request, env);
+  }
+
+  const safeFilename = project.filename.replace(/["\r\n;/\\]/g, '_');
+  return new Response(obj.body, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/zip',
+      'Content-Disposition': `attachment; filename="${safeFilename}"`,
+      'Content-Length': String(obj.size),
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
+    },
+  });
 }
 
 async function insertPendingOrder(
@@ -140,7 +179,7 @@ async function insertPendingOrder(
 }
 
 async function handleCreateOrder(request: Request, env: Env): Promise<Response> {
-  if (!hasLiveRazorpayConfig(env) || !hasRealR2PresignConfig(env)) {
+  if (!hasLiveRazorpayConfig(env) || !hasDownloadSigningSecret(env)) {
     return jsonResponse({ error: 'Payment or storage credentials are not configured on this server' }, 503, request, env);
   }
 
@@ -231,7 +270,7 @@ async function handleCreateOrder(request: Request, env: Env): Promise<Response> 
 }
 
 async function handleVerifyPayment(request: Request, env: Env): Promise<Response> {
-  if (!hasLiveRazorpayConfig(env) || !hasRealR2PresignConfig(env)) {
+  if (!hasLiveRazorpayConfig(env) || !hasDownloadSigningSecret(env)) {
     return jsonResponse({ error: 'Server payment or storage secrets are not configured' }, 503, request, env);
   }
 
@@ -317,7 +356,7 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
     return jsonResponse({ error: 'Download entitlement exhausted or payment conflict' }, 429, request, env);
   }
 
-  const { downloadUrl, expiresInSeconds } = await mintSignedDownloadUrl(env, project);
+  const { downloadUrl, expiresInSeconds } = await mintSignedDownloadUrl(request, env, project);
 
   logJson('info', 'payment_verified_and_unlocked', {
     orderId,
@@ -443,8 +482,8 @@ async function handleRazorpayWebhook(request: Request, env: Env): Promise<Respon
 }
 
 async function handleRecoverDownload(request: Request, env: Env): Promise<Response> {
-  if (!hasRealR2PresignConfig(env)) {
-    return jsonResponse({ error: 'R2 storage secrets are not configured' }, 503, request, env);
+  if (!hasDownloadSigningSecret(env)) {
+    return jsonResponse({ error: 'Download signing secret is not configured' }, 503, request, env);
   }
 
   const rawResult = await readBoundedText(request);
@@ -508,7 +547,7 @@ async function handleRecoverDownload(request: Request, env: Env): Promise<Respon
     );
   }
 
-  const { downloadUrl, expiresInSeconds } = await mintSignedDownloadUrl(env, project);
+  const { downloadUrl, expiresInSeconds } = await mintSignedDownloadUrl(request, env, project);
 
   logJson('info', 'download_recovered', {
     orderId: order.order_id,
@@ -565,6 +604,10 @@ export default {
 
       if (request.method === 'GET' && url.pathname === '/api/catalog') {
         return jsonResponse({ projects: getPublicCatalog() }, 200, request, env);
+      }
+
+      if (request.method === 'GET' && url.pathname === '/api/download') {
+        return await handleSignedDownload(request, env);
       }
 
       if (request.method === 'POST' && url.pathname === '/api/create-order') {

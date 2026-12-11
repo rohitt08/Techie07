@@ -181,14 +181,25 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     expect(unlocked.downloadCount).toBe(1);
     expect(unlocked.maxDownloads).toBe(5);
 
-    const r2Url = new URL(unlocked.downloadUrl);
-    expect(r2Url.protocol).toBe('https:');
-    expect(r2Url.hostname).toBe('24d64fd74166f1f7da9a2f60d1ba8f53.r2.cloudflarestorage.com');
-    expect(r2Url.pathname).toBe('/techie07-private-archives/archives/Pizza-Bite.zip');
-    expect(r2Url.searchParams.get('X-Amz-Algorithm')).toBe('AWS4-HMAC-SHA256');
-    expect(r2Url.searchParams.get('X-Amz-Expires')).toBe('900');
-    expect(r2Url.searchParams.get('response-content-disposition')).toBe('attachment; filename="Pizza-Bite.zip"');
-    expect(r2Url.searchParams.get('X-Amz-Signature')).toMatch(/^[0-9a-f]{64}$/);
+    const dlUrl = new URL(unlocked.downloadUrl);
+    expect(dlUrl.protocol).toBe('https:');
+    expect(dlUrl.pathname).toBe('/api/download');
+    expect(dlUrl.searchParams.get('p')).toBe('pizza-bite');
+    expect(dlUrl.searchParams.get('sig')).toMatch(/^[0-9a-f]{64}$/);
+
+    // Verify signed Worker R2 stream returns the real .zip bytes with attachment header
+    const dlRes = await SELF.fetch(unlocked.downloadUrl);
+    expect(dlRes.status).toBe(200);
+    expect(dlRes.headers.get('Content-Disposition')).toBe('attachment; filename="Pizza-Bite.zip"');
+    const dlBytes = new Uint8Array(await dlRes.arrayBuffer());
+    expect(Array.from(dlBytes)).toEqual([0x50, 0x4b, 0x03, 0x04]);
+
+    // Tampered signature must be rejected with 403
+    const badDlUrl = new URL(unlocked.downloadUrl);
+    const sig = badDlUrl.searchParams.get('sig')!;
+    badDlUrl.searchParams.set('sig', (sig[0] === 'a' ? 'b' : 'a') + sig.slice(1));
+    const badDlRes = await SELF.fetch(badDlUrl.toString());
+    expect(badDlRes.status).toBe(403);
 
     for (let i = 2; i <= 5; i++) {
       const recRes = await SELF.fetch('https://example.com/api/recover-download', {
