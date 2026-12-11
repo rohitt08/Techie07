@@ -499,7 +499,7 @@ export default {
         return jsonResponse(
           {
             ok: true,
-            service: 'techie07-backend',
+            service: 'techie07backend',
             mode: 'production',
           },
           200,
