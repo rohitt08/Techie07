@@ -60,25 +60,25 @@ export function renderManifestTreeRows(files: ArchiveFileEntry[], isUnlocked: bo
         ? escapeHtml(dirPart).split('/').join('/<wbr>')
         : '';
       const statusHtml = isUnlocked
-        ? `<span class="text-[11px] px-2 py-0.5 rounded-[6px] bg-[#1B1F26] border border-[#4CC38A]/35 text-[#EEF0F5] inline-flex items-center gap-1.5 whitespace-nowrap">
+        ? `<span class="text-[11px] px-2 py-0.5 rounded-[6px] bg-[#1E2228] border border-[#4CC38A]/35 text-[#F1F3F5] inline-flex items-center gap-1.5 whitespace-nowrap">
             <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span>
             <span>Unlocked</span>
           </span>`
-        : `<span class="text-[11px] px-2 py-0.5 rounded-[6px] bg-[#13161B] border border-[rgba(238,240,245,0.08)] text-[#8B92A3] inline-flex items-center gap-1 whitespace-nowrap">
+        : `<span class="text-[11px] px-2 py-0.5 rounded-[6px] bg-[#16191D] border border-[rgba(241,243,245,0.08)] text-[#8C93A3] inline-flex items-center gap-1 whitespace-nowrap">
             ${iconSvg('lock', 'w-3 h-3 shrink-0')}
             <span>Locked</span>
           </span>`;
 
       return `
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3 py-2 border-b border-[rgba(238,240,245,0.06)] last:border-none">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3 py-2 border-b border-[rgba(241,243,245,0.06)] last:border-none">
           <div class="flex items-start gap-2 min-w-0">
-            <span class="text-[#8B92A3] shrink-0 select-none">${connector}</span>
+            <span class="text-[#8C93A3] shrink-0 select-none">${connector}</span>
             <span class="break-words leading-5">
-              ${escapedDirWithBreaks ? `<span class="text-[#8B92A3]">${escapedDirWithBreaks}</span>` : ''}<span class="text-[#EEF0F5] font-medium whitespace-nowrap">${escapeHtml(basePart)}</span>
+              ${escapedDirWithBreaks ? `<span class="text-[#8C93A3]">${escapedDirWithBreaks}</span>` : ''}<span class="text-[#F1F3F5] font-medium whitespace-nowrap">${escapeHtml(basePart)}</span>
             </span>
           </div>
           <div class="flex items-center justify-between sm:justify-end gap-2.5 pl-6 sm:pl-0 shrink-0">
-            <span class="text-[#8B92A3] tabular-nums text-[11px]">${escapeHtml(f.size)}</span>
+            <span class="text-[#8C93A3] tabular-nums text-[11px]">${escapeHtml(f.size)}</span>
             ${statusHtml}
           </div>
         </div>
@@ -200,7 +200,7 @@ export class StorefrontModals {
     (document.getElementById('inspModalTags') as HTMLElement).innerHTML = proj.tags
       .map(
         (t) =>
-          `<span class="font-mono-code text-[11px] px-2.5 py-1 rounded-[6px] bg-[#1B1F26] border border-[rgba(238,240,245,0.08)] text-[#A3A9B8]">${escapeHtml(t)}</span>`
+          `<span class="font-mono-code text-[11px] px-2.5 py-1 rounded-[6px] bg-[#1E2228] border border-[rgba(241,243,245,0.08)] text-[#A6ADBB]">${escapeHtml(t)}</span>`
       )
       .join('');
 
@@ -266,11 +266,11 @@ export class StorefrontModals {
       if (!btn || !panel) return;
       if (key === method) {
         btn.className =
-          'py-2 rounded-[6px] text-xs font-medium bg-[#EEF0F5] text-[#090A0C] transition-colors cursor-pointer';
+          'py-2 rounded-[6px] text-xs font-medium bg-[#F1F3F5] text-[#0A0B0D] transition-colors cursor-pointer';
         panel.classList.remove('hidden');
       } else {
         btn.className =
-          'py-2 rounded-[6px] text-xs font-medium text-[#A3A9B8] hover:text-[#EEF0F5] transition-colors cursor-pointer';
+          'py-2 rounded-[6px] text-xs font-medium text-[#A6ADBB] hover:text-[#F1F3F5] transition-colors cursor-pointer';
         panel.classList.add('hidden');
       }
     });
@@ -327,7 +327,7 @@ export class StorefrontModals {
         description: `${proj.title} (${proj.version})`,
         order_id: order.orderId,
         prefill: { email: buyerEmail || '' },
-        theme: { color: '#B8F227' },
+        theme: { color: '#34D399' },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
@@ -546,11 +546,11 @@ export class StorefrontModals {
     if (items.length === 0) {
       body.innerHTML = `
         <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
-          <div class="w-10 h-10 rounded-[8px] surface-inset flex items-center justify-center text-[#8B92A3] mb-3">
+          <div class="w-10 h-10 rounded-[8px] surface-inset flex items-center justify-center text-[#8C93A3] mb-3">
             ${iconSvg('archive', 'w-4 h-4')}
           </div>
-          <p class="text-base font-medium text-[#EEF0F5]">Vault is empty</p>
-          <p class="text-xs text-[#A3A9B8] mt-1 max-w-xs leading-5">
+          <p class="text-base font-medium text-[#F1F3F5]">Vault is empty</p>
+          <p class="text-xs text-[#A6ADBB] mt-1 max-w-xs leading-5">
             Complete UPI or card checkout to store verified archives here, or recover an earlier purchase with your receipt token.
           </p>
         </div>
@@ -565,21 +565,21 @@ export class StorefrontModals {
         return `
           <div class="rounded-[12px] p-4 surface-inset space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-[#1B1F26] border border-[#4CC38A]/35 text-[#EEF0F5] inline-flex items-center gap-1.5">
+              <span class="font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-[#1E2228] border border-[#4CC38A]/35 text-[#F1F3F5] inline-flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span>
                 <span>Verified</span>
               </span>
               <span id="vault-ttl-${safeId}" class="font-mono-code tabular-nums text-xs font-medium ${
-                ttl.expired ? 'text-[#A3A9B8]' : 'text-[#B8F227]'
+                ttl.expired ? 'text-[#A6ADBB]' : 'text-[#34D399]'
               }">
                 ${escapeHtml(ttl.expired ? 'Expired' : ttl.label)}
               </span>
             </div>
 
             <div>
-              <h4 class="font-medium text-sm text-[#EEF0F5]">${escapeHtml(item.title)}</h4>
-              <p class="font-mono-code tabular-nums text-xs text-[#A3A9B8] mt-0.5 break-all">${escapeHtml(item.filename)} • ${escapeHtml(item.size)}</p>
-              <p class="font-mono-code tabular-nums text-[11px] text-[#8B92A3] mt-1">
+              <h4 class="font-medium text-sm text-[#F1F3F5]">${escapeHtml(item.title)}</h4>
+              <p class="font-mono-code tabular-nums text-xs text-[#A6ADBB] mt-0.5 break-all">${escapeHtml(item.filename)} • ${escapeHtml(item.size)}</p>
+              <p class="font-mono-code tabular-nums text-[11px] text-[#8C93A3] mt-1">
                 Downloads ${escapeHtml(item.downloadCount)}/${escapeHtml(item.maxDownloads)} • ${escapeHtml(item.orderId)}
               </p>
             </div>

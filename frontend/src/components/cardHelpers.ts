@@ -21,12 +21,12 @@ export function escapeHtml(value: string | number): string {
  */
 export function renderLockStatusBadge(isUnlocked: boolean): string {
   if (isUnlocked) {
-    return `<span class="font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-[#1B1F26] border border-[#4CC38A]/35 text-[#EEF0F5] inline-flex items-center gap-1.5 whitespace-nowrap">
+    return `<span class="font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-[#1E2228] border border-[#4CC38A]/35 text-[#F1F3F5] inline-flex items-center gap-1.5 whitespace-nowrap">
       <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span>
       <span>Unlocked</span>
     </span>`;
   }
-  return `<span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] bg-[#090A0C] border border-[rgba(238,240,245,0.08)] text-[#8B92A3] inline-flex items-center gap-1.5 whitespace-nowrap">
+  return `<span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] bg-[#0A0B0D] border border-[rgba(241,243,245,0.08)] text-[#8C93A3] inline-flex items-center gap-1.5 whitespace-nowrap">
     ${iconSvg('lock', 'w-3 h-3 shrink-0')}
     <span>Locked</span>
   </span>`;

@@ -161,7 +161,7 @@ export function initHeroGlyphStage(canvas: HTMLCanvasElement, container: HTMLEle
       const charIdx = Math.min(chars.length - 1, Math.max(1, Math.floor(c.light * (chars.length - 1)) + shimmer));
       const ch = chars[charIdx];
       if (c.accent) {
-        ctx.fillStyle = shimmer ? 'rgba(184, 242, 39, 0.85)' : 'rgba(184, 242, 39, 0.48)';
+        ctx.fillStyle = shimmer ? 'rgba(52, 211, 153, 0.85)' : 'rgba(52, 211, 153, 0.48)';
       } else {
         const alpha = Math.min(0.42, 0.1 + c.light * 0.36);
         ctx.fillStyle = `rgba(163, 169, 184, ${alpha.toFixed(2)})`;

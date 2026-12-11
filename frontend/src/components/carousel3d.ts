@@ -36,13 +36,13 @@ export function render3DCarouselStage(
       let opacity = 1;
       const zIndex = 30 - abs * 5;
       let pointerEvents = 'auto';
-      let borderColor = 'rgba(238, 240, 245, 0.08)';
-      let bgColor = '#13161B';
+      let borderColor = 'rgba(241, 243, 245, 0.08)';
+      let bgColor = '#16191D';
 
       if (offset === 0) {
         transform = 'translate3d(-50%, -50%, 100px) rotateY(0deg) scale(1)';
-        borderColor = isUnlocked ? 'rgba(76, 195, 138, 0.45)' : 'rgba(238, 240, 245, 0.22)';
-        bgColor = '#171B22';
+        borderColor = isUnlocked ? 'rgba(76, 195, 138, 0.45)' : 'rgba(241, 243, 245, 0.22)';
+        bgColor = '#1B1F24';
       } else if (offset === -1) {
         transform = 'translate3d(calc(-50% - 268px), calc(-50% + 6px), -60px) rotateY(22deg) scale(0.88)';
         opacity = 0.84;
@@ -73,20 +73,20 @@ export function render3DCarouselStage(
         >
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="font-mono-code tabular-nums text-xs text-[#8B92A3]">${escapeHtml(proj.version)} • ${escapeHtml(proj.size)}</span>
+              <span class="font-mono-code tabular-nums text-xs text-[#8C93A3]">${escapeHtml(proj.version)} • ${escapeHtml(proj.size)}</span>
               ${renderLockStatusBadge(isUnlocked)}
             </div>
 
-            <div class="h-28 rounded-[8px] bg-[#090A0C] border border-[rgba(238,240,245,0.08)] flex items-center justify-center mb-4 overflow-hidden">
+            <div class="h-28 rounded-[8px] bg-[#0A0B0D] border border-[rgba(241,243,245,0.08)] flex items-center justify-center mb-4 overflow-hidden">
               ${renderProjectSchematic(proj.id)}
             </div>
 
-            <div class="font-mono-code text-xs text-[#B8F227] mb-1">${escapeHtml(proj.category)}</div>
-            <h3 class="font-medium text-base text-[#EEF0F5] leading-6 min-h-[3rem] line-clamp-2">${escapeHtml(proj.title)}</h3>
-            <p class="text-[13px] text-[#A3A9B8] mt-1.5 leading-5 line-clamp-2">${escapeHtml(proj.tagline)}</p>
+            <div class="font-mono-code text-xs text-[#34D399] mb-1">${escapeHtml(proj.category)}</div>
+            <h3 class="font-medium text-base text-[#F1F3F5] leading-6 min-h-[3rem] line-clamp-2">${escapeHtml(proj.title)}</h3>
+            <p class="text-[13px] text-[#A6ADBB] mt-1.5 leading-5 line-clamp-2">${escapeHtml(proj.tagline)}</p>
           </div>
 
-          <div class="mt-4 pt-4 border-t border-[rgba(238,240,245,0.08)] flex items-center justify-between gap-2">
+          <div class="mt-4 pt-4 border-t border-[rgba(241,243,245,0.08)] flex items-center justify-between gap-2">
             <button
               type="button"
               data-action="inspect"
@@ -112,7 +112,7 @@ export function render3DCarouselStage(
         aria-label="Show ${escapeHtml(proj.title)}"
         aria-pressed="${i === activeIdx ? 'true' : 'false'}"
         class="h-1.5 rounded-full transition-[width,background-color] duration-150 cursor-pointer ${
-          i === activeIdx ? 'w-6 bg-[#B8F227]' : 'w-2 bg-[#2A303B] hover:bg-[#8B92A3]'
+          i === activeIdx ? 'w-6 bg-[#34D399]' : 'w-2 bg-[#2A303B] hover:bg-[#8C93A3]'
         }"
       ></button>
     `

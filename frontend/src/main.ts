@@ -26,14 +26,14 @@ function renderShell(): void {
             height="28"
             class="w-7 h-7 object-contain"
           />
-          <span class="text-[17px] font-semibold tracking-[-0.015em] text-[#EEF0F5]">Techie07</span>
+          <span class="text-[17px] font-semibold tracking-[-0.015em] text-[#F1F3F5]">Techie07</span>
         </a>
 
-        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-7 text-sm text-[#A3A9B8]">
-          <a href="#stageSection" class="hover:text-[#EEF0F5] transition-colors">Showcase</a>
-          <a href="#projectsSection" class="hover:text-[#EEF0F5] transition-colors">Catalog</a>
-          <a href="#securitySection" class="hover:text-[#EEF0F5] transition-colors">Delivery</a>
-          <button type="button" id="navRecoverBtn" class="hover:text-[#EEF0F5] transition-colors cursor-pointer">
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-7 text-sm text-[#A6ADBB]">
+          <a href="#stageSection" class="hover:text-[#F1F3F5] transition-colors">Showcase</a>
+          <a href="#projectsSection" class="hover:text-[#F1F3F5] transition-colors">Catalog</a>
+          <a href="#securitySection" class="hover:text-[#F1F3F5] transition-colors">Delivery</a>
+          <button type="button" id="navRecoverBtn" class="hover:text-[#F1F3F5] transition-colors cursor-pointer">
             Recover
           </button>
         </nav>
@@ -44,11 +44,11 @@ function renderShell(): void {
             id="navVaultBtn"
             class="btn-secondary h-9 px-3.5 inline-flex items-center gap-2 text-xs sm:text-sm cursor-pointer"
           >
-            ${iconSvg('archive', 'w-4 h-4 text-[#A3A9B8]')}
+            ${iconSvg('archive', 'w-4 h-4 text-[#A6ADBB]')}
             <span>Vault</span>
             <span
               id="navVaultBadge"
-              class="font-mono-code tabular-nums text-xs text-[#8B92A3] pl-1 border-l border-[rgba(238,240,245,0.12)]"
+              class="font-mono-code tabular-nums text-xs text-[#8C93A3] pl-1 border-l border-[rgba(241,243,245,0.12)]"
             >0</span>
           </button>
 
@@ -65,11 +65,11 @@ function renderShell(): void {
       </div>
 
       <!-- Mobile Dropdown Menu -->
-      <div id="mobileNavDrawer" class="hidden md:hidden border-t border-[rgba(238,240,245,0.08)] bg-[#0D0F12] px-4 py-3 space-y-1">
-        <a href="#stageSection" data-mobile-nav class="block px-3 py-2 rounded-[8px] text-sm text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1B1F26]">Showcase</a>
-        <a href="#projectsSection" data-mobile-nav class="block px-3 py-2 rounded-[8px] text-sm text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1B1F26]">Catalog</a>
-        <a href="#securitySection" data-mobile-nav class="block px-3 py-2 rounded-[8px] text-sm text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1B1F26]">Delivery</a>
-        <button type="button" id="mobileRecoverBtn" class="w-full text-left px-3 py-2 rounded-[8px] text-sm text-[#A3A9B8] hover:text-[#EEF0F5] hover:bg-[#1B1F26] cursor-pointer">
+      <div id="mobileNavDrawer" class="hidden md:hidden border-t border-[rgba(241,243,245,0.08)] bg-[#101215] px-4 py-3 space-y-1">
+        <a href="#stageSection" data-mobile-nav class="block px-3 py-2 rounded-[8px] text-sm text-[#A6ADBB] hover:text-[#F1F3F5] hover:bg-[#1E2228]">Showcase</a>
+        <a href="#projectsSection" data-mobile-nav class="block px-3 py-2 rounded-[8px] text-sm text-[#A6ADBB] hover:text-[#F1F3F5] hover:bg-[#1E2228]">Catalog</a>
+        <a href="#securitySection" data-mobile-nav class="block px-3 py-2 rounded-[8px] text-sm text-[#A6ADBB] hover:text-[#F1F3F5] hover:bg-[#1E2228]">Delivery</a>
+        <button type="button" id="mobileRecoverBtn" class="w-full text-left px-3 py-2 rounded-[8px] text-sm text-[#A6ADBB] hover:text-[#F1F3F5] hover:bg-[#1E2228] cursor-pointer">
           Recover order
         </button>
       </div>
@@ -77,23 +77,23 @@ function renderShell(): void {
 
     <main>
       <!-- 2. HERO SECTION -->
-      <section class="relative overflow-x-clip border-b border-[rgba(238,240,245,0.08)]">
+      <section class="relative overflow-x-clip border-b border-[rgba(241,243,245,0.08)]">
         <div id="heroGlyphContainer" class="absolute inset-0 pointer-events-none hero-glyph-fade hidden sm:block" aria-hidden="true">
           <canvas id="heroGlyphCanvas" class="w-full h-full block"></canvas>
         </div>
 
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div class="lg:col-span-6 max-w-xl">
-            <div class="inline-flex items-center gap-2 font-mono-code text-xs text-[#8B92A3] mb-4">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#B8F227]" aria-hidden="true"></span>
+            <div class="inline-flex items-center gap-2 font-mono-code text-xs text-[#8C93A3] mb-4">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]" aria-hidden="true"></span>
               <span>Private R2 archives • Razorpay INR</span>
             </div>
 
-            <h1 class="text-[36px] sm:text-[48px] lg:text-[54px] font-medium leading-[1.06] tracking-[-0.025em] text-[#EEF0F5]">
+            <h1 class="text-[36px] sm:text-[48px] lg:text-[54px] font-medium leading-[1.06] tracking-[-0.025em] text-[#F1F3F5]">
               Source archives you inspect before paying
             </h1>
 
-            <p class="mt-4 text-base sm:text-[18px] leading-[1.6] text-[#A3A9B8] max-w-[34rem]">
+            <p class="mt-4 text-base sm:text-[18px] leading-[1.6] text-[#A6ADBB] max-w-[34rem]">
               Techie07 packages production React, Next.js, Python, and full-stack repositories as signed .zip archives. Review folder structures upfront, pay via UPI or cards, and download for 15 minutes.
             </p>
 
@@ -119,18 +119,18 @@ function renderShell(): void {
           <!-- Live Interactive Product Workbench Preview -->
           <div class="lg:col-span-6">
             <div class="surface-panel rounded-[16px] overflow-hidden">
-              <div class="bg-[#090A0C] px-4 py-2.5 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between gap-3">
+              <div class="bg-[#0A0B0D] px-4 py-2.5 border-b border-[rgba(241,243,245,0.08)] flex items-center justify-between gap-3">
                 <div id="heroPreviewTabs" class="flex flex-wrap items-center gap-1"></div>
-                <span class="font-mono-code text-[11px] text-[#8B92A3] hidden sm:inline whitespace-nowrap shrink-0">Live manifest</span>
+                <span class="font-mono-code text-[11px] text-[#8C93A3] hidden sm:inline whitespace-nowrap shrink-0">Live manifest</span>
               </div>
 
               <div class="p-5 space-y-4">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                   <div class="min-w-0">
-                    <h2 id="heroPreviewTitle" class="text-base font-medium text-[#EEF0F5] leading-6">Archive Title</h2>
-                    <p id="heroPreviewMeta" class="font-mono-code tabular-nums text-xs text-[#8B92A3] mt-0.5">v1.0 • 7.6 MB</p>
+                    <h2 id="heroPreviewTitle" class="text-base font-medium text-[#F1F3F5] leading-6">Archive Title</h2>
+                    <p id="heroPreviewMeta" class="font-mono-code tabular-nums text-xs text-[#8C93A3] mt-0.5">v1.0 • 7.6 MB</p>
                   </div>
-                  <span id="heroPreviewStatus" class="font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] surface-inset text-[#8B92A3] inline-flex items-center gap-1.5 shrink-0">
+                  <span id="heroPreviewStatus" class="font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] surface-inset text-[#8C93A3] inline-flex items-center gap-1.5 shrink-0">
                     ${iconSvg('lock', 'w-3 h-3')}
                     <span>Sealed</span>
                   </span>
@@ -139,7 +139,7 @@ function renderShell(): void {
                 <div id="heroPreviewTree" class="rounded-[8px] surface-inset px-3.5 py-2.5 font-mono-code text-xs space-y-1.5"></div>
 
                 <div class="rounded-[8px] surface-inset px-3.5 py-3 flex flex-wrap items-center justify-between gap-3">
-                  <div class="flex items-center gap-2 font-mono-code text-xs text-[#A3A9B8]">
+                  <div class="flex items-center gap-2 font-mono-code text-xs text-[#A6ADBB]">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A] shrink-0" aria-hidden="true"></span>
                     <span>R2 signed link • 900s TTL</span>
                   </div>
@@ -169,16 +169,16 @@ function renderShell(): void {
       </section>
 
       <!-- 3. INTERACTIVE ARCHIVE SHOWCASE -->
-      <section id="stageSection" class="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-[rgba(238,240,245,0.08)] overflow-x-clip">
+      <section id="stageSection" class="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-[rgba(241,243,245,0.08)] overflow-x-clip">
         <div class="max-w-7xl mx-auto">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <div class="font-mono-code text-xs text-[#8B92A3]">Showcase</div>
-              <h2 class="text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#EEF0F5] mt-1">
+              <div class="font-mono-code text-xs text-[#8C93A3]">Showcase</div>
+              <h2 class="text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#F1F3F5] mt-1">
                 Inspect every release
               </h2>
             </div>
-            <p class="text-sm text-[#A3A9B8] max-w-md leading-6">
+            <p class="text-sm text-[#A6ADBB] max-w-md leading-6">
               Drag, press left or right arrow keys, or pick a card to inspect key repository files before checkout.
             </p>
           </div>
@@ -227,7 +227,7 @@ function renderShell(): void {
             </div>
 
             <div class="relative w-full md:w-72 shrink-0">
-              <span class="text-[#8B92A3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none inline-flex">
+              <span class="text-[#8C93A3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none inline-flex">
                 ${iconSvg('search', 'w-4 h-4')}
               </span>
               <input
@@ -235,17 +235,17 @@ function renderShell(): void {
                 type="text"
                 aria-label="Search archives"
                 placeholder="Search"
-                class="w-full h-9 pl-9 pr-3 rounded-[8px] bg-[#090A0C] border border-[rgba(238,240,245,0.08)] text-sm text-[#EEF0F5] placeholder:text-[#8B92A3] focus:border-[#B8F227] transition-colors"
+                class="w-full h-9 pl-9 pr-3 rounded-[8px] bg-[#0A0B0D] border border-[rgba(241,243,245,0.08)] text-sm text-[#F1F3F5] placeholder:text-[#8C93A3] focus:border-[#34D399] transition-colors"
               />
             </div>
           </div>
 
           <div class="mt-6 mb-5 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 font-mono-code tabular-nums text-xs text-[#A3A9B8]">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#B8F227]" aria-hidden="true"></span>
+            <div class="flex items-center gap-2 font-mono-code tabular-nums text-xs text-[#A6ADBB]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]" aria-hidden="true"></span>
               <span id="gridCountLabel">7 curated archives</span>
             </div>
-            <span class="font-mono-code text-xs text-[#8B92A3]">
+            <span class="font-mono-code text-xs text-[#8C93A3]">
               INR pricing • Razorpay UPI &amp; cards
             </span>
           </div>
@@ -255,8 +255,8 @@ function renderShell(): void {
           <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
           <div id="emptyProjectsState" class="hidden surface-card rounded-[16px] p-10 text-center my-6">
-            <p class="text-lg font-medium text-[#EEF0F5]">No matching archives found</p>
-            <p class="text-sm text-[#A3A9B8] mt-1">Clear your category or search filter to list all repositories.</p>
+            <p class="text-lg font-medium text-[#F1F3F5]">No matching archives found</p>
+            <p class="text-sm text-[#A6ADBB] mt-1">Clear your category or search filter to list all repositories.</p>
             <button type="button" id="resetFiltersBtn" class="mt-5 btn-primary h-9 px-4 text-xs cursor-pointer">
               Reset filters
             </button>
@@ -269,11 +269,11 @@ function renderShell(): void {
         <div class="max-w-7xl mx-auto surface-card rounded-[16px] p-6 sm:p-8">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start lg:items-center">
             <div class="lg:col-span-4 space-y-3">
-              <div class="font-mono-code text-xs text-[#8B92A3]">Private delivery</div>
-              <h2 class="text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#EEF0F5]">
+              <div class="font-mono-code text-xs text-[#8C93A3]">Private delivery</div>
+              <h2 class="text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#F1F3F5]">
                 Locked until verified
               </h2>
-              <p class="text-sm text-[#A3A9B8] leading-6">
+              <p class="text-sm text-[#A6ADBB] leading-6">
                 Every .zip archive stays inside a private Cloudflare R2 bucket. Signed URLs are minted only after server-side Razorpay HMAC-SHA256 verification.
               </p>
               <div class="pt-1">
@@ -282,7 +282,7 @@ function renderShell(): void {
                   id="securityRecoverBtn"
                   class="btn-secondary h-9 px-4 text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer"
                 >
-                  ${iconSvg('keyRound', 'w-4 h-4 text-[#A3A9B8]')}
+                  ${iconSvg('keyRound', 'w-4 h-4 text-[#A6ADBB]')}
                   <span>Recover with receipt token</span>
                 </button>
               </div>
@@ -290,27 +290,27 @@ function renderShell(): void {
 
             <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div class="rounded-[12px] p-5 surface-inset space-y-2.5">
-                <div class="flex items-center gap-2.5 text-[#EEF0F5]">
-                  ${iconSvg('lock', 'w-4 h-4 text-[#B8F227]')}
+                <div class="flex items-center gap-2.5 text-[#F1F3F5]">
+                  ${iconSvg('lock', 'w-4 h-4 text-[#34D399]')}
                   <span class="text-sm font-medium">Private R2 bucket</span>
                 </div>
-                <p class="text-xs text-[#A3A9B8] leading-5">No public object URLs or static links exposed anywhere in client code.</p>
+                <p class="text-xs text-[#A6ADBB] leading-5">No public object URLs or static links exposed anywhere in client code.</p>
               </div>
 
               <div class="rounded-[12px] p-5 surface-inset space-y-2.5">
-                <div class="flex items-center gap-2.5 text-[#EEF0F5]">
-                  ${iconSvg('shieldCheck', 'w-4 h-4 text-[#B8F227]')}
+                <div class="flex items-center gap-2.5 text-[#F1F3F5]">
+                  ${iconSvg('shieldCheck', 'w-4 h-4 text-[#34D399]')}
                   <span class="text-sm font-medium">HMAC-SHA256 check</span>
                 </div>
-                <p class="text-xs text-[#A3A9B8] leading-5">Constant-time WebCrypto verification prevents tampered payment callbacks.</p>
+                <p class="text-xs text-[#A6ADBB] leading-5">Constant-time WebCrypto verification prevents tampered payment callbacks.</p>
               </div>
 
               <div class="rounded-[12px] p-5 surface-inset space-y-2.5">
-                <div class="flex items-center gap-2.5 text-[#EEF0F5]">
-                  ${iconSvg('clock', 'w-4 h-4 text-[#B8F227]')}
+                <div class="flex items-center gap-2.5 text-[#F1F3F5]">
+                  ${iconSvg('clock', 'w-4 h-4 text-[#34D399]')}
                   <span class="text-sm font-medium">15-minute signed link</span>
                 </div>
-                <p class="text-xs text-[#A3A9B8] leading-5">Links expire in 900s and can be re-minted up to 5 times via receipt token.</p>
+                <p class="text-xs text-[#A6ADBB] leading-5">Links expire in 900s and can be re-minted up to 5 times via receipt token.</p>
               </div>
             </div>
           </div>
@@ -318,14 +318,14 @@ function renderShell(): void {
       </section>
     </main>
 
-    <footer class="border-t border-[rgba(238,240,245,0.08)] py-8 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#8B92A3]">
+    <footer class="border-t border-[rgba(241,243,245,0.08)] py-8 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#8C93A3]">
         <div class="flex items-center gap-2.5">
           <img src="/assets/techie07-logo.png" alt="Techie07" width="20" height="20" class="w-5 h-5 object-contain" />
-          <span class="text-sm font-medium text-[#EEF0F5]">Techie07</span>
+          <span class="text-sm font-medium text-[#F1F3F5]">Techie07</span>
           <span>• Source code archives for India UPI &amp; cards</span>
         </div>
-        <div class="font-mono-code text-xs text-[#8B92A3]">
+        <div class="font-mono-code text-xs text-[#8C93A3]">
           Private Cloudflare R2 • Razorpay HMAC-SHA256
         </div>
       </div>
@@ -334,10 +334,10 @@ function renderShell(): void {
     <!-- MODAL 1: FILE TREE INSPECTOR -->
     <div id="treeInspectorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
       <div class="surface-panel rounded-[16px] max-w-2xl w-full overflow-hidden animate-panel">
-        <div class="px-5 py-4 border-b border-[rgba(238,240,245,0.08)] flex items-start justify-between gap-3">
+        <div class="px-5 py-4 border-b border-[rgba(241,243,245,0.08)] flex items-start justify-between gap-3">
           <div class="min-w-0 space-y-1">
-            <div class="font-mono-code text-xs text-[#8B92A3]">Archive manifest</div>
-            <h3 id="inspModalTitle" class="text-lg sm:text-xl font-medium text-[#EEF0F5] leading-7">Project Title</h3>
+            <div class="font-mono-code text-xs text-[#8C93A3]">Archive manifest</div>
+            <h3 id="inspModalTitle" class="text-lg sm:text-xl font-medium text-[#F1F3F5] leading-7">Project Title</h3>
           </div>
           <button type="button" id="closeInspectorBtn" aria-label="Close inspector" class="btn-secondary w-8 h-8 inline-flex items-center justify-center shrink-0 cursor-pointer">
             ${iconSvg('x', 'w-4 h-4')}
@@ -346,28 +346,28 @@ function renderShell(): void {
 
         <div class="p-5 sm:p-6 max-h-[70vh] overflow-y-auto space-y-5">
           <div class="rounded-[12px] p-3.5 surface-inset flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 text-xs text-[#A3A9B8]">
-              ${iconSvg('lock', 'w-4 h-4 text-[#8B92A3] shrink-0')}
+            <div class="flex items-center gap-2.5 text-xs text-[#A6ADBB]">
+              ${iconSvg('lock', 'w-4 h-4 text-[#8C93A3] shrink-0')}
               <span>Archive sealed until payment verifies. Key repository files shown below.</span>
             </div>
-            <span id="inspModalSize" class="font-mono-code tabular-nums text-xs text-[#EEF0F5] shrink-0">v3.4 • 24.6 MB</span>
+            <span id="inspModalSize" class="font-mono-code tabular-nums text-xs text-[#F1F3F5] shrink-0">v3.4 • 24.6 MB</span>
           </div>
 
           <div id="inspModalTags" class="flex flex-wrap gap-1.5"></div>
 
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-medium text-[#A3A9B8]">Key archive entries</span>
-              <span id="inspModalFilename" class="font-mono-code text-xs text-[#8B92A3] break-all">project.zip</span>
+              <span class="text-xs font-medium text-[#A6ADBB]">Key archive entries</span>
+              <span id="inspModalFilename" class="font-mono-code text-xs text-[#8C93A3] break-all">project.zip</span>
             </div>
             <div id="inspModalTreeList" class="rounded-[12px] surface-inset p-4 font-mono-code text-xs overflow-x-auto"></div>
           </div>
         </div>
 
-        <div class="px-5 py-4 border-t border-[rgba(238,240,245,0.08)] bg-[#090A0C] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="px-5 py-4 border-t border-[rgba(241,243,245,0.08)] bg-[#0A0B0D] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div class="flex items-baseline gap-2">
-            <span id="inspModalPrice" class="font-mono-code tabular-nums text-xl font-medium text-[#EEF0F5]">₹499</span>
-            <span class="font-mono-code text-xs text-[#8B92A3]">INR license</span>
+            <span id="inspModalPrice" class="font-mono-code tabular-nums text-xl font-medium text-[#F1F3F5]">₹499</span>
+            <span class="font-mono-code text-xs text-[#8C93A3]">INR license</span>
           </div>
           <button type="button" id="inspModalCtaBtn" class="w-full sm:w-auto btn-primary h-10 px-5 text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
             <span>Buy archive</span>
@@ -379,66 +379,66 @@ function renderShell(): void {
     <!-- MODAL 2: RAZORPAY CHECKOUT & WORKER VERIFICATION -->
     <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
       <div class="surface-panel rounded-[16px] max-w-md w-full overflow-hidden animate-panel">
-        <div class="px-5 py-4 border-b border-[rgba(238,240,245,0.08)] flex items-start justify-between gap-3">
+        <div class="px-5 py-4 border-b border-[rgba(241,243,245,0.08)] flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <div class="inline-flex items-center gap-2 font-mono-code text-xs text-[#8B92A3]">
+            <div class="inline-flex items-center gap-2 font-mono-code text-xs text-[#8C93A3]">
               <img src="/assets/techie07-logo.png" alt="Techie07" width="14" height="14" class="w-3.5 h-3.5 object-contain" />
               <span>Razorpay checkout</span>
             </div>
-            <h3 id="chkProjectTitle" class="font-medium text-base text-[#EEF0F5] mt-1 leading-6">Project Name</h3>
-            <p id="chkFileInfo" class="font-mono-code tabular-nums text-xs text-[#8B92A3] mt-0.5 break-all">archive.zip • 18.2 MB</p>
+            <h3 id="chkProjectTitle" class="font-medium text-base text-[#F1F3F5] mt-1 leading-6">Project Name</h3>
+            <p id="chkFileInfo" class="font-mono-code tabular-nums text-xs text-[#8C93A3] mt-0.5 break-all">archive.zip • 18.2 MB</p>
           </div>
           <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
             <button type="button" id="closeCheckoutBtn" aria-label="Close checkout" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer">
               ${iconSvg('x', 'w-4 h-4')}
             </button>
-            <div id="chkAmountHeader" class="font-mono-code tabular-nums text-lg font-medium text-[#EEF0F5]">₹499</div>
+            <div id="chkAmountHeader" class="font-mono-code tabular-nums text-lg font-medium text-[#F1F3F5]">₹499</div>
           </div>
         </div>
 
         <div id="chkStepPay" class="p-5 sm:p-6 space-y-4">
-          <div id="chkErrorBanner" class="hidden rounded-[8px] p-3 bg-[#E5484D]/12 border border-[#E5484D]/35 text-xs text-[#EEF0F5]"></div>
+          <div id="chkErrorBanner" class="hidden rounded-[8px] p-3 bg-[#E5484D]/12 border border-[#E5484D]/35 text-xs text-[#F1F3F5]"></div>
 
           <div class="grid grid-cols-3 gap-1 p-1 rounded-[10px] surface-inset">
-            <button type="button" id="tabBtn-upi" class="py-2 rounded-[6px] text-xs font-medium bg-[#EEF0F5] text-[#090A0C] transition-colors cursor-pointer">UPI / QR</button>
-            <button type="button" id="tabBtn-card" class="py-2 rounded-[6px] text-xs font-medium text-[#A3A9B8] hover:text-[#EEF0F5] transition-colors cursor-pointer">Cards</button>
-            <button type="button" id="tabBtn-net" class="py-2 rounded-[6px] text-xs font-medium text-[#A3A9B8] hover:text-[#EEF0F5] transition-colors cursor-pointer">Netbanking</button>
+            <button type="button" id="tabBtn-upi" class="py-2 rounded-[6px] text-xs font-medium bg-[#F1F3F5] text-[#0A0B0D] transition-colors cursor-pointer">UPI / QR</button>
+            <button type="button" id="tabBtn-card" class="py-2 rounded-[6px] text-xs font-medium text-[#A6ADBB] hover:text-[#F1F3F5] transition-colors cursor-pointer">Cards</button>
+            <button type="button" id="tabBtn-net" class="py-2 rounded-[6px] text-xs font-medium text-[#A6ADBB] hover:text-[#F1F3F5] transition-colors cursor-pointer">Netbanking</button>
           </div>
 
           <div id="tabPanel-upi" class="space-y-3">
             <div class="rounded-[12px] p-4 surface-inset space-y-1.5">
               <div class="flex flex-wrap gap-1.5">
-                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[4px] bg-[#1B1F26] text-[#EEF0F5]">GPay</span>
-                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[4px] bg-[#1B1F26] text-[#EEF0F5]">PhonePe</span>
-                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[4px] bg-[#1B1F26] text-[#EEF0F5]">Paytm</span>
+                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[4px] bg-[#1E2228] text-[#F1F3F5]">GPay</span>
+                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[4px] bg-[#1E2228] text-[#F1F3F5]">PhonePe</span>
+                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-[4px] bg-[#1E2228] text-[#F1F3F5]">Paytm</span>
               </div>
-              <p class="text-xs font-medium text-[#EEF0F5] pt-1">UPI collect or QR via Razorpay</p>
-              <p class="text-xs text-[#8B92A3]">Canonical INR total verified on the Cloudflare Worker.</p>
+              <p class="text-xs font-medium text-[#F1F3F5] pt-1">UPI collect or QR via Razorpay</p>
+              <p class="text-xs text-[#8C93A3]">Canonical INR total verified on the Cloudflare Worker.</p>
             </div>
             <div>
-              <label for="chkBuyerEmail" class="block text-xs text-[#A3A9B8] mb-1.5">Buyer email (optional receipt)</label>
-              <input id="chkBuyerEmail" type="email" placeholder="name@domain.com" class="w-full h-10 px-3 rounded-[8px] bg-[#090A0C] border border-[rgba(238,240,245,0.12)] font-mono-code text-xs text-[#EEF0F5] placeholder:text-[#8B92A3] focus:border-[#B8F227]" />
+              <label for="chkBuyerEmail" class="block text-xs text-[#A6ADBB] mb-1.5">Buyer email (optional receipt)</label>
+              <input id="chkBuyerEmail" type="email" placeholder="name@domain.com" class="w-full h-10 px-3 rounded-[8px] bg-[#0A0B0D] border border-[rgba(241,243,245,0.12)] font-mono-code text-xs text-[#F1F3F5] placeholder:text-[#8C93A3] focus:border-[#34D399]" />
             </div>
           </div>
 
           <div id="tabPanel-card" class="hidden space-y-2">
-            <div class="rounded-[12px] p-4 surface-inset text-xs text-[#A3A9B8] leading-5">
+            <div class="rounded-[12px] p-4 surface-inset text-xs text-[#A6ADBB] leading-5">
               RuPay, Visa, Mastercard, and Amex debit or credit cards processed through Razorpay Checkout.
             </div>
           </div>
 
           <div id="tabPanel-net" class="hidden grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center gap-2 p-3 rounded-[8px] surface-inset text-[#EEF0F5] cursor-pointer">
-              <input type="radio" name="bankChoice" checked class="accent-[#B8F227]" /> HDFC Bank
+            <label class="flex items-center gap-2 p-3 rounded-[8px] surface-inset text-[#F1F3F5] cursor-pointer">
+              <input type="radio" name="bankChoice" checked class="accent-[#34D399]" /> HDFC Bank
             </label>
-            <label class="flex items-center gap-2 p-3 rounded-[8px] surface-inset text-[#EEF0F5] cursor-pointer">
-              <input type="radio" name="bankChoice" class="accent-[#B8F227]" /> ICICI Bank
+            <label class="flex items-center gap-2 p-3 rounded-[8px] surface-inset text-[#F1F3F5] cursor-pointer">
+              <input type="radio" name="bankChoice" class="accent-[#34D399]" /> ICICI Bank
             </label>
-            <label class="flex items-center gap-2 p-3 rounded-[8px] surface-inset text-[#EEF0F5] cursor-pointer">
-              <input type="radio" name="bankChoice" class="accent-[#B8F227]" /> SBI Online
+            <label class="flex items-center gap-2 p-3 rounded-[8px] surface-inset text-[#F1F3F5] cursor-pointer">
+              <input type="radio" name="bankChoice" class="accent-[#34D399]" /> SBI Online
             </label>
-            <label class="flex items-center gap-2 p-3 rounded-[8px] surface-inset text-[#EEF0F5] cursor-pointer">
-              <input type="radio" name="bankChoice" class="accent-[#B8F227]" /> Axis Bank
+            <label class="flex items-center gap-2 p-3 rounded-[8px] surface-inset text-[#F1F3F5] cursor-pointer">
+              <input type="radio" name="bankChoice" class="accent-[#34D399]" /> Axis Bank
             </label>
           </div>
 
@@ -448,41 +448,41 @@ function renderShell(): void {
         </div>
 
         <div id="chkStepVerify" class="hidden p-6 sm:p-8 text-center space-y-4">
-          <div class="w-10 h-10 rounded-full border-2 border-[rgba(238,240,245,0.14)] border-t-[#B8F227] mx-auto spin-loader"></div>
+          <div class="w-10 h-10 rounded-full border-2 border-[rgba(241,243,245,0.14)] border-t-[#34D399] mx-auto spin-loader"></div>
           <div>
-            <p id="verifyHeadline" class="font-medium text-base text-[#EEF0F5]">Verifying HMAC-SHA256 digest</p>
-            <p id="verifySubline" class="font-mono-code text-xs text-[#A3A9B8] mt-1">Checking order signature against D1 ledger</p>
+            <p id="verifyHeadline" class="font-medium text-base text-[#F1F3F5]">Verifying HMAC-SHA256 digest</p>
+            <p id="verifySubline" class="font-mono-code text-xs text-[#A6ADBB] mt-1">Checking order signature against D1 ledger</p>
           </div>
-          <div class="rounded-[12px] surface-inset p-3.5 font-mono-code text-xs text-left space-y-1 text-[#A3A9B8]">
-            <div>Order  : <span id="verifyOrderTag" class="text-[#EEF0F5]">Pending</span></div>
-            <div>Bucket : <span class="text-[#EEF0F5]">r2://techie07-private-archives</span></div>
-            <div>TTL    : <span class="text-[#B8F227]">900s (15:00)</span></div>
+          <div class="rounded-[12px] surface-inset p-3.5 font-mono-code text-xs text-left space-y-1 text-[#A6ADBB]">
+            <div>Order  : <span id="verifyOrderTag" class="text-[#F1F3F5]">Pending</span></div>
+            <div>Bucket : <span class="text-[#F1F3F5]">r2://techie07-private-archives</span></div>
+            <div>TTL    : <span class="text-[#34D399]">900s (15:00)</span></div>
           </div>
         </div>
 
         <div id="chkStepSuccess" class="hidden p-5 sm:p-6 space-y-4">
-          <div class="rounded-[12px] p-4 bg-[#1B1F26] border border-[#4CC38A]/35 space-y-1">
+          <div class="rounded-[12px] p-4 bg-[#1E2228] border border-[#4CC38A]/35 space-y-1">
             <div class="flex items-center justify-between">
-              <span class="font-mono-code text-xs font-medium text-[#EEF0F5] inline-flex items-center gap-1.5">
+              <span class="font-mono-code text-xs font-medium text-[#F1F3F5] inline-flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span>
                 <span>Signature verified</span>
               </span>
-              <span class="font-mono-code text-xs text-[#8B92A3]">Unlocked</span>
+              <span class="font-mono-code text-xs text-[#8C93A3]">Unlocked</span>
             </div>
-            <p class="text-xs text-[#A3A9B8] leading-5">
+            <p class="text-xs text-[#A6ADBB] leading-5">
               Signed download active and stored in your browser Vault.
             </p>
           </div>
 
           <div class="rounded-[12px] surface-inset p-4 space-y-2.5">
             <div class="flex items-center justify-between font-mono-code text-xs">
-              <span class="text-[#8B92A3]">Link expires in</span>
-              <span id="signedCountdownText" class="tabular-nums font-medium text-[#B8F227]">15:00</span>
+              <span class="text-[#8C93A3]">Link expires in</span>
+              <span id="signedCountdownText" class="tabular-nums font-medium text-[#34D399]">15:00</span>
             </div>
-            <div id="signedUrlDisplay" class="font-mono-code text-[11px] text-[#A3A9B8] truncate bg-[#13161B] px-3 py-2 rounded-[6px] border border-[rgba(238,240,245,0.08)]"></div>
+            <div id="signedUrlDisplay" class="font-mono-code text-[11px] text-[#A6ADBB] truncate bg-[#16191D] px-3 py-2 rounded-[6px] border border-[rgba(241,243,245,0.08)]"></div>
             <div class="flex items-center justify-between gap-2 pt-1">
-              <span class="font-mono-code text-[11px] text-[#8B92A3] truncate">
-                Token: <strong id="chkReceiptTokenText" class="text-[#EEF0F5] font-medium">...</strong>
+              <span class="font-mono-code text-[11px] text-[#8C93A3] truncate">
+                Token: <strong id="chkReceiptTokenText" class="text-[#F1F3F5] font-medium">...</strong>
               </span>
               <button type="button" id="copyReceiptTokenBtn" class="btn-secondary h-7 px-2.5 text-[11px] inline-flex items-center gap-1 shrink-0 cursor-pointer">
                 ${iconSvg('copy', 'w-3 h-3')}
@@ -501,7 +501,7 @@ function renderShell(): void {
               ${iconSvg('receipt', 'w-3.5 h-3.5')}
               <span>View receipt</span>
             </button>
-            <button type="button" id="chkContinueBrowsingBtn" class="text-xs text-[#A3A9B8] hover:text-[#EEF0F5] cursor-pointer">
+            <button type="button" id="chkContinueBrowsingBtn" class="text-xs text-[#A6ADBB] hover:text-[#F1F3F5] cursor-pointer">
               Continue browsing
             </button>
           </div>
@@ -512,23 +512,23 @@ function renderShell(): void {
     <!-- MODAL 3: HOW DELIVERY WORKS -->
     <div id="howItWorksModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
       <div class="surface-panel rounded-[16px] max-w-lg w-full overflow-hidden animate-panel">
-        <div class="px-5 py-4 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between">
-          <span class="text-lg font-medium text-[#EEF0F5]">How delivery works</span>
+        <div class="px-5 py-4 border-b border-[rgba(241,243,245,0.08)] flex items-center justify-between">
+          <span class="text-lg font-medium text-[#F1F3F5]">How delivery works</span>
           <button type="button" id="closeHowItWorksBtn" aria-label="Close modal" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer">
             ${iconSvg('x', 'w-4 h-4')}
           </button>
         </div>
-        <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm text-[#A3A9B8]">
+        <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm text-[#A6ADBB]">
           <div class="rounded-[12px] p-4 surface-inset space-y-1">
-            <div class="font-mono-code text-xs text-[#EEF0F5]">1. Inspect directory tree</div>
+            <div class="font-mono-code text-xs text-[#F1F3F5]">1. Inspect directory tree</div>
             <p class="leading-5">Review project folders, config files, and dependencies before starting checkout.</p>
           </div>
           <div class="rounded-[12px] p-4 surface-inset space-y-1">
-            <div class="font-mono-code text-xs text-[#EEF0F5]">2. Pay via Razorpay INR</div>
+            <div class="font-mono-code text-xs text-[#F1F3F5]">2. Pay via Razorpay INR</div>
             <p class="leading-5">Complete payment with GPay, PhonePe, Paytm, cards, or netbanking. The Worker verifies the HMAC-SHA256 signature server-side.</p>
           </div>
           <div class="rounded-[12px] p-4 surface-inset space-y-1">
-            <div class="font-mono-code text-xs text-[#EEF0F5]">3. Mint 15-minute signed .zip</div>
+            <div class="font-mono-code text-xs text-[#F1F3F5]">3. Mint 15-minute signed .zip</div>
             <p class="leading-5">Download directly from private Cloudflare R2 and save your receipt token to recover links across devices (up to 5 downloads).</p>
           </div>
           <div class="pt-2">
@@ -543,20 +543,20 @@ function renderShell(): void {
     <!-- MODAL 4: RECEIPT RECOVERY -->
     <div id="recoveryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
       <div class="surface-panel rounded-[16px] max-w-md w-full overflow-hidden animate-panel">
-        <div class="px-5 py-4 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between">
-          <span class="text-lg font-medium text-[#EEF0F5]">Recover download</span>
+        <div class="px-5 py-4 border-b border-[rgba(241,243,245,0.08)] flex items-center justify-between">
+          <span class="text-lg font-medium text-[#F1F3F5]">Recover download</span>
           <button type="button" id="closeRecoveryBtn" aria-label="Close recovery modal" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer">
             ${iconSvg('x', 'w-4 h-4')}
           </button>
         </div>
         <div class="p-5 sm:p-6 space-y-4">
-          <p class="text-xs sm:text-sm text-[#A3A9B8] leading-5">
+          <p class="text-xs sm:text-sm text-[#A6ADBB] leading-5">
             Switched browsers or cleared local storage? Enter your Techie07 receipt token to mint a new 15-minute signed R2 URL.
           </p>
-          <div id="recoveryErrorMsg" class="hidden rounded-[8px] p-3 bg-[#E5484D]/12 border border-[#E5484D]/35 text-xs text-[#EEF0F5]"></div>
+          <div id="recoveryErrorMsg" class="hidden rounded-[8px] p-3 bg-[#E5484D]/12 border border-[#E5484D]/35 text-xs text-[#F1F3F5]"></div>
           <div>
-            <label for="recoveryTokenInput" class="block text-xs text-[#A3A9B8] mb-1.5">Receipt token</label>
-            <input id="recoveryTokenInput" type="text" placeholder="Paste receipt token" class="w-full h-10 px-3 rounded-[8px] bg-[#090A0C] border border-[rgba(238,240,245,0.12)] font-mono-code text-xs text-[#EEF0F5] placeholder:text-[#8B92A3] focus:border-[#B8F227]" />
+            <label for="recoveryTokenInput" class="block text-xs text-[#A6ADBB] mb-1.5">Receipt token</label>
+            <input id="recoveryTokenInput" type="text" placeholder="Paste receipt token" class="w-full h-10 px-3 rounded-[8px] bg-[#0A0B0D] border border-[rgba(241,243,245,0.12)] font-mono-code text-xs text-[#F1F3F5] placeholder:text-[#8C93A3] focus:border-[#34D399]" />
           </div>
           <button type="button" id="recoverySubmitBtn" class="w-full btn-primary h-10 px-4 text-sm cursor-pointer">
             Verify token &amp; mint link
@@ -568,10 +568,10 @@ function renderShell(): void {
     <!-- MODAL 5: PAYMENT RECEIPT -->
     <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
       <div class="surface-panel rounded-[16px] max-w-md w-full overflow-hidden animate-panel">
-        <div class="px-5 py-4 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between">
+        <div class="px-5 py-4 border-b border-[rgba(241,243,245,0.08)] flex items-center justify-between">
           <div class="flex items-center gap-2">
             <img src="/assets/techie07-logo.png" alt="Techie07" width="20" height="20" class="w-5 h-5 object-contain" />
-            <span class="text-base font-medium text-[#EEF0F5]">Payment receipt</span>
+            <span class="text-base font-medium text-[#F1F3F5]">Payment receipt</span>
           </div>
           <button type="button" id="closeReceiptBtn" aria-label="Close receipt" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer">
             ${iconSvg('x', 'w-4 h-4')}
@@ -579,20 +579,20 @@ function renderShell(): void {
         </div>
         <div class="p-5 sm:p-6 space-y-4 text-xs font-mono-code">
           <div class="rounded-[12px] p-4 surface-inset space-y-2.5">
-            <div class="flex justify-between gap-2"><span class="text-[#8B92A3]">Seller</span><span class="text-[#EEF0F5]">Techie07 Digital (Non-GST)</span></div>
-            <div class="flex justify-between gap-2"><span class="text-[#8B92A3]">Order</span><span id="rcptOrderId" class="text-[#EEF0F5]">-</span></div>
-            <div class="flex justify-between gap-2"><span class="text-[#8B92A3]">Payment</span><span id="rcptPaymentId" class="text-[#EEF0F5]">-</span></div>
-            <div class="flex justify-between gap-2"><span class="text-[#8B92A3]">Archive</span><span id="rcptFilename" class="text-[#EEF0F5] text-right truncate">-</span></div>
-            <div class="flex justify-between gap-2"><span class="text-[#8B92A3]">Project</span><span id="rcptProjectTitle" class="text-[#EEF0F5] text-right">-</span></div>
-            <div class="flex justify-between gap-2"><span class="text-[#8B92A3]">Paid at</span><span id="rcptDate" class="text-[#EEF0F5] tabular-nums">-</span></div>
-            <div class="pt-2.5 border-t border-[rgba(238,240,245,0.08)] flex justify-between text-sm font-medium">
-              <span class="text-[#EEF0F5]">Total paid</span>
-              <span id="rcptAmount" class="text-[#B8F227] tabular-nums">₹0.00 INR</span>
+            <div class="flex justify-between gap-2"><span class="text-[#8C93A3]">Seller</span><span class="text-[#F1F3F5]">Techie07 Digital (Non-GST)</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[#8C93A3]">Order</span><span id="rcptOrderId" class="text-[#F1F3F5]">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[#8C93A3]">Payment</span><span id="rcptPaymentId" class="text-[#F1F3F5]">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[#8C93A3]">Archive</span><span id="rcptFilename" class="text-[#F1F3F5] text-right truncate">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[#8C93A3]">Project</span><span id="rcptProjectTitle" class="text-[#F1F3F5] text-right">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[#8C93A3]">Paid at</span><span id="rcptDate" class="text-[#F1F3F5] tabular-nums">-</span></div>
+            <div class="pt-2.5 border-t border-[rgba(241,243,245,0.08)] flex justify-between text-sm font-medium">
+              <span class="text-[#F1F3F5]">Total paid</span>
+              <span id="rcptAmount" class="text-[#34D399] tabular-nums">₹0.00 INR</span>
             </div>
           </div>
           <div class="rounded-[10px] p-3 surface-inset">
-            <div class="text-[11px] text-[#8B92A3] mb-1">Recovery token</div>
-            <div id="rcptToken" class="text-[11px] text-[#EEF0F5] break-all">-</div>
+            <div class="text-[11px] text-[#8C93A3] mb-1">Recovery token</div>
+            <div id="rcptToken" class="text-[11px] text-[#F1F3F5] break-all">-</div>
           </div>
           <button type="button" id="printReceiptBtn" class="w-full btn-primary h-10 px-4 text-xs inline-flex items-center justify-center gap-2 cursor-pointer">
             ${iconSvg('printer', 'w-4 h-4')}
@@ -605,10 +605,10 @@ function renderShell(): void {
     <!-- SLIDE-OVER VAULT DRAWER (fixed mobile clipping via inset-x bounds on <sm) -->
     <div id="vaultDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs">
       <aside id="vaultDrawerPanel" class="surface-panel fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[420px] rounded-[16px] flex flex-col overflow-hidden animate-panel">
-        <div class="px-5 py-4 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between">
+        <div class="px-5 py-4 border-b border-[rgba(241,243,245,0.08)] flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#B8F227]" aria-hidden="true"></span>
-            <h3 class="text-base font-medium text-[#EEF0F5]">Unlocked Vault</h3>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]" aria-hidden="true"></span>
+            <h3 class="text-base font-medium text-[#F1F3F5]">Unlocked Vault</h3>
           </div>
           <button type="button" id="closeVaultDrawerBtn" aria-label="Close vault drawer" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer">
             ${iconSvg('x', 'w-4 h-4')}
@@ -617,8 +617,8 @@ function renderShell(): void {
 
         <div id="vaultDrawerBody" class="flex-1 p-5 overflow-y-auto space-y-3"></div>
 
-        <div class="px-5 py-3.5 border-t border-[rgba(238,240,245,0.08)] font-mono-code text-xs text-[#8B92A3] flex items-center justify-between gap-2">
-          <button type="button" id="vaultOpenRecoveryBtn" class="text-[#EEF0F5] hover:underline cursor-pointer">
+        <div class="px-5 py-3.5 border-t border-[rgba(241,243,245,0.08)] font-mono-code text-xs text-[#8C93A3] flex items-center justify-between gap-2">
+          <button type="button" id="vaultOpenRecoveryBtn" class="text-[#F1F3F5] hover:underline cursor-pointer">
             Recover via token
           </button>
           <span>Private R2</span>
@@ -629,7 +629,7 @@ function renderShell(): void {
     <!-- TOAST -->
     <div id="techieToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden surface-panel rounded-[8px] px-4 py-2.5 flex items-center gap-2 max-w-[calc(100vw-32px)] animate-panel">
       <span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A] shrink-0" aria-hidden="true"></span>
-      <span id="techieToastMsg" class="font-mono-code text-xs text-[#EEF0F5] truncate">Archive ready</span>
+      <span id="techieToastMsg" class="font-mono-code text-xs text-[#F1F3F5] truncate">Archive ready</span>
     </div>
   `;
 }
@@ -663,8 +663,8 @@ function bootstrapApp(): void {
     badge.textContent = String(vaultEntries.length);
     badge.className =
       vaultEntries.length > 0
-        ? 'font-mono-code tabular-nums text-xs text-[#B8F227] pl-1.5 border-l border-[rgba(238,240,245,0.12)]'
-        : 'font-mono-code tabular-nums text-xs text-[#8B92A3] pl-1.5 border-l border-[rgba(238,240,245,0.12)]';
+        ? 'font-mono-code tabular-nums text-xs text-[#34D399] pl-1.5 border-l border-[rgba(241,243,245,0.12)]'
+        : 'font-mono-code tabular-nums text-xs text-[#8C93A3] pl-1.5 border-l border-[rgba(241,243,245,0.12)]';
   };
 
   const getUnlockedIdSet = () => new Set(vaultEntries.map((v) => v.projectId));
@@ -707,8 +707,8 @@ function bootstrapApp(): void {
             data-hero-tab="${escapeHtml(p.id)}"
             class="px-2.5 py-1 rounded-[6px] font-mono-code tabular-nums text-[11px] whitespace-nowrap transition-colors cursor-pointer ${
               selected
-                ? 'bg-[#1B1F26] text-[#EEF0F5] border border-[rgba(238,240,245,0.14)]'
-                : 'text-[#8B92A3] hover:text-[#EEF0F5] border border-transparent'
+                ? 'bg-[#1E2228] text-[#F1F3F5] border border-[rgba(241,243,245,0.14)]'
+                : 'text-[#8C93A3] hover:text-[#F1F3F5] border border-transparent'
             }"
           >
             ${escapeHtml(tabLabel)}
@@ -731,8 +731,8 @@ function bootstrapApp(): void {
       ? `<span class="w-1.5 h-1.5 rounded-full bg-[#4CC38A]" aria-hidden="true"></span><span>Unlocked</span>`
       : `${iconSvg('lock', 'w-3 h-3')}<span>Sealed</span>`;
     statusEl.className = isUnlocked
-      ? 'font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] bg-[#1B1F26] border border-[#4CC38A]/35 text-[#EEF0F5] inline-flex items-center gap-1.5 shrink-0'
-      : 'font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] surface-inset text-[#8B92A3] inline-flex items-center gap-1.5 shrink-0';
+      ? 'font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] bg-[#1E2228] border border-[#4CC38A]/35 text-[#F1F3F5] inline-flex items-center gap-1.5 shrink-0'
+      : 'font-mono-code text-[11px] px-2 py-0.5 rounded-[6px] surface-inset text-[#8C93A3] inline-flex items-center gap-1.5 shrink-0';
 
     const previewFiles = activeProj.files.slice(0, 4);
     treeEl.innerHTML = previewFiles
@@ -744,10 +744,10 @@ function bootstrapApp(): void {
         const escapedDir = dirPart ? escapeHtml(dirPart).split('/').join('/<wbr>') : '';
         return `
           <div class="flex items-start justify-between gap-3 py-0.5">
-            <span class="text-[#8B92A3] break-words min-w-0 leading-5">
-              ${connector} ${escapedDir}<span class="text-[#EEF0F5] whitespace-nowrap">${escapeHtml(basePart)}</span>
+            <span class="text-[#8C93A3] break-words min-w-0 leading-5">
+              ${connector} ${escapedDir}<span class="text-[#F1F3F5] whitespace-nowrap">${escapeHtml(basePart)}</span>
             </span>
-            <span class="text-[#8B92A3] tabular-nums shrink-0 leading-5">${escapeHtml(f.size)}</span>
+            <span class="text-[#8C93A3] tabular-nums shrink-0 leading-5">${escapeHtml(f.size)}</span>
           </div>
         `;
       })
