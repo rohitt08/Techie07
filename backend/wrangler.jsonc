@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "techie07-backend",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,https://techie07.pages.dev,https://techie07.in",
+    "R2_BUCKET_NAME": "techie07-private-archives",
+    "DOWNLOAD_TTL_SECONDS": "900",
+    "MAX_DOWNLOADS_PER_ORDER": "5"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "techie07_orders",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "ARCHIVES_BUCKET",
+      "bucket_name": "techie07-private-archives"
+    }
+  ]
+}
