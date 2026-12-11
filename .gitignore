@@ -1,0 +1,32 @@
+# ==============================================================================
+# ZERO-LEAK ARCHIVE & SECRET EXCLUSIONS (CRITICAL)
+# Never commit .zip product archives, upload staging files, or local secrets.
+# ==============================================================================
+*.zip
+upload-zips/*
+!upload-zips/README.md
+
+# Secrets & local environment files
+.env
+.env.*
+!.env.example
+.dev.vars
+backend/.dev.vars
+backend/.dev.vars.*
+!backend/.dev.vars.example
+
+# Dependencies & Build Outputs
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+frontend/dist/
+dist/
+.wrangler/
+backend/.wrangler/
+coverage/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
