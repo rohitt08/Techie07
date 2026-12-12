@@ -318,7 +318,7 @@ export class StorefrontModals {
         description: `${proj.title} (${proj.version})`,
         order_id: order.orderId,
         prefill: { email: buyerEmail || '' },
-        theme: { color: '#34D399' },
+        theme: { color: '#15803D' },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;

@@ -6,7 +6,6 @@ import { renderProjectSchematic } from './projectVisuals';
 interface GridRenderOptions {
   projects: ProjectItem[];
   unlockedIds: Set<string>;
-  spotlightEnabled: boolean;
   filterSummary?: string;
   onInspect: (projectId: string) => void;
   onBuy: (projectId: string) => void;
@@ -25,19 +24,15 @@ function bindGridActions(container: HTMLElement, opts: GridRenderOptions): void 
   });
 }
 
-function renderSpotlightCard(proj: ProjectItem, isUnlocked: boolean): string {
+function renderFeaturedResourceCard(proj: ProjectItem, isUnlocked: boolean): string {
   const safeId = escapeHtml(proj.id);
   const filesPreview = proj.files.slice(0, 3);
 
   return `
-    <article class="catalog-card surface-card rounded-[16px] p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+    <article class="catalog-card surface-card rounded-[16px] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
       <div class="lg:col-span-7 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="inline-flex items-center gap-2 font-mono-code text-xs text-secondary">
-            <span class="status-dot-accent w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
-            <span>Starter archive</span>
-            <span class="text-muted tabular-nums">• ${escapeHtml(proj.version)} • ${escapeHtml(proj.size)}</span>
-          </div>
+          <span class="font-mono-code tabular-nums text-xs text-muted">${escapeHtml(proj.category)} • ${escapeHtml(proj.version)} • ${escapeHtml(proj.size)}</span>
           ${renderLockStatusBadge(isUnlocked)}
         </div>
 
@@ -69,7 +64,7 @@ function renderSpotlightCard(proj: ProjectItem, isUnlocked: boolean): string {
               class="btn-secondary h-11 sm:h-9 px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
               ${iconSvg('folderTree', 'w-3.5 h-3.5 shrink-0')}
-              <span>Inspect</span>
+              <span>Inspect files</span>
             </button>
             ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'h-11 sm:h-9 px-4', true)}
           </div>
@@ -83,7 +78,7 @@ function renderSpotlightCard(proj: ProjectItem, isUnlocked: boolean): string {
         <div class="rounded-[8px] surface-inset px-3.5 py-2.5 font-mono-code text-xs space-y-1">
           <div class="flex items-center justify-between text-muted pb-1 border-b border-hairline">
             <span class="truncate">${escapeHtml(proj.filename)}</span>
-            <span class="shrink-0 ml-2">Files</span>
+            <span class="shrink-0 ml-2">Included</span>
           </div>
           ${filesPreview
             .map(
@@ -102,21 +97,18 @@ function renderSpotlightCard(proj: ProjectItem, isUnlocked: boolean): string {
 }
 
 export function renderProjectsGrid(
-  spotlightWrap: HTMLElement,
   grid: HTMLElement,
   emptyBox: HTMLElement,
   countLabel: HTMLElement,
   opts: GridRenderOptions
 ): void {
-  const { projects, unlockedIds, spotlightEnabled, filterSummary } = opts;
+  const { projects, unlockedIds, filterSummary } = opts;
 
   countLabel.textContent = filterSummary
-    ? `${projects.length} project${projects.length === 1 ? '' : 's'} in ${filterSummary}`
-    : `${projects.length} project${projects.length === 1 ? '' : 's'}`;
+    ? `${projects.length} resource${projects.length === 1 ? '' : 's'} in ${filterSummary}`
+    : `${projects.length} resource${projects.length === 1 ? '' : 's'}`;
 
   if (projects.length === 0) {
-    spotlightWrap.innerHTML = '';
-    spotlightWrap.classList.add('hidden');
     grid.innerHTML = '';
     emptyBox.classList.remove('hidden');
     return;
@@ -124,19 +116,16 @@ export function renderProjectsGrid(
 
   emptyBox.classList.add('hidden');
 
-  let gridProjects = projects;
-  if (spotlightEnabled && projects.length > 1 && projects.length % 3 === 1) {
-    const featured = projects.find((p) => p.id === 'pizza-bite') ?? projects[0];
-    gridProjects = projects.filter((p) => p.id !== featured.id);
-    spotlightWrap.innerHTML = renderSpotlightCard(featured, unlockedIds.has(featured.id));
-    spotlightWrap.classList.remove('hidden');
-    bindGridActions(spotlightWrap, opts);
-  } else {
-    spotlightWrap.innerHTML = '';
-    spotlightWrap.classList.add('hidden');
+  if (projects.length === 1) {
+    const only = projects[0];
+    grid.className = 'grid grid-cols-1';
+    grid.innerHTML = renderFeaturedResourceCard(only, unlockedIds.has(only.id));
+    bindGridActions(grid, opts);
+    return;
   }
 
-  grid.innerHTML = gridProjects
+  grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8';
+  grid.innerHTML = projects
     .map((proj) => {
       const isUnlocked = unlockedIds.has(proj.id);
       return `

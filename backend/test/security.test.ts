@@ -48,10 +48,6 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
       await env.DB.prepare(stmt).run();
     }
     await env.ARCHIVES_BUCKET.put('archives/Pizza-Bite.zip', new Uint8Array([0x50, 0x4b, 0x03, 0x04]));
-    await env.ARCHIVES_BUCKET.put(
-      'archives/techie07-nextjs-ai-saas-v3.4.zip',
-      new Uint8Array([0x50, 0x4b, 0x03, 0x04])
-    );
   });
 
   afterEach(() => {
@@ -87,23 +83,27 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
   });
 
   it('refuses order creation with 503 if archive does not exist in R2 before calling Razorpay', async () => {
+    await env.ARCHIVES_BUCKET.delete('archives/Pizza-Bite.zip');
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
     const res = await SELF.fetch('https://example.com/api/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ projectId: 'mern-digital-vault' }),
+      body: JSON.stringify({ projectId: 'pizza-bite' }),
     });
     expect(res.status).toBe(503);
     expect(fetchSpy).not.toHaveBeenCalled();
+
+    await env.ARCHIVES_BUCKET.put('archives/Pizza-Bite.zip', new Uint8Array([0x50, 0x4b, 0x03, 0x04]));
   });
 
   it('rejects 1-char tampered HMAC signature and conflicting payment_id replays', async () => {
-    mockRazorpayCreateOrder('order_RzpProd002', 49900);
+    mockRazorpayCreateOrder('order_RzpProd002', 100);
 
     await SELF.fetch('https://example.com/api/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ projectId: 'saas-razorpay-kit' }),
+      body: JSON.stringify({ projectId: 'pizza-bite' }),
     });
 
     const paymentId = 'pay_RzpProd002';
@@ -121,7 +121,6 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     });
     expect(badVerify.status).toBe(401);
 
-    // Valid payment unlocks order
     const okVerify = await SELF.fetch('https://example.com/api/verify-payment', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -133,7 +132,6 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     });
     expect(okVerify.status).toBe(200);
 
-    // Different paymentId against same order must fail with 409 Conflict
     const altSig = await computeHmacSha256Hex('order_RzpProd002|pay_Other999', TEST_RZP_SECRET);
     const conflictRes = await SELF.fetch('https://example.com/api/verify-payment', {
       method: 'POST',
@@ -182,18 +180,15 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     expect(dlUrl.pathname).toBe('/api/download');
     expect(dlUrl.searchParams.get('token')).toBe(unlocked.receiptToken);
 
-    // Verify lifetime Worker R2 stream returns the real .zip bytes with attachment header
     const dlRes = await SELF.fetch(unlocked.downloadUrl);
     expect(dlRes.status).toBe(200);
     expect(dlRes.headers.get('Content-Disposition')).toBe('attachment; filename="Pizza-Bite.zip"');
     const dlBytes = new Uint8Array(await dlRes.arrayBuffer());
     expect(Array.from(dlBytes)).toEqual([0x50, 0x4b, 0x03, 0x04]);
 
-    // Invalid token must be rejected with 403
     const badDlRes = await SELF.fetch('https://example.com/api/download?token=t07_rcpt_invalid');
     expect(badDlRes.status).toBe(403);
 
-    // Confirm unlimited recovery & downloads (7 consecutive times with zero 429 cap)
     for (let i = 1; i <= 7; i++) {
       const recRes = await SELF.fetch('https://example.com/api/recover-download', {
         method: 'POST',
@@ -207,12 +202,12 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
   });
 
   it('verifies Razorpay webhook HMAC and deduplicates replays idempotently', async () => {
-    mockRazorpayCreateOrder('order_RzpProd004', 49900);
+    mockRazorpayCreateOrder('order_RzpProd004', 100);
 
     await SELF.fetch('https://example.com/api/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ projectId: 'saas-razorpay-kit' }),
+      body: JSON.stringify({ projectId: 'pizza-bite' }),
     });
 
     const webhookBody = JSON.stringify({
@@ -222,7 +217,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
           entity: {
             id: 'pay_webhook_prod_004',
             order_id: 'order_RzpProd004',
-            amount: 49900,
+            amount: 100,
           },
         },
       },
