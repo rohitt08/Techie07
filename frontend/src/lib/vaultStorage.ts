@@ -7,7 +7,14 @@ export function loadVaultEntries(): UnlockedVaultEntry[] {
     const raw = localStorage.getItem(VAULT_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    const cleaned = parsed.filter(
+      (item) => item && item.projectId !== 'demo-confetti' && !String(item.orderId || '').startsWith('order_demo_')
+    );
+    if (cleaned.length !== parsed.length) {
+      saveVaultEntries(cleaned);
+    }
+    return cleaned;
   } catch {
     return [];
   }
