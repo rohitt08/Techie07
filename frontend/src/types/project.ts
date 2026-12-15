@@ -1,9 +1,8 @@
 export type ProjectCategory =
   | 'All Drops'
-  | 'Full-Stack Web'
-  | 'React & Next.js'
-  | 'Python & AI'
-  | 'SaaS Kits';
+  | 'Website'
+  | 'Claude'
+  | 'GitHub';
 
 export interface ArchiveFileEntry {
   path: string;
