@@ -131,69 +131,13 @@ function renderShell(): void {
         <div class="reelmark-stage h-[290px] sm:h-[346px]"></div>
       </section>
 
-      <!-- 2.75. CROSS-DEVICE TOKEN RECOVERY -->
-      <section id="tokenRecoverySection" class="relative py-10 sm:py-14 px-3 sm:px-6 lg:px-8">
-        <div class="max-w-[1400px] mx-auto px-1 sm:px-6">
-          <div class="surface-card rounded-[24px] p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-            <div class="lg:col-span-7 space-y-4">
-              <div class="mint-pill-badge inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium">
-                ${iconSvg('lock', 'w-3.5 h-3.5 text-accent')}
-                <span>Cross-device access</span>
-              </div>
-              <h2 class="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-primary">
-                Lifetime access, on any device
-              </h2>
-              <p class="text-sm text-secondary leading-relaxed max-w-[48ch]">
-                Lost your download? Enter your <span class="font-mono-code text-accent text-xs px-1.5 py-0.5 rounded bg-[#DAE7C7]/60">receiptToken</span> to verify your purchase and get your .zip back.
-              </p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                <div class="surface-inset rounded-[14px] p-3">
-                  <div class="font-mono-code text-[11px] text-accent font-medium">01. Pay once</div>
-                  <div class="text-xs text-secondary mt-0.5">Save your token after checkout</div>
-                </div>
-                <div class="surface-inset rounded-[14px] p-3">
-                  <div class="font-mono-code text-[11px] text-accent font-medium">02. Any device</div>
-                  <div class="text-xs text-secondary mt-0.5">Open our website</div>
-                </div>
-                <div class="surface-inset rounded-[14px] p-3">
-                  <div class="font-mono-code text-[11px] text-accent font-medium">03. Instant .zip</div>
-                  <div class="text-xs text-secondary mt-0.5">Paste token &amp; download</div>
-                </div>
-              </div>
-            </div>
-
-            <form id="tokenRecoveryForm" class="lg:col-span-5 surface-inset rounded-[18px] p-5 space-y-3">
-              <label for="tokenRecoveryInput" class="block text-xs font-medium text-primary">
-                Paste your receipt token
-              </label>
-              <input
-                id="tokenRecoveryInput"
-                type="text"
-                placeholder="rcpt_..."
-                autocomplete="off"
-                class="field-input w-full h-11 px-4 rounded-full font-mono-code text-xs"
-              />
-              <div id="tokenRecoveryError" class="hidden alert-error rounded-[10px] px-3 py-2 text-xs"></div>
-              <button
-                type="submit"
-                id="tokenRecoverySubmitBtn"
-                class="w-full btn-primary h-11 px-5 text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
-              >
-                ${iconSvg('download', 'w-4 h-4')}
-                <span>Recover download</span>
-              </button>
-            </form>
-          </div>
-        </div>
-      </section>
-
       <!-- 3. RESOURCES CATALOG -->
-      <section id="projectsSection" class="relative pt-14 pb-24 sm:pt-18 sm:pb-28 px-3 sm:px-6 lg:px-8">
+      <section id="projectsSection" class="relative pt-14 pb-12 sm:pt-18 sm:pb-14 px-3 sm:px-6 lg:px-8">
         <div class="max-w-[1400px] mx-auto px-1 sm:px-6">
           <div class="flex flex-row items-center sm:items-end justify-between gap-4 mb-3.5">
-            <div class="surface-card inline-flex items-center gap-2.5 px-4 py-2 rounded-full">
-              ${iconSvg('layers', 'w-5 h-5 text-accent')}
-              <h2 class="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-primary">
+            <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#08482D] text-[#F5F8EF] shadow-[0_8px_20px_-10px_rgba(8,72,45,0.48)]">
+              ${iconSvg('layers', 'w-5 h-5 text-[#DAE7C7]')}
+              <h2 class="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F5F8EF]">
                 Resources
               </h2>
             </div>
@@ -230,6 +174,7 @@ function renderShell(): void {
           </div>
 
           <div id="projectsGrid" class="grid grid-cols-1"></div>
+          <div id="projectsDots" class="flex md:hidden items-center justify-center gap-1.5 mt-4"></div>
 
           <div id="emptyProjectsState" class="hidden surface-card rounded-[16px] p-10 text-center my-6">
             <p class="text-lg font-medium text-primary">No matching resources</p>
@@ -237,6 +182,67 @@ function renderShell(): void {
             <button type="button" id="resetFiltersBtn" class="mt-5 btn-primary h-11 sm:h-9 px-4 text-xs cursor-pointer">
               Reset filters
             </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CROSS-DEVICE TOKEN RECOVERY -->
+      <section id="tokenRecoverySection" class="relative pt-4 pb-16 sm:pt-6 sm:pb-20 px-3 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-1 sm:px-6">
+          <div class="flex flex-row items-center justify-between gap-4 mb-3.5">
+            <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#08482D] text-[#F5F8EF] shadow-[0_8px_20px_-10px_rgba(8,72,45,0.48)]">
+              ${iconSvg('lock', 'w-5 h-5 text-[#DAE7C7]')}
+              <h2 class="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F5F8EF]">
+                Recover
+              </h2>
+            </div>
+          </div>
+
+          <div class="surface-card rounded-[20px] p-4 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+            <div class="lg:col-span-7 space-y-3">
+              <h3 class="font-display text-lg sm:text-2xl font-bold tracking-[-0.02em] text-primary">
+                Restore on any device
+              </h3>
+              <p class="text-xs sm:text-sm text-secondary leading-relaxed max-w-[46ch]">
+                Paste your <span class="font-mono-code text-accent text-[11px] sm:text-xs px-1.5 py-0.5 rounded bg-[#DAE7C7]/60">receiptToken</span> to re-download your .zip anytime.
+              </p>
+              <div class="grid grid-cols-3 gap-2 pt-0.5">
+                <div class="surface-inset rounded-[10px] p-2.5 text-center sm:text-left">
+                  <div class="font-mono-code text-[10px] sm:text-[11px] text-accent font-medium">01. Copy token</div>
+                  <div class="text-[11px] sm:text-xs text-secondary mt-0.5 truncate">From receipt</div>
+                </div>
+                <div class="surface-inset rounded-[10px] p-2.5 text-center sm:text-left">
+                  <div class="font-mono-code text-[10px] sm:text-[11px] text-accent font-medium">02. Paste here</div>
+                  <div class="text-[11px] sm:text-xs text-secondary mt-0.5 truncate">On any device</div>
+                </div>
+                <div class="surface-inset rounded-[10px] p-2.5 text-center sm:text-left">
+                  <div class="font-mono-code text-[10px] sm:text-[11px] text-accent font-medium">03. Download</div>
+                  <div class="text-[11px] sm:text-xs text-secondary mt-0.5 truncate">Get your .zip</div>
+                </div>
+              </div>
+            </div>
+
+            <form id="tokenRecoveryForm" class="lg:col-span-5 surface-inset rounded-[16px] p-4 sm:p-5 space-y-2.5">
+              <label for="tokenRecoveryInput" class="block text-xs font-medium text-primary">
+                Receipt token
+              </label>
+              <input
+                id="tokenRecoveryInput"
+                type="text"
+                placeholder="t07_rcpt_..."
+                autocomplete="off"
+                class="field-input w-full h-10 sm:h-11 px-4 rounded-full font-mono-code text-xs"
+              />
+              <div id="tokenRecoveryError" class="hidden alert-error rounded-[10px] px-3 py-2 text-xs"></div>
+              <button
+                type="submit"
+                id="tokenRecoverySubmitBtn"
+                class="w-full btn-primary h-10 sm:h-11 px-5 text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                ${iconSvg('download', 'w-4 h-4')}
+                <span>Recover</span>
+              </button>
+            </form>
           </div>
         </div>
       </section>
@@ -455,31 +461,37 @@ function renderShell(): void {
             </svg>
             <span>Thanks for supporting the_techie07!</span>
           </div>
-          <button type="button" id="printReceiptBtn" class="w-full btn-primary h-11 sm:h-10 px-4 text-xs inline-flex items-center justify-center gap-2 cursor-pointer">
-            ${iconSvg('printer', 'w-4 h-4')}
-            <span>Print</span>
-          </button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="printReceiptBtn" class="w-full btn-primary h-11 sm:h-10 px-4 text-xs inline-flex items-center justify-center gap-2 cursor-pointer">
+              ${iconSvg('printer', 'w-4 h-4')}
+              <span>Print</span>
+            </button>
+            <button type="button" id="rcptCopyTokenBtn" class="w-full btn-secondary h-11 sm:h-10 px-4 text-xs inline-flex items-center justify-center gap-2 cursor-pointer">
+              ${iconSvg('copy', 'w-4 h-4')}
+              <span>Copy token</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- SLIDE-OVER VAULT DRAWER -->
     <div id="vaultDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-xs">
-      <aside id="vaultDrawerPanel" class="surface-panel fixed top-20 right-4 w-[min(320px,calc(100vw-24px))] sm:w-[400px] max-h-[65dvh] rounded-[18px] flex flex-col overflow-hidden">
-        <div class="px-5 py-4 border-b border-hairline flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
+      <aside id="vaultDrawerPanel" class="surface-panel fixed top-20 right-4 w-[min(320px,calc(100vw-24px))] sm:w-[390px] max-h-[65dvh] rounded-[18px] flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-hairline flex items-center justify-between">
+          <div class="flex items-center gap-2">
             ${iconSvg('archive', 'w-4 h-4 text-accent')}
-            <h3 class="text-base font-medium text-primary">Downloads</h3>
+            <h3 class="text-sm sm:text-base font-medium text-primary">Downloads</h3>
           </div>
-          <button type="button" id="closeVaultDrawerBtn" aria-label="Close vault drawer" class="btn-secondary w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center cursor-pointer">
+          <button type="button" id="closeVaultDrawerBtn" aria-label="Close vault drawer" class="btn-secondary w-9 h-9 inline-flex items-center justify-center cursor-pointer">
             ${iconSvg('x', 'w-4 h-4')}
           </button>
         </div>
 
-        <div id="vaultDrawerBody" class="flex-1 p-5 overflow-y-auto space-y-3"></div>
+        <div id="vaultDrawerBody" class="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-2.5"></div>
 
-        <div class="px-5 py-3.5 border-t border-hairline text-center text-xs text-secondary">
-          All your unlocked builds, ready whenever you need them.
+        <div class="px-4 py-2.5 border-t border-hairline text-center text-[11px] text-secondary">
+          Unlocked builds stay ready anytime.
         </div>
       </aside>
     </div>
@@ -647,8 +659,10 @@ function bootstrapApp(): void {
 
     try {
       const recovered = await recoverServerDownload(token);
+      vaultEntries = upsertVaultEntry(recovered);
+      renderViews();
       triggerArchiveDownload(recovered.downloadUrl, recovered.filename || 'techie07-archive.zip');
-      showToast('Download recovered');
+      showToast(`${recovered.filename} restored & downloading`);
       if (recoveryInput) recoveryInput.value = '';
     } catch (err) {
       if (recoveryError) {

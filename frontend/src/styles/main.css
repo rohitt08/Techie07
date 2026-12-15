@@ -154,7 +154,7 @@ input:focus-visible {
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
     inset 0 -1px 2px rgba(8, 72, 45, 0.05),
-    0 12px 28px -14px rgba(16, 20, 16, 0.12);
+    0 16px 38px -16px rgba(8, 72, 45, 0.16);
 }
 
 .surface-panel {
@@ -165,7 +165,7 @@ input:focus-visible {
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.78),
     inset 0 -1px 2px rgba(8, 72, 45, 0.07),
-    0 24px 64px -16px rgba(16, 20, 16, 0.22);
+    0 28px 68px -18px rgba(16, 20, 16, 0.25);
 }
 
 .surface-inset {

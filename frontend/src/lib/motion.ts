@@ -105,7 +105,7 @@ export function initPlayfulMotion(): void {
     });
   });
 
-  // 5. Interactive Magnetic Dot-Grid in Hero
+  // 5. Interactive Magnetic Dot-Grid in Hero (mouse + touch finger + gentle mobile wave)
   const dotCanvas = document.getElementById('heroDotGrid') as HTMLCanvasElement | null;
   if (dotCanvas && heroSection) {
     const ctx = dotCanvas.getContext('2d');
@@ -114,8 +114,12 @@ export function initPlayfulMotion(): void {
       let h = 0;
       let mx = -9999;
       let my = -9999;
+      let waveTime = 0;
+      let heroVisible = true;
+      let touchRaf = 0;
       const gap = 28;
       const radius = 115;
+      const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
 
       const resize = () => {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -124,10 +128,10 @@ export function initPlayfulMotion(): void {
         dotCanvas.width = Math.round(w * dpr);
         dotCanvas.height = Math.round(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        draw();
+        draw(waveTime);
       };
 
-      const draw = () => {
+      const draw = (t = 0) => {
         ctx.clearRect(0, 0, w, h);
         for (let y = gap / 2; y < h; y += gap) {
           for (let x = gap / 2; x < w; x += gap) {
@@ -138,8 +142,17 @@ export function initPlayfulMotion(): void {
             let py = y;
             let r = 1.35;
             let alpha = 0.14;
+
+            if (isTouchDevice) {
+              const wave = Math.sin(x * 0.018 + t * 1.6) * Math.cos(y * 0.018 + t * 1.2);
+              px += wave * 3.5;
+              py += Math.cos(x * 0.015 - t * 1.4) * 3.5;
+              r += Math.max(0, wave) * 0.6;
+              alpha += Math.max(0, wave) * 0.1;
+            }
+
             if (dist < radius && dist > 0.01) {
-              const force = (1 - dist / radius);
+              const force = 1 - dist / radius;
               px += (dx / dist) * force * 14;
               py += (dy / dist) * force * 14;
               r += force * 1.4;
@@ -155,27 +168,68 @@ export function initPlayfulMotion(): void {
 
       let rafPending = false;
       const scheduleDraw = () => {
-        if (rafPending) return;
+        if (rafPending || isTouchDevice) return;
         rafPending = true;
         requestAnimationFrame(() => {
           rafPending = false;
-          draw();
+          draw(waveTime);
         });
       };
 
-      heroSection.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse') return;
+      if (isTouchDevice) {
+        let lastFrame = 0;
+        const tickWave = (now: number) => {
+          if (!heroVisible) {
+            touchRaf = 0;
+            return;
+          }
+          if (now - lastFrame >= 32) {
+            lastFrame = now;
+            waveTime = now / 1000;
+            draw(waveTime);
+          }
+          touchRaf = requestAnimationFrame(tickWave);
+        };
+
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              heroVisible = entries[0]?.isIntersecting ?? true;
+              if (heroVisible && !touchRaf) {
+                touchRaf = requestAnimationFrame(tickWave);
+              }
+            },
+            { threshold: 0.05 }
+          );
+          io.observe(heroSection);
+        }
+        touchRaf = requestAnimationFrame(tickWave);
+      }
+
+      const updatePointer = (clientX: number, clientY: number) => {
         const rect = heroSection.getBoundingClientRect();
-        mx = e.clientX - rect.left;
-        my = e.clientY - rect.top;
+        mx = clientX - rect.left;
+        my = clientY - rect.top;
         scheduleDraw();
+      };
+
+      heroSection.addEventListener('pointerdown', (e) => {
+        updatePointer(e.clientX, e.clientY);
       });
 
-      heroSection.addEventListener('pointerleave', () => {
+      heroSection.addEventListener('pointermove', (e) => {
+        updatePointer(e.clientX, e.clientY);
+      });
+
+      const resetPointer = () => {
         mx = -9999;
         my = -9999;
         scheduleDraw();
-      });
+      };
+
+      heroSection.addEventListener('pointerup', resetPointer);
+      heroSection.addEventListener('pointercancel', resetPointer);
+      heroSection.addEventListener('pointerleave', resetPointer);
 
       window.addEventListener('resize', resize);
       resize();

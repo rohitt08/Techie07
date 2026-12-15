@@ -126,11 +126,25 @@ async function handleLifetimeDownload(request: Request, env: Env): Promise<Respo
     return jsonResponse({ error: 'Archive unavailable in R2 storage' }, 404, request, env);
   }
 
+function getContentTypeForFilename(filename: string): string {
+  const lower = filename.toLowerCase();
+  if (lower.endsWith('.zip')) return 'application/zip';
+  if (lower.endsWith('.pdf')) return 'application/pdf';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.gif')) return 'image/gif';
+  if (lower.endsWith('.svg')) return 'image/svg+xml';
+  if (lower.endsWith('.json')) return 'application/json';
+  if (lower.endsWith('.txt') || lower.endsWith('.md')) return 'text/plain; charset=utf-8';
+  return 'application/octet-stream';
+}
+
   const safeFilename = project.filename.replace(/["\r\n;/\\]/g, '_');
   return new Response(obj.body, {
     status: 200,
     headers: {
-      'Content-Type': 'application/zip',
+      'Content-Type': getContentTypeForFilename(safeFilename),
       'Content-Disposition': `attachment; filename="${safeFilename}"`,
       'Content-Length': String(obj.size),
       'Cache-Control': 'private, no-store',

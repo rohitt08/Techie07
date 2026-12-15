@@ -19,7 +19,10 @@ export function escapeHtml(value: string | number): string {
 /**
  * Renders a Locked / Unlocked status badge using CSS token classes.
  */
-export function renderLockStatusBadge(isUnlocked: boolean): string {
+export function renderLockStatusBadge(isUnlocked: boolean, isWebsite = true): string {
+  if (!isWebsite) {
+    return '';
+  }
   if (isUnlocked) {
     return `<span class="badge-unlocked font-mono-code text-[11px] font-medium px-2.5 py-0.5 rounded-[6px] inline-flex items-center gap-1.5 whitespace-nowrap">
       <span class="status-dot-live w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
@@ -44,7 +47,8 @@ export function renderCardActionCta(
 ): string {
   const safeId = escapeHtml(proj.id);
 
-  if (isUnlocked) {
+  const isFree = proj.priceInr === 0;
+  if (isUnlocked || isFree) {
     return `<button
       type="button"
       ${actionAttr}="download"

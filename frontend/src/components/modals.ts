@@ -85,6 +85,7 @@ function isLegacyExpiringUrl(url: string): boolean {
 
 export class StorefrontModals {
   private currentCheckoutProject: ProjectItem | null = null;
+  private currentReceiptToken = '';
 
   constructor(
     private getProjects: () => ProjectItem[],
@@ -118,6 +119,15 @@ export class StorefrontModals {
     document.getElementById('chkContinueBrowsingBtn')?.addEventListener('click', () => this.closeCheckoutModal());
     document.getElementById('closeVaultDrawerBtn')?.addEventListener('click', () => this.closeVaultDrawer());
     document.getElementById('closeReceiptBtn')?.addEventListener('click', () => this.closeModal('receiptModal'));
+    document.getElementById('rcptCopyTokenBtn')?.addEventListener('click', async () => {
+      if (!this.currentReceiptToken) return;
+      try {
+        await navigator.clipboard.writeText(this.currentReceiptToken);
+        this.showToast('Receipt token copied');
+      } catch {
+        this.showToast('Copy failed');
+      }
+    });
 
     ['upi', 'card', 'net'].forEach((method) => {
       document.getElementById(`tabBtn-${method}`)?.addEventListener('click', () => {
@@ -427,13 +437,13 @@ export class StorefrontModals {
 
     if (items.length === 0) {
       body.innerHTML = `
-        <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
-          <div class="w-10 h-10 rounded-[8px] surface-inset flex items-center justify-center text-muted mb-3">
+        <div class="flex flex-col items-center justify-center text-center py-7 px-3">
+          <div class="w-9 h-9 rounded-[8px] surface-inset flex items-center justify-center text-muted mb-2.5">
             ${iconSvg('archive', 'w-4 h-4')}
           </div>
-          <p class="text-base font-medium text-primary">No downloads yet</p>
-          <p class="text-xs text-secondary text-measure mt-1.5 max-w-xs">
-            Buy any project to keep it here for lifetime downloads.
+          <p class="text-sm font-medium text-primary">No downloads yet</p>
+          <p class="text-xs text-secondary mt-1 max-w-[26ch]">
+            Buy a website build to keep it here anytime.
           </p>
         </div>
       `;
@@ -444,35 +454,35 @@ export class StorefrontModals {
       .map((item) => {
         const safeId = escapeHtml(item.projectId);
         return `
-          <div class="rounded-[14px] p-5 surface-inset space-y-4">
-            <div class="flex items-center justify-between gap-3">
-              <span class="badge-unlocked font-mono-code text-[11px] font-medium px-2.5 py-0.5 rounded-[6px] inline-flex items-center gap-1.5">
+          <div class="rounded-[12px] p-3.5 sm:p-4 surface-inset space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="badge-unlocked font-mono-code text-[10px] sm:text-[11px] font-medium px-2 py-0.5 rounded-[6px] inline-flex items-center gap-1.5 shrink-0">
                 <span class="status-dot-live w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
-                <span>Lifetime access</span>
+                <span>Unlocked</span>
               </span>
-              <span class="font-mono-code tabular-nums text-xs text-muted">
+              <span class="font-mono-code tabular-nums text-[10px] sm:text-[11px] text-muted truncate">
                 ${escapeHtml(item.orderId)}
               </span>
             </div>
 
-            <div class="space-y-1">
-              <h4 class="font-medium text-[15px] leading-snug text-primary">${escapeHtml(item.title)}</h4>
-              <p class="font-mono-code tabular-nums text-xs text-secondary break-all">${escapeHtml(item.filename)} • ${escapeHtml(item.size)}</p>
+            <div class="space-y-0.5 min-w-0">
+              <h4 class="font-medium text-xs sm:text-sm leading-snug text-primary truncate">${escapeHtml(item.title)}</h4>
+              <p class="font-mono-code tabular-nums text-[11px] text-secondary truncate">${escapeHtml(item.filename)} • ${escapeHtml(item.size)}</p>
             </div>
 
-            <div class="flex items-center gap-2.5 pt-1">
+            <div class="flex items-center gap-2 pt-0.5">
               <button
                 type="button"
                 data-vault-dl="${safeId}"
-                class="flex-1 btn-primary h-11 sm:h-9 px-3.5 text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                class="flex-1 btn-primary h-9 px-3 text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 ${iconSvg('download', 'w-3.5 h-3.5 shrink-0')}
-                <span>Download .zip</span>
+                <span>Download</span>
               </button>
               <button
                 type="button"
                 data-vault-receipt="${safeId}"
-                class="btn-secondary h-11 sm:h-9 px-3.5 text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                class="btn-secondary h-9 px-3 text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0"
               >
                 ${iconSvg('receipt', 'w-3.5 h-3.5 shrink-0')}
                 <span>Receipt</span>
@@ -501,6 +511,7 @@ export class StorefrontModals {
   }
 
   openReceiptModal(entry: UnlockedVaultEntry): void {
+    this.currentReceiptToken = entry.receiptToken;
     const orderEl = document.getElementById('rcptOrderId');
     const paymentEl = document.getElementById('rcptPaymentId');
     const titleEl = document.getElementById('rcptProjectTitle');
