@@ -1,10 +1,11 @@
 import './styles/main.css';
 import { CATEGORIES, FALLBACK_PROJECTS } from './data/catalog';
-import { escapeHtml } from './components/cardHelpers';
 import { renderProjectsGrid } from './components/grid';
+import { initReelsCarousel } from './components/reelsCarousel';
 import { iconSvg } from './components/icons';
 import { StorefrontModals } from './components/modals';
-import { fetchServerCatalog } from './lib/api';
+import { fetchServerCatalog, recoverServerDownload, triggerArchiveDownload } from './lib/api';
+import { animateHeroWordSwap, initPlayfulMotion, syncCategoryPill } from './lib/motion';
 import { loadVaultEntries, upsertVaultEntry } from './lib/vaultStorage';
 import type { ProjectCategory, ProjectItem, UnlockedVaultEntry } from './types/project';
 
@@ -13,177 +14,201 @@ function renderShell(): void {
   if (!root) return;
 
   root.innerHTML = `
-    <!-- 1. TOP BAR -->
-    <header class="site-header sticky top-0 z-40">
-      <div class="max-w-6xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-        <a href="#" id="brandResetLink" class="inline-flex items-center gap-2.5 min-h-11 sm:min-h-9 focus:outline-none">
-          <span class="brand-mark w-8 h-8 rounded-[8px] p-1 inline-flex items-center justify-center shrink-0">
-            <img
-              src="/assets/techie07-logo.png"
-              alt="Techie07"
-              width="24"
-              height="24"
-              class="w-full h-full object-contain"
-            />
+    <!-- 1. SOFT MINT STUDIO TOP BAR -->
+    <header class="relative z-40 pt-4 px-3 sm:px-6 lg:px-8">
+      <div class="site-header max-w-[1400px] mx-auto h-14 px-3.5 sm:px-6 rounded-full flex items-center justify-between gap-2 sm:gap-4 pointer-events-auto hero-enter-badge">
+        <a href="#" id="brandResetLink" class="group inline-flex items-center gap-2.5 min-h-11 sm:min-h-9 focus:outline-none shrink-0">
+          <span class="w-8 h-8 rounded-[10px] bg-[#08482D] text-[#DAE7C7] shadow-[0_6px_16px_-6px_rgba(8,72,45,0.55)] border border-white/25 inline-flex items-center justify-center group-hover:scale-105 transition-transform duration-200 shrink-0">
+            <svg class="w-4 h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+            </svg>
           </span>
-          <span class="text-[17px] font-semibold tracking-[-0.015em] text-primary">Techie07</span>
+          <span class="font-brand text-[20px] sm:text-[22px] leading-none text-primary">the_techie<span class="text-accent">07</span></span>
         </a>
 
-        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-7 text-sm text-secondary">
-          <a href="#projectsSection" class="hover:text-primary transition-opacity duration-200">Resources</a>
-          <a href="#securitySection" class="hover:text-primary transition-opacity duration-200">How it works</a>
-          <button type="button" id="navRecoverBtn" class="hover:text-primary transition-opacity duration-200 cursor-pointer">
-            Recover order
+        <nav aria-label="Primary navigation" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <button
+            type="button"
+            id="navSearchBtn"
+            aria-label="Search resources"
+            class="btn-secondary w-9 h-9 inline-flex items-center justify-center cursor-pointer"
+          >
+            ${iconSvg('search', 'w-4 h-4 text-primary')}
           </button>
-        </nav>
 
-        <div class="flex items-center gap-2">
           <button
             type="button"
             id="navVaultBtn"
-            class="btn-secondary h-11 sm:h-9 px-3.5 inline-flex items-center gap-2 text-xs sm:text-sm cursor-pointer"
+            class="btn-primary h-9 px-3 sm:px-4 inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm cursor-pointer"
           >
-            ${iconSvg('archive', 'w-4 h-4 text-secondary')}
-            <span>My Vault</span>
+            ${iconSvg('archive', 'w-4 h-4 text-[#DAE7C7]')}
+            <span>Downloads</span>
             <span
               id="navVaultBadge"
-              class="font-mono-code tabular-nums text-xs text-muted pl-1.5 border-l border-hairline"
+              class="hidden font-mono-code tabular-nums text-[11px] font-semibold bg-[#DAE7C7] text-[#08482D] px-1.5 py-0.5 rounded-full leading-none"
             >0</span>
           </button>
-
-          <button
-            type="button"
-            id="mobileMenuBtn"
-            aria-label="Toggle navigation menu"
-            aria-expanded="false"
-            class="md:hidden btn-secondary w-11 h-11 inline-flex items-center justify-center cursor-pointer"
-          >
-            ${iconSvg('menu', 'w-4 h-4')}
-          </button>
-        </div>
-      </div>
-
-      <!-- Mobile Dropdown Menu -->
-      <div id="mobileNavDrawer" class="hidden md:hidden border-t border-hairline bg-[var(--surface-bg)] px-4 py-3 space-y-1">
-        <a href="#projectsSection" data-mobile-nav class="flex items-center h-11 px-3 rounded-[8px] text-sm text-secondary hover:text-primary">Resources</a>
-        <a href="#securitySection" data-mobile-nav class="flex items-center h-11 px-3 rounded-[8px] text-sm text-secondary hover:text-primary">How it works</a>
-        <button type="button" id="mobileRecoverBtn" class="w-full h-11 text-left px-3 rounded-[8px] text-sm text-secondary hover:text-primary cursor-pointer">
-          Recover order
-        </button>
+        </nav>
       </div>
     </header>
 
-    <main>
-      <!-- 2. FRIENDLY CREATOR HERO -->
-      <section class="relative border-b border-hairline">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div class="lg:col-span-6">
-            <div class="inline-flex items-center gap-2 font-mono-code text-xs text-muted mb-4">
-              <span class="status-dot-accent w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
-              <span>Techie07 Creator Vault</span>
-            </div>
-
-            <h1 class="text-[36px] sm:text-[48px] lg:text-[52px] font-medium leading-[1.08] tracking-[-0.025em] text-primary">
-              Ready-to-run project files, inspected upfront
+    <main class="relative z-10">
+      <!-- 2. SOFT MINT STUDIO HERO -->
+      <section class="relative overflow-x-clip px-4 sm:px-6 lg:px-8">
+        <canvas id="heroDotGrid" class="pointer-events-none absolute inset-0 z-0 w-full h-full" aria-hidden="true"></canvas>
+        <div class="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 pt-12 pb-14 sm:pt-18 sm:pb-16 text-center flex flex-col items-center">
+          <div id="heroCharacterWrap" class="hero-enter-badge mb-5 relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-[#DAE7C7] to-[#C8DBB1] border-2 border-white/80 shadow-[0_14px_32px_-12px_rgba(8,72,45,0.28)] overflow-hidden cursor-pointer select-none">
+            <img
+              src="/assets/techie07-character.png"
+              alt="Techie07 Creator Character"
+              width="112"
+              height="112"
+              class="w-full h-full object-cover object-top scale-110 translate-y-1 pointer-events-none"
+            />
+          </div>
+          <div class="max-w-3xl">
+            <h1 class="hero-enter-line font-display text-[38px] sm:text-[52px] lg:text-[62px] font-bold leading-[1.04] tracking-[-0.035em] text-primary">
+              Hey, <span id="heroWelcomeWord" class="text-accent tracking-[-0.022em] transition-opacity duration-200">coder</span>!
             </h1>
 
-            <p class="mt-4 text-base sm:text-[18px] text-secondary text-measure">
-              Practical source code builds shared directly by Techie07. Preview included files before paying, checkout via UPI or card, and keep lifetime access to your .zip.
+            <p class="hero-enter-sub mt-4 text-sm sm:text-[16px] text-secondary leading-[1.58] mx-auto max-w-[56ch]">
+              A collection of projects, templates, and experiments I've built along the way. Browse the folder structure, explore the code, and grab whatever helps your next build.
             </p>
 
-            <div class="mt-7 flex flex-wrap items-center gap-3">
-              <a
-                href="#projectsSection"
-                class="btn-primary h-11 px-5 text-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
-              >
-                <span>Browse resources</span>
-                ${iconSvg('arrowRight', 'w-4 h-4')}
-              </a>
-
-              <button
-                type="button"
-                id="howItWorksOpenBtn"
-                class="btn-secondary h-11 px-5 text-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
-              >
-                <span>How it works</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Live Interactive Resource Preview -->
-          <div class="lg:col-span-6">
-            <div class="surface-panel rounded-[16px] overflow-hidden">
-              <div class="surface-inset border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between gap-3">
-                <div id="heroPreviewTabs" class="flex flex-wrap items-center gap-1"></div>
-              </div>
-
-              <div class="p-5 sm:p-6 space-y-4">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                  <div class="min-w-0">
-                    <h2 id="heroPreviewTitle" class="text-base font-medium text-primary leading-6">Resource Title</h2>
-                    <p id="heroPreviewMeta" class="font-mono-code tabular-nums text-xs text-muted mt-0.5">v1.0 • 7.6 MB</p>
-                  </div>
-                  <span id="heroPreviewStatus" class="badge-locked font-mono-code text-[11px] px-2.5 py-0.5 rounded-[6px] inline-flex items-center gap-1.5 shrink-0">
-                    ${iconSvg('lock', 'w-3 h-3')}
-                    <span>Locked</span>
+            <div class="hero-enter-cta relative mt-12 lg:mt-8 inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+              <div class="relative inline-flex items-center justify-center">
+                <!-- Handwritten note + arrow pointing directly to Explore projects -->
+                <div class="flex items-center justify-center gap-1.5 absolute -top-8 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-full lg:mr-5 lg:top-1/2 lg:-translate-y-1/2 pointer-events-none select-none">
+                  <span class="doodle-note font-note text-[19px] sm:text-[22px] leading-none text-accent -rotate-6 inline-block whitespace-nowrap">
+                    Full sources
                   </span>
+                  <svg class="w-8 h-5 text-accent shrink-0 rotate-[65deg] lg:rotate-0 translate-y-1 lg:translate-y-0" viewBox="0 0 40 24" fill="none" aria-hidden="true">
+                    <path
+                      class="doodle-stroke"
+                      d="M2 13 C12 8, 24 10, 36 13 M36 13 L29 8 M36 13 L29 18"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
                 </div>
 
-                <div id="heroPreviewTree" class="rounded-[8px] surface-inset px-3.5 py-3 font-mono-code text-xs space-y-1.5"></div>
-
-                <div class="rounded-[8px] surface-inset px-3.5 py-3 flex flex-wrap items-center justify-between gap-3">
-                  <div class="flex items-center gap-2 font-mono-code text-xs text-secondary">
-                    <span class="status-dot-live w-1.5 h-1.5 rounded-full shrink-0" aria-hidden="true"></span>
-                    <span>Lifetime download</span>
-                  </div>
-
-                  <div class="flex items-center gap-2 ml-auto">
-                    <button
-                      type="button"
-                      id="heroPreviewInspectBtn"
-                      class="btn-secondary h-11 sm:h-9 px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-                    >
-                      ${iconSvg('folderTree', 'w-3.5 h-3.5')}
-                      <span>Inspect</span>
-                    </button>
-                    <button
-                      type="button"
-                      id="heroPreviewBuyBtn"
-                      class="btn-primary h-11 sm:h-9 px-4 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-                    >
-                      <span>Buy • ₹1</span>
-                    </button>
-                  </div>
-                </div>
+                <span class="cta-dashed-ring">
+                  <a
+                    href="#projectsSection"
+                    class="btn-primary h-10 sm:h-11 px-4 sm:px-6 text-[13px] sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
+                  >
+                    <span>Explore resources</span>
+                    ${iconSvg('arrowRight', 'w-4 h-4')}
+                  </a>
+                </span>
               </div>
+
+              <a
+                href="https://instagram.com/the_techie07"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);"
+                class="h-10 sm:h-11 px-4 sm:px-5 rounded-full text-[13px] sm:text-sm font-medium text-white shadow-md hover:-translate-y-0.5 hover:opacity-95 active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
+              >
+                <svg class="w-4 h-4 text-white shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+                </svg>
+                <span>Follow me on Insta</span>
+              </a>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- 2.5. INSTAGRAM REELS 9:16 STRIP CAROUSEL (FULL-BLEED) -->
+      <section id="reelsSection" class="relative py-8 sm:py-12 overflow-hidden">
+        <div class="reelmark-stage h-[290px] sm:h-[346px]"></div>
+      </section>
+
+      <!-- 2.75. CROSS-DEVICE TOKEN RECOVERY -->
+      <section id="tokenRecoverySection" class="relative py-10 sm:py-14 px-3 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-1 sm:px-6">
+          <div class="surface-card rounded-[24px] p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="mint-pill-badge inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium">
+                ${iconSvg('lock', 'w-3.5 h-3.5 text-accent')}
+                <span>Cross-device access</span>
+              </div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-primary">
+                Lifetime access, on any device
+              </h2>
+              <p class="text-sm text-secondary leading-relaxed max-w-[48ch]">
+                Lost your download? Enter your <span class="font-mono-code text-accent text-xs px-1.5 py-0.5 rounded bg-[#DAE7C7]/60">receiptToken</span> to verify your purchase and get your .zip back.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div class="surface-inset rounded-[14px] p-3">
+                  <div class="font-mono-code text-[11px] text-accent font-medium">01. Pay once</div>
+                  <div class="text-xs text-secondary mt-0.5">Save your token after checkout</div>
+                </div>
+                <div class="surface-inset rounded-[14px] p-3">
+                  <div class="font-mono-code text-[11px] text-accent font-medium">02. Any device</div>
+                  <div class="text-xs text-secondary mt-0.5">Open our website</div>
+                </div>
+                <div class="surface-inset rounded-[14px] p-3">
+                  <div class="font-mono-code text-[11px] text-accent font-medium">03. Instant .zip</div>
+                  <div class="text-xs text-secondary mt-0.5">Paste token &amp; download</div>
+                </div>
+              </div>
+            </div>
+
+            <form id="tokenRecoveryForm" class="lg:col-span-5 surface-inset rounded-[18px] p-5 space-y-3">
+              <label for="tokenRecoveryInput" class="block text-xs font-medium text-primary">
+                Paste your receipt token
+              </label>
+              <input
+                id="tokenRecoveryInput"
+                type="text"
+                placeholder="rcpt_..."
+                autocomplete="off"
+                class="field-input w-full h-11 px-4 rounded-full font-mono-code text-xs"
+              />
+              <div id="tokenRecoveryError" class="hidden alert-error rounded-[10px] px-3 py-2 text-xs"></div>
+              <button
+                type="submit"
+                id="tokenRecoverySubmitBtn"
+                class="w-full btn-primary h-11 px-5 text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                ${iconSvg('download', 'w-4 h-4')}
+                <span>Recover download</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
       <!-- 3. RESOURCES CATALOG -->
-      <section id="projectsSection" class="relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-6xl mx-auto">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <h2 class="text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-primary">
+      <section id="projectsSection" class="relative pt-14 pb-24 sm:pt-18 sm:pb-28 px-3 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-1 sm:px-6">
+          <div class="flex flex-row items-center sm:items-end justify-between gap-4 mb-3.5">
+            <div class="surface-card inline-flex items-center gap-2.5 px-4 py-2 rounded-full">
+              ${iconSvg('layers', 'w-5 h-5 text-accent')}
+              <h2 class="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-primary">
                 Resources
               </h2>
-              <p class="text-sm text-secondary text-measure mt-1">
-                Every release includes full source files, environment template, and setup notes.
-              </p>
             </div>
             <div class="font-mono-code tabular-nums text-xs text-muted" id="gridCountLabel">1 resource</div>
           </div>
 
-          <div class="surface-card rounded-[12px] p-3 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div id="categoryFilterBar" class="flex flex-wrap items-center gap-1.5">
+          <div class="surface-card rounded-[20px] p-2.5 sm:p-3 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div id="categoryFilterBar" class="relative flex flex-wrap items-center gap-1 sm:gap-1.5">
+              <span id="categoryActivePill" class="absolute top-0 left-0 rounded-full bg-[var(--accent)] pointer-events-none" aria-hidden="true"></span>
               ${CATEGORIES.map(
                 (cat, i) => `
                 <button
                   type="button"
                   data-cat="${cat}"
-                  class="filter-tab ${i === 0 ? 'active' : ''} h-11 sm:h-9 px-3.5 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer shrink-0"
+                  class="filter-tab relative z-10 ${i === 0 ? 'active' : ''} h-9 px-3 sm:px-4 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer shrink-0"
                 >
                   ${cat}
                 </button>`
@@ -191,15 +216,15 @@ function renderShell(): void {
             </div>
 
             <div class="relative w-full lg:w-72 shrink-0">
-              <span class="text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none inline-flex">
+              <span class="text-accent/75 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none inline-flex">
                 ${iconSvg('search', 'w-4 h-4')}
               </span>
               <input
                 id="projectSearchInput"
                 type="text"
                 aria-label="Search resources"
-                placeholder="Search"
-                class="field-input w-full h-11 sm:h-9 pl-9 pr-3 rounded-[8px] text-sm"
+                placeholder="Search resources..."
+                class="field-input w-full h-11 sm:h-10 pl-10 pr-4 rounded-full text-sm"
               />
             </div>
           </div>
@@ -215,123 +240,17 @@ function renderShell(): void {
           </div>
         </div>
       </section>
-
-      <!-- 4. SIMPLE HOW-IT-WORKS STRIP -->
-      <section id="securitySection" class="relative pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-6xl mx-auto surface-card rounded-[16px] p-6 sm:p-8">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start lg:items-center">
-            <div class="lg:col-span-4 space-y-3">
-              <h2 class="text-2xl font-medium tracking-[-0.015em] text-primary">
-                Simple, safe delivery
-              </h2>
-              <p class="text-sm text-secondary text-measure">
-                Files stay private in Cloudflare R2 until Razorpay verifies your payment. Keep your receipt token to re-download anytime.
-              </p>
-              <div class="pt-1">
-                <button
-                  type="button"
-                  id="securityRecoverBtn"
-                  class="btn-secondary h-11 sm:h-9 px-4 text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer"
-                >
-                  ${iconSvg('keyRound', 'w-4 h-4 text-secondary')}
-                  <span>Recover with receipt token</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6">
-              <div class="rounded-[12px] p-5 surface-inset space-y-2">
-                <div class="flex items-center gap-2 text-primary">
-                  ${iconSvg('folderTree', 'w-4 h-4 text-accent')}
-                  <span class="text-sm font-medium">1. Preview files</span>
-                </div>
-                <p class="text-xs text-secondary leading-[1.5]">Check what is inside the archive before you pay.</p>
-              </div>
-
-              <div class="rounded-[12px] p-5 surface-inset space-y-2">
-                <div class="flex items-center gap-2 text-primary">
-                  ${iconSvg('shieldCheck', 'w-4 h-4 text-accent')}
-                  <span class="text-sm font-medium">2. Pay in INR</span>
-                </div>
-                <p class="text-xs text-secondary leading-[1.5]">Checkout with GPay, PhonePe, Paytm, or cards.</p>
-              </div>
-
-              <div class="rounded-[12px] p-5 surface-inset space-y-2">
-                <div class="flex items-center gap-2 text-primary">
-                  ${iconSvg('download', 'w-4 h-4 text-accent')}
-                  <span class="text-sm font-medium">3. Keep forever</span>
-                </div>
-                <p class="text-xs text-secondary leading-[1.5]">Download anytime from your Vault or receipt token.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
 
-    <footer class="border-t border-hairline py-8 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-muted">
-        <div class="flex items-center gap-2.5">
-          <span class="brand-mark w-5 h-5 rounded-[5px] p-0.5 inline-flex items-center justify-center shrink-0">
-            <img src="/assets/techie07-logo.png" alt="Techie07" width="16" height="16" class="w-full h-full object-contain" />
-          </span>
-          <span class="text-sm font-medium text-primary">Techie07</span>
-          <span>• Creator source resources for India UPI &amp; cards</span>
-        </div>
-        <div class="font-mono-code text-xs text-muted">
-          Cloudflare R2 • Razorpay Verified
-        </div>
+    <footer class="relative z-10 pt-2 pb-10 px-4 sm:px-6 lg:px-8 flex justify-center">
+      <div class="w-fit surface-card rounded-full px-6 py-3 text-center text-xs text-muted">
+        © 2026 Techie07. All rights reserved.
       </div>
     </footer>
 
-    <!-- MODAL 1: FILE TREE INSPECTOR -->
-    <div id="treeInspectorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-      <div class="surface-panel rounded-[16px] max-w-2xl w-full overflow-hidden animate-panel">
-        <div class="px-5 py-4 border-b border-hairline flex items-start justify-between gap-3">
-          <div class="min-w-0 space-y-1">
-            <div class="font-mono-code text-xs text-muted">Included files</div>
-            <h3 id="inspModalTitle" class="text-lg sm:text-xl font-medium text-primary leading-7">Resource Title</h3>
-          </div>
-          <button type="button" id="closeInspectorBtn" aria-label="Close inspector" class="btn-secondary w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center shrink-0 cursor-pointer">
-            ${iconSvg('x', 'w-4 h-4')}
-          </button>
-        </div>
-
-        <div class="p-5 sm:p-6 max-h-[70vh] overflow-y-auto space-y-5">
-          <div class="rounded-[12px] p-3.5 surface-inset flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 text-xs text-secondary">
-              ${iconSvg('lock', 'w-4 h-4 text-muted shrink-0')}
-              <span>Archive unlocks right after payment.</span>
-            </div>
-            <span id="inspModalSize" class="font-mono-code tabular-nums text-xs text-primary shrink-0">v1.0 • 7.6 MB</span>
-          </div>
-
-          <div id="inspModalTags" class="flex flex-wrap gap-1.5"></div>
-
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-medium text-secondary">Key files</span>
-              <span id="inspModalFilename" class="font-mono-code text-xs text-muted break-all">project.zip</span>
-            </div>
-            <div id="inspModalTreeList" class="rounded-[12px] surface-inset p-4 font-mono-code text-xs overflow-x-auto"></div>
-          </div>
-        </div>
-
-        <div class="px-5 py-4 border-t border-hairline surface-inset flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div class="flex items-baseline gap-2">
-            <span id="inspModalPrice" class="font-mono-code tabular-nums text-xl font-medium text-primary">₹1</span>
-            <span class="font-mono-code text-xs text-muted">INR</span>
-          </div>
-          <button type="button" id="inspModalCtaBtn" class="w-full sm:w-auto btn-primary h-11 sm:h-10 px-5 text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
-            <span>Buy</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODAL 2: RAZORPAY CHECKOUT & WORKER VERIFICATION -->
+    <!-- MODAL 1: RAZORPAY CHECKOUT & WORKER VERIFICATION -->
     <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-      <div class="surface-panel rounded-[16px] max-w-md w-full overflow-hidden animate-panel">
+      <div class="surface-panel rounded-[16px] max-w-md w-full max-h-[90dvh] overflow-y-auto animate-panel">
         <div class="px-5 py-4 border-b border-hairline flex items-start justify-between gap-3">
           <div class="min-w-0">
             <div class="inline-flex items-center gap-2 font-mono-code text-xs text-muted">
@@ -341,9 +260,6 @@ function renderShell(): void {
             <p id="chkFileInfo" class="font-mono-code tabular-nums text-xs text-muted mt-0.5 break-all">archive.zip • 7.6 MB</p>
           </div>
           <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
-            <button type="button" id="closeCheckoutBtn" aria-label="Close checkout" class="btn-secondary w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center cursor-pointer">
-              ${iconSvg('x', 'w-4 h-4')}
-            </button>
             <div id="chkAmountHeader" class="font-mono-code tabular-nums text-lg font-medium text-primary">₹1</div>
           </div>
         </div>
@@ -352,51 +268,98 @@ function renderShell(): void {
           <div id="chkErrorBanner" class="hidden alert-error rounded-[8px] p-3 text-xs"></div>
 
           <div class="grid grid-cols-3 gap-1 p-1 rounded-[10px] surface-inset">
-            <button type="button" id="tabBtn-upi" class="filter-tab active h-11 sm:h-9 text-xs cursor-pointer">UPI / QR</button>
+            <button type="button" id="tabBtn-upi" class="filter-tab active h-11 sm:h-9 text-xs cursor-pointer">UPI</button>
             <button type="button" id="tabBtn-card" class="filter-tab h-11 sm:h-9 text-xs cursor-pointer">Cards</button>
             <button type="button" id="tabBtn-net" class="filter-tab h-11 sm:h-9 text-xs cursor-pointer">Netbanking</button>
           </div>
 
           <div id="tabPanel-upi" class="space-y-3">
-            <div class="rounded-[12px] p-4 surface-inset space-y-1.5">
-              <div class="flex flex-wrap gap-1.5">
-                <span class="tag-chip font-mono-code text-[11px] px-2 py-0.5 rounded-[4px]">GPay</span>
-                <span class="tag-chip font-mono-code text-[11px] px-2 py-0.5 rounded-[4px]">PhonePe</span>
-                <span class="tag-chip font-mono-code text-[11px] px-2 py-0.5 rounded-[4px]">Paytm</span>
+            <div class="rounded-[12px] p-4 surface-inset">
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <span class="inline-flex items-center gap-1.5 bg-white/80 border border-black/10 px-2.5 py-1 rounded-[8px] text-[11px] font-medium text-primary">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/>
+                    <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.5l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6C4.8 19.7 8.1 22 12 22z"/>
+                    <path fill="#FBBC05" d="M6.4 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H3.1C2.4 9 2 10.5 2 12s.4 3 1.1 4.4l3.3-2.6z"/>
+                    <path fill="#EA4335" d="M12 6.1c1.5 0 2.8.5 3.8 1.5l2.8-2.8C17 3.2 14.7 2 12 2 8.1 2 4.8 4.3 3.1 7.6l3.3 2.6c.8-2.3 3-4.1 5.6-4.1z"/>
+                  </svg>
+                  <span>GPay</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 bg-white/80 border border-black/10 px-2.5 py-1 rounded-[8px] text-[11px] font-medium text-primary">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" fill="#5F259F"/>
+                    <text x="12" y="16" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="11" font-weight="700">Pe</text>
+                  </svg>
+                  <span>PhonePe</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 bg-white/80 border border-black/10 px-2.5 py-1 rounded-[8px] text-[11px] font-medium text-primary">
+                  <svg class="w-4 h-3.5 shrink-0" viewBox="0 0 28 20" aria-hidden="true">
+                    <rect width="28" height="20" rx="4" fill="#00BAF2"/>
+                    <text x="14" y="13.5" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="8.5" font-weight="700">Pay</text>
+                  </svg>
+                  <span>Paytm</span>
+                </span>
               </div>
-              <p class="text-xs font-medium text-primary pt-1">UPI collect or QR via Razorpay</p>
-              <p class="text-xs text-muted">Amount verified server-side in INR.</p>
             </div>
             <div>
               <label for="chkBuyerEmail" class="block text-xs text-secondary mb-1.5">Email (optional)</label>
-              <input id="chkBuyerEmail" type="email" placeholder="name@domain.com" class="field-input w-full h-11 sm:h-10 px-3 rounded-[8px] font-mono-code text-xs" />
+              <input id="chkBuyerEmail" type="email" placeholder="name@gmail.com" class="field-input w-full h-11 sm:h-10 px-3 rounded-[8px] font-mono-code text-xs" />
             </div>
           </div>
 
           <div id="tabPanel-card" class="hidden space-y-2">
-            <div class="rounded-[12px] p-4 surface-inset text-xs text-secondary leading-[1.5]">
-              RuPay, Visa, Mastercard, and Amex processed through Razorpay Checkout.
+            <div class="rounded-[12px] p-4 surface-inset flex flex-wrap items-center justify-center gap-3">
+              <div class="inline-flex items-center gap-1.5 bg-white/85 border border-black/10 px-3 py-1.5 rounded-[8px] text-xs font-bold tracking-tight text-[#1E3A8A]">
+                <svg class="w-4 h-3.5 shrink-0" viewBox="0 0 24 16" aria-hidden="true">
+                  <path fill="#F97316" d="M2 3h10l-4 10H2z"/>
+                  <path fill="#16A34A" d="M12 3h10l-4 10h-6z"/>
+                </svg>
+                <span>RuPay</span>
+              </div>
+              <div class="inline-flex items-center gap-1.5 bg-white/85 border border-black/10 px-3 py-1.5 rounded-[8px] text-xs font-extrabold italic tracking-wider text-[#1A1F71]">
+                <span>VISA</span>
+              </div>
+              <div class="inline-flex items-center gap-1.5 bg-white/85 border border-black/10 px-3 py-1.5 rounded-[8px] text-xs font-semibold text-[#101410]">
+                <svg class="w-5 h-3.5 shrink-0" viewBox="0 0 28 18" aria-hidden="true">
+                  <circle cx="10" cy="9" r="7" fill="#EB001B"/>
+                  <circle cx="18" cy="9" r="7" fill="#F79E1B" fill-opacity="0.88"/>
+                </svg>
+                <span>Mastercard</span>
+              </div>
             </div>
           </div>
 
           <div id="tabPanel-net" class="hidden grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center gap-2 min-h-11 px-3 rounded-[8px] surface-inset text-primary cursor-pointer">
-              <input type="radio" name="bankChoice" checked class="accent-[var(--accent)]" /> HDFC Bank
-            </label>
-            <label class="flex items-center gap-2 min-h-11 px-3 rounded-[8px] surface-inset text-primary cursor-pointer">
-              <input type="radio" name="bankChoice" class="accent-[var(--accent)]" /> ICICI Bank
-            </label>
-            <label class="flex items-center gap-2 min-h-11 px-3 rounded-[8px] surface-inset text-primary cursor-pointer">
-              <input type="radio" name="bankChoice" class="accent-[var(--accent)]" /> SBI Online
-            </label>
-            <label class="flex items-center gap-2 min-h-11 px-3 rounded-[8px] surface-inset text-primary cursor-pointer">
-              <input type="radio" name="bankChoice" class="accent-[var(--accent)]" /> Axis Bank
-            </label>
+            <div class="flex items-center gap-2 min-h-11 px-3 rounded-[8px] surface-inset text-primary">
+              <span class="w-4 h-4 rounded-[4px] bg-[#004C8F] text-white text-[9px] font-bold inline-flex items-center justify-center shrink-0">H</span>
+              <span>HDFC Bank</span>
+            </div>
+            <div class="flex items-center gap-2 min-h-11 px-3 rounded-[8px] surface-inset text-primary">
+              <span class="w-4 h-4 rounded-[4px] bg-[#B02A30] text-white text-[9px] font-bold inline-flex items-center justify-center shrink-0">I</span>
+              <span>ICICI Bank</span>
+            </div>
+            <div class="flex items-center gap-2 min-h-11 px-3 rounded-[8px] surface-inset text-primary">
+              <span class="w-4 h-4 rounded-full bg-[#22409A] text-white text-[9px] font-bold inline-flex items-center justify-center shrink-0">S</span>
+              <span>SBI Online</span>
+            </div>
+            <div class="flex items-center gap-2 min-h-11 px-3 rounded-[8px] surface-inset text-primary">
+              <span class="w-4 h-4 rounded-[4px] bg-[#97144D] text-white text-[9px] font-bold inline-flex items-center justify-center shrink-0">A</span>
+              <span>Axis Bank</span>
+            </div>
           </div>
 
-          <button type="button" id="chkPaySubmitBtn" class="w-full btn-primary h-11 px-5 text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
-            <span id="chkSubmitLabel">Pay ₹1 via Razorpay</span>
-          </button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="chkPaySubmitBtn" class="w-full btn-primary h-11 px-4 text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+              <span id="chkSubmitLabel">Pay Now</span>
+            </button>
+            <button type="button" id="chkCancelBtn" class="w-full h-11 px-4 rounded-full text-sm font-medium bg-[#DC2626] text-white hover:bg-[#B91C1C] active:scale-[0.97] transition-all duration-200 inline-flex items-center justify-center cursor-pointer">
+              <span>Cancel</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-muted text-center flex items-center justify-center gap-1.5">
+            ${iconSvg('lock', 'w-3 h-3 text-accent shrink-0')}
+            <span>Secured with Razorpay</span>
+          </p>
         </div>
 
         <div id="chkStepVerify" class="hidden p-6 sm:p-8 text-center space-y-4">
@@ -421,7 +384,7 @@ function renderShell(): void {
               <span class="font-mono-code text-xs">Unlocked</span>
             </div>
             <p class="text-xs text-secondary leading-[1.5]">
-              Saved to My Vault for lifetime download.
+              Saved to Downloads for lifetime access.
             </p>
           </div>
 
@@ -460,71 +423,13 @@ function renderShell(): void {
       </div>
     </div>
 
-    <!-- MODAL 3: HOW DELIVERY WORKS -->
-    <div id="howItWorksModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-      <div class="surface-panel rounded-[16px] max-w-lg w-full overflow-hidden animate-panel">
-        <div class="px-5 py-4 border-b border-hairline flex items-center justify-between">
-          <span class="text-lg font-medium text-primary">How it works</span>
-          <button type="button" id="closeHowItWorksBtn" aria-label="Close modal" class="btn-secondary w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center cursor-pointer">
-            ${iconSvg('x', 'w-4 h-4')}
-          </button>
-        </div>
-        <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm text-secondary">
-          <div class="rounded-[12px] p-4 surface-inset space-y-1">
-            <div class="font-mono-code text-xs text-primary">1. Inspect files</div>
-            <p class="leading-[1.5]">Check folder layout, config files, and stack tags before paying.</p>
-          </div>
-          <div class="rounded-[12px] p-4 surface-inset space-y-1">
-            <div class="font-mono-code text-xs text-primary">2. Pay in INR</div>
-            <p class="leading-[1.5]">Pay via GPay, PhonePe, Paytm, cards, or netbanking through Razorpay.</p>
-          </div>
-          <div class="rounded-[12px] p-4 surface-inset space-y-1">
-            <div class="font-mono-code text-xs text-primary">3. Download anytime</div>
-            <p class="leading-[1.5]">Keep your .zip in My Vault and save your receipt token for lifetime access on any device.</p>
-          </div>
-          <div class="pt-2">
-            <button type="button" id="howItWorksDoneBtn" class="w-full btn-primary h-11 sm:h-10 px-4 text-sm cursor-pointer">
-              Done
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODAL 4: RECEIPT RECOVERY -->
-    <div id="recoveryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-      <div class="surface-panel rounded-[16px] max-w-md w-full overflow-hidden animate-panel">
-        <div class="px-5 py-4 border-b border-hairline flex items-center justify-between">
-          <span class="text-lg font-medium text-primary">Recover download</span>
-          <button type="button" id="closeRecoveryBtn" aria-label="Close recovery modal" class="btn-secondary w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center cursor-pointer">
-            ${iconSvg('x', 'w-4 h-4')}
-          </button>
-        </div>
-        <div class="p-5 sm:p-6 space-y-4">
-          <p class="text-xs sm:text-sm text-secondary leading-[1.5]">
-            Switched devices or cleared storage? Paste your receipt token to restore lifetime access.
-          </p>
-          <div id="recoveryErrorMsg" class="hidden alert-error rounded-[8px] p-3 text-xs"></div>
-          <div>
-            <label for="recoveryTokenInput" class="block text-xs text-secondary mb-1.5">Receipt token</label>
-            <input id="recoveryTokenInput" type="text" placeholder="Paste receipt token" class="field-input w-full h-11 sm:h-10 px-3 rounded-[8px] font-mono-code text-xs" />
-          </div>
-          <button type="button" id="recoverySubmitBtn" class="w-full btn-primary h-11 sm:h-10 px-4 text-sm cursor-pointer">
-            Restore access
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODAL 5: PAYMENT RECEIPT -->
+    <!-- MODAL 3: PAYMENT RECEIPT -->
     <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-      <div class="surface-panel rounded-[16px] max-w-md w-full overflow-hidden animate-panel">
+      <div class="surface-panel rounded-[16px] max-w-md w-full max-h-[90dvh] overflow-y-auto animate-panel">
         <div class="px-5 py-4 border-b border-hairline flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <span class="brand-mark w-6 h-6 rounded-[6px] p-0.5 inline-flex items-center justify-center shrink-0">
-              <img src="/assets/techie07-logo.png" alt="Techie07" width="16" height="16" class="w-full h-full object-contain" />
-            </span>
-            <span class="text-base font-medium text-primary">Payment receipt</span>
+            ${iconSvg('receipt', 'w-5 h-5 text-accent shrink-0')}
+            <span class="text-base font-medium text-primary">Payment slip</span>
           </div>
           <button type="button" id="closeReceiptBtn" aria-label="Close receipt" class="btn-secondary w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center cursor-pointer">
             ${iconSvg('x', 'w-4 h-4')}
@@ -532,24 +437,27 @@ function renderShell(): void {
         </div>
         <div class="p-5 sm:p-6 space-y-4 text-xs font-mono-code">
           <div class="rounded-[12px] p-4 surface-inset space-y-2.5">
-            <div class="flex justify-between gap-2"><span class="text-muted">Seller</span><span class="text-primary">Techie07 Digital (Non-GST)</span></div>
-            <div class="flex justify-between gap-2"><span class="text-muted">Order</span><span id="rcptOrderId" class="text-primary">-</span></div>
-            <div class="flex justify-between gap-2"><span class="text-muted">Payment</span><span id="rcptPaymentId" class="text-primary">-</span></div>
-            <div class="flex justify-between gap-2"><span class="text-muted">Archive</span><span id="rcptFilename" class="text-primary text-right truncate">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-muted">Seller</span><span class="text-primary">the_techie07</span></div>
+            <div class="flex justify-between gap-2"><span class="text-muted">Order ID</span><span id="rcptOrderId" class="text-primary">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-muted">Payment ID</span><span id="rcptPaymentId" class="text-primary">-</span></div>
             <div class="flex justify-between gap-2"><span class="text-muted">Project</span><span id="rcptProjectTitle" class="text-primary text-right">-</span></div>
             <div class="flex justify-between gap-2"><span class="text-muted">Paid at</span><span id="rcptDate" class="text-primary tabular-nums">-</span></div>
             <div class="pt-2.5 border-t border-hairline flex justify-between text-sm font-medium">
               <span class="text-primary">Total paid</span>
-              <span id="rcptAmount" class="text-accent tabular-nums">₹0.00 INR</span>
+              <span id="rcptAmount" class="font-sans font-semibold text-accent tabular-nums">₹0.00 INR</span>
             </div>
           </div>
-          <div class="rounded-[10px] p-3 surface-inset">
-            <div class="text-[11px] text-muted mb-1">Recovery token</div>
-            <div id="rcptToken" class="text-[11px] text-primary break-all">-</div>
+          <div class="rounded-[10px] p-3 surface-inset flex items-center justify-center gap-2 text-xs text-secondary font-sans">
+            <svg class="w-4 h-4 text-accent shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+            </svg>
+            <span>Thanks for supporting the_techie07!</span>
           </div>
           <button type="button" id="printReceiptBtn" class="w-full btn-primary h-11 sm:h-10 px-4 text-xs inline-flex items-center justify-center gap-2 cursor-pointer">
             ${iconSvg('printer', 'w-4 h-4')}
-            <span>Print or save PDF</span>
+            <span>Print</span>
           </button>
         </div>
       </div>
@@ -557,11 +465,11 @@ function renderShell(): void {
 
     <!-- SLIDE-OVER VAULT DRAWER -->
     <div id="vaultDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-xs">
-      <aside id="vaultDrawerPanel" class="surface-panel fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[420px] rounded-[16px] flex flex-col overflow-hidden animate-panel">
+      <aside id="vaultDrawerPanel" class="surface-panel fixed top-20 right-4 w-[min(320px,calc(100vw-24px))] sm:w-[400px] max-h-[65dvh] rounded-[18px] flex flex-col overflow-hidden">
         <div class="px-5 py-4 border-b border-hairline flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <span class="status-dot-accent w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
-            <h3 class="text-base font-medium text-primary">My Vault</h3>
+            ${iconSvg('archive', 'w-4 h-4 text-accent')}
+            <h3 class="text-base font-medium text-primary">Downloads</h3>
           </div>
           <button type="button" id="closeVaultDrawerBtn" aria-label="Close vault drawer" class="btn-secondary w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center cursor-pointer">
             ${iconSvg('x', 'w-4 h-4')}
@@ -570,11 +478,8 @@ function renderShell(): void {
 
         <div id="vaultDrawerBody" class="flex-1 p-5 overflow-y-auto space-y-3"></div>
 
-        <div class="px-5 py-3.5 border-t border-hairline font-mono-code text-xs text-muted flex items-center justify-between gap-2">
-          <button type="button" id="vaultOpenRecoveryBtn" class="min-h-11 sm:min-h-8 text-primary hover:underline cursor-pointer">
-            Recover via token
-          </button>
-          <span>Lifetime access</span>
+        <div class="px-5 py-3.5 border-t border-hairline text-center text-xs text-secondary">
+          All your unlocked builds, ready whenever you need them.
         </div>
       </aside>
     </div>
@@ -592,7 +497,6 @@ function bootstrapApp(): void {
 
   let projects: ProjectItem[] = [...FALLBACK_PROJECTS];
   let vaultEntries: UnlockedVaultEntry[] = loadVaultEntries();
-  let activeHeroPreviewId = 'pizza-bite';
   let selectedCategory: ProjectCategory = 'All Drops';
   let searchKeyword = '';
   let toastTimeout: number | null = null;
@@ -615,100 +519,17 @@ function bootstrapApp(): void {
     badge.textContent = String(vaultEntries.length);
     badge.className =
       vaultEntries.length > 0
-        ? 'font-mono-code tabular-nums text-xs text-accent pl-1.5 border-l border-hairline'
-        : 'font-mono-code tabular-nums text-xs text-muted pl-1.5 border-l border-hairline';
+        ? 'font-mono-code tabular-nums text-[11px] font-semibold bg-[#DAE7C7] text-[#08482D] px-1.5 py-0.5 rounded-full leading-none'
+        : 'hidden';
   };
 
   const getUnlockedIdSet = () => new Set(vaultEntries.map((v) => v.projectId));
-
-  const renderHeroPreview = () => {
-    const tabsWrap = document.getElementById('heroPreviewTabs');
-    const titleEl = document.getElementById('heroPreviewTitle');
-    const metaEl = document.getElementById('heroPreviewMeta');
-    const statusEl = document.getElementById('heroPreviewStatus');
-    const treeEl = document.getElementById('heroPreviewTree');
-    const inspectBtn = document.getElementById('heroPreviewInspectBtn') as HTMLButtonElement | null;
-    const buyBtn = document.getElementById('heroPreviewBuyBtn') as HTMLButtonElement | null;
-
-    if (!tabsWrap || !titleEl || !metaEl || !statusEl || !treeEl || !inspectBtn || !buyBtn) return;
-
-    const previewPool = projects.slice(0, 3);
-    const activeProj = previewPool.find((p) => p.id === activeHeroPreviewId) ?? previewPool[0];
-    if (!activeProj) return;
-    activeHeroPreviewId = activeProj.id;
-
-    const isUnlocked = getUnlockedIdSet().has(activeProj.id);
-
-    tabsWrap.innerHTML = previewPool
-      .map((p) => {
-        const selected = p.id === activeProj.id;
-        return `
-          <button
-            type="button"
-            data-hero-tab="${escapeHtml(p.id)}"
-            class="min-h-11 sm:min-h-8 px-2.5 py-1 rounded-[6px] font-mono-code tabular-nums text-[11px] whitespace-nowrap transition-opacity duration-200 cursor-pointer ${
-              selected ? 'tag-chip text-primary' : 'text-muted hover:text-primary'
-            }"
-          >
-            ${escapeHtml(p.filename)} • ₹${escapeHtml(p.priceInr)}
-          </button>
-        `;
-      })
-      .join('');
-
-    tabsWrap.querySelectorAll<HTMLElement>('[data-hero-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeHeroPreviewId = btn.dataset.heroTab!;
-        renderHeroPreview();
-      });
-    });
-
-    titleEl.textContent = activeProj.title;
-    metaEl.textContent = `${activeProj.filename} • ${activeProj.version} • ${activeProj.size}`;
-
-    statusEl.innerHTML = isUnlocked
-      ? `<span class="status-dot-live w-1.5 h-1.5 rounded-full" aria-hidden="true"></span><span>Unlocked</span>`
-      : `${iconSvg('lock', 'w-3 h-3')}<span>Locked</span>`;
-    statusEl.className = isUnlocked
-      ? 'badge-unlocked font-mono-code text-[11px] px-2.5 py-0.5 rounded-[6px] inline-flex items-center gap-1.5 shrink-0'
-      : 'badge-locked font-mono-code text-[11px] px-2.5 py-0.5 rounded-[6px] inline-flex items-center gap-1.5 shrink-0';
-
-    const previewFiles = activeProj.files.slice(0, 4);
-    treeEl.innerHTML = previewFiles
-      .map((f, idx) => {
-        const connector = idx === previewFiles.length - 1 ? '└──' : '├──';
-        const lastSlash = f.path.lastIndexOf('/');
-        const dirPart = lastSlash >= 0 ? f.path.slice(0, lastSlash + 1) : '';
-        const basePart = lastSlash >= 0 ? f.path.slice(lastSlash + 1) : f.path;
-        const escapedDir = dirPart ? escapeHtml(dirPart).split('/').join('/<wbr>') : '';
-        return `
-          <div class="flex items-start justify-between gap-3 py-0.5">
-            <span class="text-muted break-words min-w-0 leading-5">
-              ${connector} ${escapedDir}<span class="text-primary whitespace-nowrap">${escapeHtml(basePart)}</span>
-            </span>
-            <span class="text-muted tabular-nums shrink-0 leading-5">${escapeHtml(f.size)}</span>
-          </div>
-        `;
-      })
-      .join('');
-
-    inspectBtn.onclick = () => modals.openTreeInspector(activeProj.id);
-    if (isUnlocked) {
-      buyBtn.innerHTML = `${iconSvg('download', 'w-3.5 h-3.5')}<span>Download</span>`;
-      buyBtn.onclick = () => void modals.downloadProjectOrRemint(activeProj.id);
-    } else {
-      buyBtn.innerHTML = `<span>Buy • <span class="tabular-nums">₹${escapeHtml(activeProj.priceInr)}</span></span>`;
-      buyBtn.onclick = () => modals.openCheckoutModal(activeProj.id);
-    }
-  };
 
   const renderViews = () => {
     const grid = document.getElementById('projectsGrid');
     const emptyBox = document.getElementById('emptyProjectsState');
     const countLabel = document.getElementById('gridCountLabel');
     const unlockedIds = getUnlockedIdSet();
-
-    renderHeroPreview();
 
     if (grid && emptyBox && countLabel) {
       const kw = searchKeyword.trim().toLowerCase();
@@ -731,7 +552,6 @@ function bootstrapApp(): void {
         projects: filtered,
         unlockedIds,
         filterSummary: filterParts.length > 0 ? filterParts.join(' + ') : undefined,
-        onInspect: (pid) => modals.openTreeInspector(pid),
         onBuy: (pid) => modals.openCheckoutModal(pid),
         onDownload: (pid) => void modals.downloadProjectOrRemint(pid),
       });
@@ -750,28 +570,6 @@ function bootstrapApp(): void {
     showToast
   );
 
-  // Mobile menu toggle
-  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-  const mobileNavDrawer = document.getElementById('mobileNavDrawer');
-  const closeMobileMenu = () => {
-    mobileNavDrawer?.classList.add('hidden');
-    mobileMenuBtn?.setAttribute('aria-expanded', 'false');
-  };
-
-  mobileMenuBtn?.addEventListener('click', () => {
-    const isHidden = mobileNavDrawer?.classList.toggle('hidden');
-    mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
-  });
-
-  document.querySelectorAll('[data-mobile-nav]').forEach((link) => {
-    link.addEventListener('click', closeMobileMenu);
-  });
-
-  document.getElementById('mobileRecoverBtn')?.addEventListener('click', () => {
-    closeMobileMenu();
-    modals.openRecoveryModal();
-  });
-
   // Category & search filters
   const resetFilters = () => {
     selectedCategory = 'All Drops';
@@ -779,7 +577,9 @@ function bootstrapApp(): void {
     const searchInput = document.getElementById('projectSearchInput') as HTMLInputElement | null;
     if (searchInput) searchInput.value = '';
     document.querySelectorAll<HTMLElement>('#categoryFilterBar .filter-tab').forEach((chip) => {
-      chip.classList.toggle('active', chip.dataset.cat === 'All Drops');
+      const isDefault = chip.dataset.cat === 'All Drops';
+      chip.classList.toggle('active', isDefault);
+      if (isDefault) syncCategoryPill(chip);
     });
     renderViews();
   };
@@ -788,14 +588,24 @@ function bootstrapApp(): void {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#categoryFilterBar .filter-tab').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
+      syncCategoryPill(btn);
       selectedCategory = (btn.dataset.cat as ProjectCategory) || 'All Drops';
       renderViews();
     });
   });
 
-  document.getElementById('projectSearchInput')?.addEventListener('input', (e) => {
+  const searchInput = document.getElementById('projectSearchInput') as HTMLInputElement | null;
+
+  searchInput?.addEventListener('input', (e) => {
     searchKeyword = (e.target as HTMLInputElement).value;
     renderViews();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      searchInput?.focus();
+    }
   });
 
   document.getElementById('resetFiltersBtn')?.addEventListener('click', resetFilters);
@@ -805,12 +615,83 @@ function bootstrapApp(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
+  document.getElementById('navSearchBtn')?.addEventListener('click', () => {
+    document.getElementById('projectsSection')?.scrollIntoView({ behavior: 'smooth' });
+    window.setTimeout(() => {
+      searchInput?.focus({ preventScroll: true });
+    }, 320);
+  });
+
+  const recoveryForm = document.getElementById('tokenRecoveryForm') as HTMLFormElement | null;
+  const recoveryInput = document.getElementById('tokenRecoveryInput') as HTMLInputElement | null;
+  const recoveryError = document.getElementById('tokenRecoveryError');
+  const recoverySubmitBtn = document.getElementById('tokenRecoverySubmitBtn') as HTMLButtonElement | null;
+
+  recoveryForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const token = recoveryInput?.value.trim() || '';
+    if (!token) {
+      if (recoveryError) {
+        recoveryError.textContent = 'Enter your receipt token to recover your download.';
+        recoveryError.classList.remove('hidden');
+      }
+      recoveryInput?.focus();
+      return;
+    }
+
+    recoveryError?.classList.add('hidden');
+    if (recoverySubmitBtn) {
+      recoverySubmitBtn.disabled = true;
+      recoverySubmitBtn.classList.add('opacity-70');
+    }
+
+    try {
+      const recovered = await recoverServerDownload(token);
+      triggerArchiveDownload(recovered.downloadUrl, recovered.filename || 'techie07-archive.zip');
+      showToast('Download recovered');
+      if (recoveryInput) recoveryInput.value = '';
+    } catch (err) {
+      if (recoveryError) {
+        recoveryError.textContent = err instanceof Error ? err.message : 'Unable to verify receipt token.';
+        recoveryError.classList.remove('hidden');
+      }
+    } finally {
+      if (recoverySubmitBtn) {
+        recoverySubmitBtn.disabled = false;
+        recoverySubmitBtn.classList.remove('opacity-70');
+      }
+    }
+  });
+
   document.getElementById('navVaultBtn')?.addEventListener('click', () => modals.openVaultDrawer());
-  document.getElementById('howItWorksOpenBtn')?.addEventListener('click', () => modals.openHowItWorks());
-  document.getElementById('navRecoverBtn')?.addEventListener('click', () => modals.openRecoveryModal());
-  document.getElementById('securityRecoverBtn')?.addEventListener('click', () => modals.openRecoveryModal());
+
+  const reelsSection = document.getElementById('reelsSection');
+  if (reelsSection) {
+    initReelsCarousel(reelsSection);
+  }
 
   renderViews();
+  initPlayfulMotion();
+  syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
+  window.addEventListener('resize', () => {
+    syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
+  });
+  window.addEventListener('orientationchange', () => {
+    window.setTimeout(() => {
+      syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
+    }, 120);
+  });
+
+  const welcomeWordEl = document.getElementById('heroWelcomeWord');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (welcomeWordEl && !prefersReducedMotion) {
+    const words = ['coder', 'designer', 'founder', 'editor', 'builder', 'creator'];
+    let wordIdx = 0;
+    window.setInterval(() => {
+      wordIdx = (wordIdx + 1) % words.length;
+      animateHeroWordSwap(welcomeWordEl, words[wordIdx]);
+    }, 2400);
+  }
 
   // Sync canonical catalog prices & metadata from Cloudflare Worker
   fetchServerCatalog()
