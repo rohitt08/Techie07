@@ -55,7 +55,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
   });
 
   it('includes strict security headers and enforces canonical INR price against tampered payloads', async () => {
-    mockRazorpayCreateOrder('order_RzpProd001', 100);
+    mockRazorpayCreateOrder('order_RzpProd001', 4900);
 
     const res = await SELF.fetch('https://example.com/api/create-order', {
       method: 'POST',
@@ -77,9 +77,9 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
       project: { priceInr: number };
     };
     expect(data.orderId).toBe('order_RzpProd001');
-    expect(data.amount).toBe(100);
+    expect(data.amount).toBe(4900);
     expect(data.keyId).toBe('rzp_test_vitest_key');
-    expect(data.project.priceInr).toBe(1);
+    expect(data.project.priceInr).toBe(49);
   });
 
   it('refuses order creation with 503 if archive does not exist in R2 before calling Razorpay', async () => {
@@ -98,7 +98,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
   });
 
   it('rejects 1-char tampered HMAC signature and conflicting payment_id replays', async () => {
-    mockRazorpayCreateOrder('order_RzpProd002', 100);
+    mockRazorpayCreateOrder('order_RzpProd002', 4900);
 
     await SELF.fetch('https://example.com/api/create-order', {
       method: 'POST',
@@ -146,7 +146,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
   });
 
   it('streams .zip via lifetime receipt token and allows unlimited downloads & recovery', async () => {
-    mockRazorpayCreateOrder('order_RzpProd003', 100);
+    mockRazorpayCreateOrder('order_RzpProd003', 4900);
 
     await SELF.fetch('https://example.com/api/create-order', {
       method: 'POST',
@@ -202,7 +202,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
   });
 
   it('verifies Razorpay webhook HMAC and deduplicates replays idempotently', async () => {
-    mockRazorpayCreateOrder('order_RzpProd004', 100);
+    mockRazorpayCreateOrder('order_RzpProd004', 4900);
 
     await SELF.fetch('https://example.com/api/create-order', {
       method: 'POST',
@@ -217,7 +217,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
           entity: {
             id: 'pay_webhook_prod_004',
             order_id: 'order_RzpProd004',
-            amount: 100,
+            amount: 4900,
           },
         },
       },
