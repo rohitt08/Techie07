@@ -1,10 +1,11 @@
+import gsap from 'gsap';
 import {
   createServerOrder,
   recoverServerDownload,
   triggerArchiveDownload,
   verifyServerPayment,
 } from '../lib/api';
-import type { ArchiveFileEntry, ProjectItem, UnlockedVaultEntry } from '../types/project';
+import type { ProjectItem, UnlockedVaultEntry } from '../types/project';
 import { escapeHtml } from './cardHelpers';
 import { iconSvg } from './icons';
 
@@ -37,6 +38,36 @@ function loadRazorpayScript(): Promise<boolean> {
   });
 }
 
+function launchUnlockConfetti(): void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#08482D', '#2D7A56', '#DAE7C7', '#101410'];
+  const container = document.createElement('div');
+  container.setAttribute('aria-hidden', 'true');
+  container.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden;';
+  document.body.appendChild(container);
+
+  for (let i = 0; i < 28; i++) {
+    const piece = document.createElement('span');
+    const size = 6 + Math.random() * 5;
+    const x = 40 + Math.random() * 20;
+    const dx = (Math.random() - 0.5) * 320;
+    const dy = -120 - Math.random() * 180;
+    const rot = Math.random() * 360;
+    piece.style.cssText = `
+      position:absolute;left:${x}vw;top:48vh;width:${size}px;height:${size}px;
+      border-radius:2px;background:${colors[i % colors.length]};opacity:1;
+      transition:transform 900ms cubic-bezier(0.22,1,0.36,1),opacity 900ms ease-out;
+    `;
+    container.appendChild(piece);
+    requestAnimationFrame(() => {
+      piece.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${rot}deg)`;
+      piece.style.opacity = '0';
+    });
+  }
+
+  window.setTimeout(() => container.remove(), 1000);
+}
+
 function formatInrDate(iso: string): string {
   try {
     return new Date(iso).toLocaleString('en-IN', {
@@ -52,44 +83,6 @@ function isLegacyExpiringUrl(url: string): boolean {
   return !url || url.includes('r2.cloudflarestorage.com') || url.includes('&exp=');
 }
 
-export function renderManifestTreeRows(files: ArchiveFileEntry[], isUnlocked: boolean): string {
-  return files
-    .map((f, idx) => {
-      const connector = idx === files.length - 1 ? '└──' : '├──';
-      const lastSlash = f.path.lastIndexOf('/');
-      const dirPart = lastSlash >= 0 ? f.path.slice(0, lastSlash + 1) : '';
-      const basePart = lastSlash >= 0 ? f.path.slice(lastSlash + 1) : f.path;
-      const escapedDirWithBreaks = dirPart
-        ? escapeHtml(dirPart).split('/').join('/<wbr>')
-        : '';
-      const statusHtml = isUnlocked
-        ? `<span class="badge-unlocked text-[11px] px-2 py-0.5 rounded-[6px] inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span class="status-dot-live w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
-            <span>Unlocked</span>
-          </span>`
-        : `<span class="badge-locked text-[11px] px-2 py-0.5 rounded-[6px] inline-flex items-center gap-1 whitespace-nowrap">
-            ${iconSvg('lock', 'w-3 h-3 shrink-0')}
-            <span>Locked</span>
-          </span>`;
-
-      return `
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3 py-2 border-b border-hairline last:border-none">
-          <div class="flex items-start gap-2 min-w-0">
-            <span class="text-muted shrink-0 select-none">${connector}</span>
-            <span class="break-words leading-5">
-              ${escapedDirWithBreaks ? `<span class="text-muted">${escapedDirWithBreaks}</span>` : ''}<span class="text-primary font-medium whitespace-nowrap">${escapeHtml(basePart)}</span>
-            </span>
-          </div>
-          <div class="flex items-center justify-between sm:justify-end gap-2.5 pl-6 sm:pl-0 shrink-0">
-            <span class="text-muted tabular-nums text-[11px]">${escapeHtml(f.size)}</span>
-            ${statusHtml}
-          </div>
-        </div>
-      `;
-    })
-    .join('');
-}
-
 export class StorefrontModals {
   private currentCheckoutProject: ProjectItem | null = null;
 
@@ -103,7 +96,7 @@ export class StorefrontModals {
   }
 
   private bindStaticModalEvents(): void {
-    ['treeInspectorModal', 'checkoutModal', 'howItWorksModal', 'recoveryModal', 'receiptModal'].forEach((id) => {
+    ['checkoutModal', 'receiptModal'].forEach((id) => {
       const el = document.getElementById(id);
       el?.addEventListener('click', (e) => {
         if (e.target === el) {
@@ -120,19 +113,11 @@ export class StorefrontModals {
       e.stopPropagation();
     });
 
-    document.getElementById('closeInspectorBtn')?.addEventListener('click', () => this.closeModal('treeInspectorModal'));
     document.getElementById('closeCheckoutBtn')?.addEventListener('click', () => this.closeCheckoutModal());
+    document.getElementById('chkCancelBtn')?.addEventListener('click', () => this.closeCheckoutModal());
     document.getElementById('chkContinueBrowsingBtn')?.addEventListener('click', () => this.closeCheckoutModal());
-    document.getElementById('closeHowItWorksBtn')?.addEventListener('click', () => this.closeModal('howItWorksModal'));
-    document.getElementById('howItWorksDoneBtn')?.addEventListener('click', () => this.closeModal('howItWorksModal'));
     document.getElementById('closeVaultDrawerBtn')?.addEventListener('click', () => this.closeVaultDrawer());
-    document.getElementById('closeRecoveryBtn')?.addEventListener('click', () => this.closeModal('recoveryModal'));
     document.getElementById('closeReceiptBtn')?.addEventListener('click', () => this.closeModal('receiptModal'));
-
-    document.getElementById('vaultOpenRecoveryBtn')?.addEventListener('click', () => {
-      this.closeVaultDrawer();
-      this.openRecoveryModal();
-    });
 
     ['upi', 'card', 'net'].forEach((method) => {
       document.getElementById(`tabBtn-${method}`)?.addEventListener('click', () => {
@@ -144,12 +129,14 @@ export class StorefrontModals {
       void this.handlePayAndUnlock();
     });
 
-    document.getElementById('recoverySubmitBtn')?.addEventListener('click', () => {
-      void this.handleRecoverTokenSubmit();
-    });
-
     document.getElementById('printReceiptBtn')?.addEventListener('click', () => {
       window.print();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      ['checkoutModal', 'receiptModal'].forEach((id) => this.closeModal(id));
+      this.closeVaultDrawer();
     });
   }
 
@@ -167,73 +154,18 @@ export class StorefrontModals {
     el.classList.remove('flex');
   }
 
-  openHowItWorks(): void {
-    this.openModal('howItWorksModal');
-  }
-
-  openRecoveryModal(prefillToken = ''): void {
-    const input = document.getElementById('recoveryTokenInput') as HTMLInputElement | null;
-    const err = document.getElementById('recoveryErrorMsg');
-    if (input) input.value = prefillToken;
-    if (err) {
-      err.textContent = '';
-      err.classList.add('hidden');
-    }
-    this.openModal('recoveryModal');
-  }
-
-  openTreeInspector(projectId: string): void {
-    const proj = this.getProjects().find((p) => p.id === projectId);
-    if (!proj) return;
-
-    const vaultEntry = this.getVaultEntries().find((v) => v.projectId === proj.id);
-    const isUnlocked = Boolean(vaultEntry);
-
-    (document.getElementById('inspModalTitle') as HTMLElement).textContent = proj.title;
-    (document.getElementById('inspModalSize') as HTMLElement).textContent = `${proj.version} • ${proj.size}`;
-    (document.getElementById('inspModalFilename') as HTMLElement).textContent = proj.filename;
-    (document.getElementById('inspModalPrice') as HTMLElement).textContent = `₹${proj.priceInr}`;
-
-    (document.getElementById('inspModalTags') as HTMLElement).innerHTML = proj.tags
-      .map(
-        (t) =>
-          `<span class="tag-chip font-mono-code text-[11px] px-2.5 py-1 rounded-[6px]">${escapeHtml(t)}</span>`
-      )
-      .join('');
-
-    (document.getElementById('inspModalTreeList') as HTMLElement).innerHTML = renderManifestTreeRows(
-      proj.files,
-      isUnlocked
-    );
-
-    const ctaBtn = document.getElementById('inspModalCtaBtn') as HTMLButtonElement;
-    if (vaultEntry) {
-      ctaBtn.innerHTML = `${iconSvg('download', 'w-3.5 h-3.5 shrink-0')}<span>Download .zip</span>`;
-      ctaBtn.onclick = () => {
-        this.closeModal('treeInspectorModal');
-        void this.downloadProjectOrRemint(proj.id);
-      };
-    } else {
-      ctaBtn.innerHTML = `<span>Buy • <span class="tabular-nums">₹${escapeHtml(proj.priceInr)}</span></span>${iconSvg('arrowRight', 'w-3.5 h-3.5 shrink-0')}`;
-      ctaBtn.onclick = () => {
-        this.closeModal('treeInspectorModal');
-        this.openCheckoutModal(proj.id);
-      };
-    }
-
-    this.openModal('treeInspectorModal');
-  }
-
   openCheckoutModal(projectId: string): void {
     const proj = this.getProjects().find((p) => p.id === projectId);
     if (!proj) return;
 
     this.currentCheckoutProject = proj;
 
+    void loadRazorpayScript();
+
     (document.getElementById('chkProjectTitle') as HTMLElement).textContent = proj.title;
     (document.getElementById('chkFileInfo') as HTMLElement).textContent = `${proj.filename} • ${proj.size}`;
     (document.getElementById('chkAmountHeader') as HTMLElement).textContent = `₹${proj.priceInr}`;
-    (document.getElementById('chkSubmitLabel') as HTMLElement).textContent = `Pay ₹${proj.priceInr} via Razorpay`;
+    (document.getElementById('chkSubmitLabel') as HTMLElement).textContent = 'Pay Now';
 
     const errBanner = document.getElementById('chkErrorBanner');
     if (errBanner) {
@@ -379,6 +311,7 @@ export class StorefrontModals {
   private renderCheckoutSuccess(entry: UnlockedVaultEntry): void {
     document.getElementById('chkStepVerify')?.classList.add('hidden');
     document.getElementById('chkStepSuccess')?.classList.remove('hidden');
+    launchUnlockConfetti();
 
     (document.getElementById('signedUrlDisplay') as HTMLElement).textContent = entry.downloadUrl;
     (document.getElementById('chkReceiptTokenText') as HTMLElement).textContent = entry.receiptToken;
@@ -436,51 +369,55 @@ export class StorefrontModals {
     }
   }
 
-  private async handleRecoverTokenSubmit(): Promise<void> {
-    const input = document.getElementById('recoveryTokenInput') as HTMLInputElement | null;
-    const err = document.getElementById('recoveryErrorMsg');
-    const token = input?.value.trim() || '';
-    if (!token) {
-      if (err) {
-        err.textContent = 'Enter a valid Techie07 receipt token.';
-        err.classList.remove('hidden');
-      }
-      return;
-    }
-
-    try {
-      const recovered = await recoverServerDownload(token);
-      const entry: UnlockedVaultEntry = {
-        projectId: recovered.projectId,
-        title: recovered.title,
-        filename: recovered.filename,
-        size: recovered.size,
-        orderId: recovered.orderId,
-        paymentId: recovered.paymentId,
-        receiptToken: recovered.receiptToken,
-        downloadUrl: recovered.downloadUrl,
-        amountInr: recovered.amountInr,
-        paidAt: recovered.paidAt,
-      };
-      this.onUnlocked(entry);
-      this.closeModal('recoveryModal');
-      this.openVaultDrawer();
-      this.showToast(`Recovered ${entry.filename}`);
-    } catch (e) {
-      if (err) {
-        err.textContent = e instanceof Error ? e.message : 'Receipt token could not be verified.';
-        err.classList.remove('hidden');
-      }
-    }
-  }
-
   openVaultDrawer(): void {
     this.renderVaultDrawer();
-    document.getElementById('vaultDrawerBackdrop')?.classList.remove('hidden');
+    const backdrop = document.getElementById('vaultDrawerBackdrop');
+    const panel = document.getElementById('vaultDrawerPanel');
+    const btn = document.getElementById('navVaultBtn');
+    if (!backdrop || !panel) return;
+
+    if (btn) {
+      const r = btn.getBoundingClientRect();
+      panel.style.top = `${Math.round(r.bottom + 10)}px`;
+      panel.style.right = `${Math.max(12, Math.round(window.innerWidth - r.right))}px`;
+    } else {
+      panel.style.top = '';
+      panel.style.right = '';
+    }
+
+    backdrop.classList.remove('hidden');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.killTweensOf([backdrop, panel]);
+    gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power2.out' });
+    gsap.fromTo(
+      panel,
+      { opacity: 0, scale: 0.86, y: -8, transformOrigin: 'top right' },
+      { opacity: 1, scale: 1, y: 0, duration: 0.26, ease: 'power3.out', clearProps: 'transform' }
+    );
   }
 
   closeVaultDrawer(): void {
-    document.getElementById('vaultDrawerBackdrop')?.classList.add('hidden');
+    const backdrop = document.getElementById('vaultDrawerBackdrop');
+    const panel = document.getElementById('vaultDrawerPanel');
+    if (!backdrop || !panel) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      backdrop.classList.add('hidden');
+      return;
+    }
+    gsap.killTweensOf([backdrop, panel]);
+    gsap.to(backdrop, { opacity: 0, duration: 0.18, ease: 'power2.in' });
+    gsap.to(panel, {
+      opacity: 0,
+      scale: 0.82,
+      y: -10,
+      transformOrigin: 'top right',
+      duration: 0.2,
+      ease: 'power2.in',
+      onComplete: () => {
+        backdrop.classList.add('hidden');
+        gsap.set([backdrop, panel], { clearProps: 'all' });
+      },
+    });
   }
 
   renderVaultDrawer(): void {
@@ -494,9 +431,9 @@ export class StorefrontModals {
           <div class="w-10 h-10 rounded-[8px] surface-inset flex items-center justify-center text-muted mb-3">
             ${iconSvg('archive', 'w-4 h-4')}
           </div>
-          <p class="text-base font-medium text-primary">Vault is empty</p>
+          <p class="text-base font-medium text-primary">No downloads yet</p>
           <p class="text-xs text-secondary text-measure mt-1.5 max-w-xs">
-            Buy any project to keep it here for lifetime downloads, or restore an earlier order with your receipt token.
+            Buy any project to keep it here for lifetime downloads.
           </p>
         </div>
       `;
@@ -507,9 +444,9 @@ export class StorefrontModals {
       .map((item) => {
         const safeId = escapeHtml(item.projectId);
         return `
-          <div class="rounded-[12px] p-4 surface-inset space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="badge-unlocked font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-[6px] inline-flex items-center gap-1.5">
+          <div class="rounded-[14px] p-5 surface-inset space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <span class="badge-unlocked font-mono-code text-[11px] font-medium px-2.5 py-0.5 rounded-[6px] inline-flex items-center gap-1.5">
                 <span class="status-dot-live w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
                 <span>Lifetime access</span>
               </span>
@@ -518,12 +455,12 @@ export class StorefrontModals {
               </span>
             </div>
 
-            <div>
-              <h4 class="font-medium text-sm text-primary">${escapeHtml(item.title)}</h4>
-              <p class="font-mono-code tabular-nums text-xs text-secondary mt-0.5 break-all">${escapeHtml(item.filename)} • ${escapeHtml(item.size)}</p>
+            <div class="space-y-1">
+              <h4 class="font-medium text-[15px] leading-snug text-primary">${escapeHtml(item.title)}</h4>
+              <p class="font-mono-code tabular-nums text-xs text-secondary break-all">${escapeHtml(item.filename)} • ${escapeHtml(item.size)}</p>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2.5 pt-1">
               <button
                 type="button"
                 data-vault-dl="${safeId}"
@@ -564,13 +501,16 @@ export class StorefrontModals {
   }
 
   openReceiptModal(entry: UnlockedVaultEntry): void {
-    (document.getElementById('rcptOrderId') as HTMLElement).textContent = entry.orderId;
-    (document.getElementById('rcptPaymentId') as HTMLElement).textContent = entry.paymentId;
-    (document.getElementById('rcptProjectTitle') as HTMLElement).textContent = entry.title;
-    (document.getElementById('rcptFilename') as HTMLElement).textContent = entry.filename;
-    (document.getElementById('rcptAmount') as HTMLElement).textContent = `₹${entry.amountInr}.00 INR`;
-    (document.getElementById('rcptDate') as HTMLElement).textContent = formatInrDate(entry.paidAt);
-    (document.getElementById('rcptToken') as HTMLElement).textContent = entry.receiptToken;
+    const orderEl = document.getElementById('rcptOrderId');
+    const paymentEl = document.getElementById('rcptPaymentId');
+    const titleEl = document.getElementById('rcptProjectTitle');
+    const amountEl = document.getElementById('rcptAmount');
+    const dateEl = document.getElementById('rcptDate');
+    if (orderEl) orderEl.textContent = entry.orderId;
+    if (paymentEl) paymentEl.textContent = entry.paymentId;
+    if (titleEl) titleEl.textContent = entry.title;
+    if (amountEl) amountEl.textContent = `₹${entry.amountInr}.00 INR`;
+    if (dateEl) dateEl.textContent = formatInrDate(entry.paidAt);
     this.openModal('receiptModal');
   }
 }
