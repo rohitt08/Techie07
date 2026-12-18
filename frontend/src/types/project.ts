@@ -2,7 +2,9 @@ export type ProjectCategory =
   | 'All Drops'
   | 'Website'
   | 'Claude'
-  | 'GitHub';
+  | 'GitHub'
+  | 'Tool'
+  | 'Editing';
 
 export interface ArchiveFileEntry {
   path: string;
@@ -20,6 +22,10 @@ export interface ProjectItem {
   tagline: string;
   tags: string[];
   files: ArchiveFileEntry[];
+  pdfUrl?: string;
+  keyword?: string;
+  isNew?: boolean;
+  reelUrl?: string;
 }
 
 export interface UnlockedVaultEntry {
