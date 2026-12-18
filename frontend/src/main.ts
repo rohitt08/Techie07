@@ -5,8 +5,9 @@ import { initReelsCarousel } from './components/reelsCarousel';
 import { iconSvg } from './components/icons';
 import { StorefrontModals } from './components/modals';
 import { fetchServerCatalog, recoverServerDownload, triggerArchiveDownload } from './lib/api';
-import { animateHeroWordSwap, initPlayfulMotion, syncCategoryPill } from './lib/motion';
+import { animateCardsWave, animateHeroWordSwap, initPlayfulMotion, syncCategoryPill } from './lib/motion';
 import { loadVaultEntries, upsertVaultEntry } from './lib/vaultStorage';
+import { initSiteStats, updateResourcesStat } from './lib/stats';
 import type { ProjectCategory, ProjectItem, UnlockedVaultEntry } from './types/project';
 
 function renderShell(): void {
@@ -16,34 +17,35 @@ function renderShell(): void {
   root.innerHTML = `
     <!-- 1. SOFT MINT STUDIO TOP BAR -->
     <header class="relative z-40 pt-4 px-3 sm:px-6 lg:px-8">
-      <div class="site-header max-w-[1400px] mx-auto h-14 px-3.5 sm:px-6 rounded-full flex items-center justify-between gap-2 sm:gap-4 pointer-events-auto hero-enter-badge">
-        <a href="#" id="brandResetLink" class="group inline-flex items-center gap-2.5 min-h-11 sm:min-h-9 focus:outline-none shrink-0">
-          <span class="w-8 h-8 rounded-[10px] bg-[#08482D] text-[#DAE7C7] shadow-[0_6px_16px_-6px_rgba(8,72,45,0.55)] border border-white/25 inline-flex items-center justify-center group-hover:scale-105 transition-transform duration-200 shrink-0">
-            <svg class="w-4 h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <div class="site-header max-w-[1400px] mx-auto h-14 px-2.5 min-[380px]:px-3.5 sm:px-6 rounded-full flex items-center justify-between gap-1.5 min-[380px]:gap-2 sm:gap-4 pointer-events-auto hero-enter-badge">
+        <a href="#" id="brandResetLink" class="group inline-flex items-center gap-1.5 min-[380px]:gap-2.5 min-h-11 sm:min-h-9 focus:outline-none shrink-0">
+          <span class="w-7 h-7 min-[380px]:w-8 min-[380px]:h-8 rounded-[9px] min-[380px]:rounded-[10px] bg-[#08482D] text-[#DAE7C7] shadow-[0_6px_16px_-6px_rgba(8,72,45,0.55)] border border-white/25 inline-flex items-center justify-center group-hover:scale-105 transition-transform duration-200 shrink-0">
+            <svg class="w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
               <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
               <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
             </svg>
           </span>
-          <span class="font-brand text-[20px] sm:text-[22px] leading-none text-primary">the_techie<span class="text-accent">07</span></span>
+          <span class="font-brand text-[17px] min-[380px]:text-[20px] sm:text-[22px] leading-none text-primary">the_techie<span class="text-accent">07</span></span>
         </a>
 
-        <nav aria-label="Primary navigation" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <nav aria-label="Primary navigation" class="flex items-center gap-1.5 min-[380px]:gap-2 sm:gap-2.5 shrink-0">
           <button
             type="button"
             id="navSearchBtn"
             aria-label="Search resources"
-            class="btn-secondary w-9 h-9 inline-flex items-center justify-center cursor-pointer"
+            title="Search (/)"
+            class="btn-primary w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 inline-flex items-center justify-center cursor-pointer shrink-0"
           >
-            ${iconSvg('search', 'w-4 h-4 text-primary')}
+            ${iconSvg('search', 'w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4 text-[#DAE7C7]')}
           </button>
 
           <button
             type="button"
             id="navVaultBtn"
-            class="btn-primary h-9 px-3 sm:px-4 inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm cursor-pointer"
+            class="btn-primary h-8 min-[380px]:h-9 px-2.5 min-[380px]:px-3 sm:px-4 inline-flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 text-[11.5px] min-[380px]:text-xs sm:text-sm cursor-pointer shrink-0"
           >
-            ${iconSvg('archive', 'w-4 h-4 text-[#DAE7C7]')}
+            ${iconSvg('archive', 'w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4 text-[#DAE7C7]')}
             <span>Downloads</span>
             <span
               id="navVaultBadge"
@@ -58,7 +60,7 @@ function renderShell(): void {
       <!-- 2. SOFT MINT STUDIO HERO -->
       <section class="relative overflow-x-clip px-4 sm:px-6 lg:px-8">
         <canvas id="heroDotGrid" class="pointer-events-none absolute inset-0 z-0 w-full h-full" aria-hidden="true"></canvas>
-        <div class="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 pt-12 pb-14 sm:pt-18 sm:pb-16 text-center flex flex-col items-center">
+        <div class="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 pt-8 pb-10 sm:pt-18 sm:pb-16 text-center flex flex-col items-center">
           <div id="heroCharacterWrap" class="hero-enter-badge mb-5 relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-[#DAE7C7] to-[#C8DBB1] border-2 border-white/80 shadow-[0_14px_32px_-12px_rgba(8,72,45,0.28)] overflow-hidden cursor-pointer select-none">
             <img
               src="/assets/techie07-character.png"
@@ -68,13 +70,13 @@ function renderShell(): void {
               class="w-full h-full object-cover object-top scale-110 translate-y-1 pointer-events-none"
             />
           </div>
-          <div class="max-w-3xl">
+          <div class="w-full max-w-3xl min-w-0">
             <h1 class="hero-enter-line font-display text-[38px] sm:text-[52px] lg:text-[62px] font-bold leading-[1.04] tracking-[-0.035em] text-primary">
               Hey, <span id="heroWelcomeWord" class="text-accent tracking-[-0.022em] transition-opacity duration-200">coder</span>!
             </h1>
 
             <p class="hero-enter-sub mt-4 text-sm sm:text-[16px] text-secondary leading-[1.58] mx-auto max-w-[56ch]">
-              A collection of projects, templates, and experiments I've built along the way. Browse the folder structure, explore the code, and grab whatever helps your next build.
+              Free AI guides, open-source setups, and tools from my Reels. Search the keyword and grab what you need.
             </p>
 
             <div class="hero-enter-cta relative mt-12 lg:mt-8 inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
@@ -122,6 +124,44 @@ function renderShell(): void {
                 <span>Follow me on Insta</span>
               </a>
             </div>
+
+            <div
+              id="heroStatsBar"
+              aria-label="Site statistics"
+              class="hero-enter-cta mt-6 surface-card mx-auto inline-flex max-w-full items-center rounded-full px-1.5 py-1.5 min-[380px]:px-2.5 min-[380px]:py-2 sm:px-4 sm:py-2.5 divide-x divide-black/10 overflow-x-auto no-scrollbar"
+            >
+              <div class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 px-2 min-[380px]:px-2.5 sm:px-3.5 whitespace-nowrap shrink-0">
+                <span class="w-5 h-5 min-[380px]:w-6 min-[380px]:h-6 sm:w-7 sm:h-7 rounded-full bg-[#DAE7C7]/80 text-[#08482D] inline-flex items-center justify-center shrink-0">
+                  ${iconSvg('layers', 'w-2.5 h-2.5 min-[380px]:w-3 min-[380px]:h-3 sm:w-3.5 sm:h-3.5')}
+                </span>
+                <b id="statResourcesCount" class="font-display tabular-nums text-[11.5px] min-[380px]:text-[12.5px] sm:text-[14px] font-bold tracking-[-0.02em] text-primary">0</b>
+                <span id="statResourcesLabel" class="text-[10px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">resources</span>
+              </div>
+
+              <div class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 px-2 min-[380px]:px-2.5 sm:px-3.5 whitespace-nowrap shrink-0">
+                <span class="w-5 h-5 min-[380px]:w-6 min-[380px]:h-6 sm:w-7 sm:h-7 rounded-full bg-[#DAE7C7]/80 text-[#08482D] inline-flex items-center justify-center shrink-0">
+                  <svg class="w-2.5 h-2.5 min-[380px]:w-3 min-[380px]:h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </span>
+                <b id="statViewsCount" class="font-display tabular-nums text-[11.5px] min-[380px]:text-[12.5px] sm:text-[14px] font-bold tracking-[-0.02em] text-primary">0</b>
+                <span id="statViewsLabel" class="text-[10px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">views</span>
+              </div>
+
+              <div class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 px-2 min-[380px]:px-2.5 sm:px-3.5 whitespace-nowrap shrink-0">
+                <span class="w-5 h-5 min-[380px]:w-6 min-[380px]:h-6 sm:w-7 sm:h-7 rounded-full bg-[#DAE7C7]/80 text-[#08482D] inline-flex items-center justify-center shrink-0">
+                  <svg class="w-2.5 h-2.5 min-[380px]:w-3 min-[380px]:h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                </span>
+                <b id="statVisitsCount" class="font-display tabular-nums text-[11.5px] min-[380px]:text-[12.5px] sm:text-[14px] font-bold tracking-[-0.02em] text-primary">0</b>
+                <span id="statVisitsLabel" class="text-[10px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">visits</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -145,14 +185,14 @@ function renderShell(): void {
           </div>
 
           <div class="surface-card rounded-[20px] p-2.5 sm:p-3 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div id="categoryFilterBar" class="relative flex flex-wrap items-center gap-1 sm:gap-1.5">
+            <div id="categoryFilterBar" class="category-scroll-mask relative flex flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar max-w-full min-w-0 py-0.5 pr-6 lg:pr-0 snap-x snap-proximity">
               <span id="categoryActivePill" class="absolute top-0 left-0 rounded-full bg-[var(--accent)] pointer-events-none" aria-hidden="true"></span>
               ${CATEGORIES.map(
                 (cat, i) => `
                 <button
                   type="button"
                   data-cat="${cat}"
-                  class="filter-tab relative z-10 ${i === 0 ? 'active' : ''} h-9 px-3 sm:px-4 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer shrink-0"
+                  class="filter-tab relative z-10 ${i === 0 ? 'active' : ''} h-9 px-3 sm:px-4 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer shrink-0 snap-start"
                 >
                   ${cat}
                 </button>`
@@ -167,21 +207,53 @@ function renderShell(): void {
                 id="projectSearchInput"
                 type="text"
                 aria-label="Search resources"
-                placeholder="Search resources..."
-                class="field-input w-full h-11 sm:h-10 pl-10 pr-4 rounded-full text-sm"
+                placeholder="Search with keyword..."
+                class="field-input w-full h-11 sm:h-10 pl-10 pr-9 rounded-full text-sm"
               />
+              <button
+                type="button"
+                id="searchClearBtn"
+                aria-label="Clear search"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/10 hover:bg-black/20 text-primary items-center justify-center cursor-pointer transition-colors"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
             </div>
           </div>
 
           <div id="projectsGrid" class="grid grid-cols-1"></div>
           <div id="projectsDots" class="flex md:hidden items-center justify-center gap-1.5 mt-4"></div>
+          <div id="pdfOpenTip" class="mt-5 flex justify-center">
+            <p class="surface-inset border border-hairline rounded-full px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs text-secondary inline-flex items-center gap-1.5 whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-[#08482D] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 16v-4"/>
+                <path d="M12 8h.01"/>
+              </svg>
+              <span>PDF not opening? Tap <b class="font-semibold text-primary">&#8942;</b> &rarr; Open in browser</span>
+            </p>
+          </div>
 
-          <div id="emptyProjectsState" class="hidden surface-card rounded-[16px] p-10 text-center my-6">
-            <p class="text-lg font-medium text-primary">No matching resources</p>
-            <p class="text-sm text-secondary text-measure mx-auto mt-1.5">Clear your filters to see all available projects.</p>
-            <button type="button" id="resetFiltersBtn" class="mt-5 btn-primary h-11 sm:h-9 px-4 text-xs cursor-pointer">
-              Reset filters
-            </button>
+          <div id="emptyProjectsState" class="hidden surface-card rounded-[16px] p-8 sm:p-10 text-center my-6">
+            <p id="emptyProjectsTitle" class="text-lg font-semibold text-primary">No matching resources</p>
+            <p id="emptyProjectsSub" class="text-sm text-secondary text-measure mx-auto mt-1.5">Clear your filters to see all available projects.</p>
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <button type="button" id="resetFiltersBtn" class="btn-primary h-11 sm:h-9 px-4 text-xs cursor-pointer">
+                Reset filters
+              </button>
+              <a
+                id="emptyInstaBtn"
+                href="https://instagram.com/the_techie07"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);"
+                class="hidden h-11 sm:h-9 px-4 rounded-full text-xs font-medium text-white shadow-sm hover:opacity-95 transition-opacity items-center gap-1.5"
+              >
+                Follow @the_techie07
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -204,20 +276,20 @@ function renderShell(): void {
                 Restore on any device
               </h3>
               <p class="text-xs sm:text-sm text-secondary leading-relaxed max-w-[46ch]">
-                Paste your <span class="font-mono-code text-accent text-[11px] sm:text-xs px-1.5 py-0.5 rounded bg-[#DAE7C7]/60">receiptToken</span> to re-download your .zip anytime.
+                Paste your <span class="font-mono-code text-accent text-[11px] sm:text-xs px-1.5 py-0.5 rounded bg-[#DAE7C7]/60">receipt token</span> to re-download your .zip anytime.
               </p>
-              <div class="grid grid-cols-3 gap-2 pt-0.5">
+              <div class="grid grid-cols-1 min-[380px]:grid-cols-3 gap-2 pt-0.5">
                 <div class="surface-inset rounded-[10px] p-2.5 text-center sm:text-left">
                   <div class="font-mono-code text-[10px] sm:text-[11px] text-accent font-medium">01. Copy token</div>
-                  <div class="text-[11px] sm:text-xs text-secondary mt-0.5 truncate">From receipt</div>
+                  <div class="text-[11px] sm:text-xs text-secondary mt-0.5 leading-snug">From receipt</div>
                 </div>
                 <div class="surface-inset rounded-[10px] p-2.5 text-center sm:text-left">
                   <div class="font-mono-code text-[10px] sm:text-[11px] text-accent font-medium">02. Paste here</div>
-                  <div class="text-[11px] sm:text-xs text-secondary mt-0.5 truncate">On any device</div>
+                  <div class="text-[11px] sm:text-xs text-secondary mt-0.5 leading-snug">On any device</div>
                 </div>
                 <div class="surface-inset rounded-[10px] p-2.5 text-center sm:text-left">
                   <div class="font-mono-code text-[10px] sm:text-[11px] text-accent font-medium">03. Download</div>
-                  <div class="text-[11px] sm:text-xs text-secondary mt-0.5 truncate">Get your .zip</div>
+                  <div class="text-[11px] sm:text-xs text-secondary mt-0.5 leading-snug">Get your .zip</div>
                 </div>
               </div>
             </div>
@@ -248,9 +320,79 @@ function renderShell(): void {
       </section>
     </main>
 
-    <footer class="relative z-10 pt-2 pb-10 px-4 sm:px-6 lg:px-8 flex justify-center">
-      <div class="w-fit surface-card rounded-full px-6 py-3 text-center text-xs text-muted">
-        © 2026 Techie07. All rights reserved.
+    <footer class="relative z-10 pt-4 pb-10 px-3 sm:px-6 lg:px-8">
+      <div class="max-w-[1400px] mx-auto px-1 sm:px-6">
+        <div class="surface-card rounded-[24px] p-6 sm:p-8 lg:p-10">
+          <div class="grid grid-cols-2 md:grid-cols-12 gap-y-7 gap-x-4 md:gap-6">
+            <!-- Brand -->
+            <div class="col-span-2 md:col-span-5 space-y-3">
+              <a href="#" class="inline-flex items-center gap-2.5 focus:outline-none">
+                <span class="w-8 h-8 rounded-[10px] bg-[#08482D] text-[#DAE7C7] shadow-sm inline-flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+                  </svg>
+                </span>
+                <span class="font-brand text-[21px] leading-none text-primary">the_techie<span class="text-accent">07</span></span>
+              </a>
+              <p class="text-xs sm:text-[13px] text-secondary leading-relaxed max-w-[38ch] text-justify">
+                Free AI guides, open-source setups, and tools shared from my Instagram Reels. Search by keyword and open any guide directly.
+              </p>
+            </div>
+
+            <!-- Navigate -->
+            <div class="col-span-1 md:col-span-3 md:justify-self-center">
+              <h3 class="font-mono-code text-[11px] font-semibold uppercase tracking-wider text-muted mb-3">Navigate</h3>
+              <ul class="space-y-2 text-xs sm:text-[13px] text-secondary">
+                <li><a href="#reelsSection" class="hover:text-primary transition-colors">Reels</a></li>
+                <li><a href="#projectsSection" class="hover:text-primary transition-colors">Resources</a></li>
+                <li><a href="#tokenRecoverySection" class="hover:text-primary transition-colors">Recover purchase</a></li>
+              </ul>
+            </div>
+
+            <!-- Connect -->
+            <div class="col-span-1 md:col-span-4 md:justify-self-end">
+              <h3 class="font-mono-code text-[11px] font-semibold uppercase tracking-wider text-muted mb-3">Connect</h3>
+              <div class="flex items-center gap-2.5">
+                <a
+                  href="mailto:rohitttworkinfo@gmail.com"
+                  aria-label="Email rohitttworkinfo@gmail.com"
+                  title="Email rohitttworkinfo@gmail.com"
+                  class="w-10 h-10 rounded-[12px] bg-white border border-black/10 shadow-[0_6px_14px_-8px_rgba(16,20,16,0.22)] hover:-translate-y-0.5 active:scale-95 transition-all inline-flex items-center justify-center shrink-0"
+                >
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M22 6.5V18a2 2 0 0 1-2 2h-2V9.8l-6 4.4-6-4.4V20H4a2 2 0 0 1-2-2V6.5c0-.66.33-1.26.86-1.63a2 2 0 0 1 2.25.04L12 10l6.89-5.09a2 2 0 0 1 2.25-.04c.53.37.86.97.86 1.63Z"/>
+                    <path fill="#EA4335" d="M18 9.8V20h-1V10.5l-5 3.7-5-3.7V20H6V9.8l6 4.4 6-4.4Z" opacity="0"/>
+                    <path fill="#34A853" d="M18 9.8V20h2a2 2 0 0 0 2-2V6.5l-4 3.3Z"/>
+                    <path fill="#FBBC05" d="M2 6.5V18a2 2 0 0 0 2 2h2V9.8L2 6.5Z"/>
+                    <path fill="#EA4335" d="M20.86 4.87a2 2 0 0 0-2.25.04L12 10 5.39 4.91a2 2 0 0 0-2.25-.04L2 6.5l10 7.7 10-7.7-1.14-1.63Z"/>
+                    <path fill="#C5221F" d="M2 6.5l4 3.3V5.1L4.86 4.87A2 2 0 0 0 2 6.5Z"/>
+                  </svg>
+                </a>
+                <a
+                  href="https://www.instagram.com/the_techie07/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram @the_techie07"
+                  title="Instagram @the_techie07"
+                  style="background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);"
+                  class="w-10 h-10 rounded-[12px] text-white shadow-[0_6px_14px_-8px_rgba(221,42,123,0.45)] hover:-translate-y-0.5 hover:opacity-95 active:scale-95 transition-all inline-flex items-center justify-center shrink-0"
+                >
+                  <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-4 border-t border-hairline text-center text-[11.5px] text-muted">
+            &copy; 2026 Techie07. All rights reserved.
+          </div>
+        </div>
       </div>
     </footer>
 
@@ -545,16 +687,19 @@ function bootstrapApp(): void {
 
     if (grid && emptyBox && countLabel) {
       const kw = searchKeyword.trim().toLowerCase();
-      const filtered = projects.filter((p) => {
-        const matchCat = selectedCategory === 'All Drops' || p.category === selectedCategory;
-        const matchKw =
-          !kw ||
-          p.title.toLowerCase().includes(kw) ||
-          p.tagline.toLowerCase().includes(kw) ||
-          p.filename.toLowerCase().includes(kw) ||
-          p.tags.some((t) => t.toLowerCase().includes(kw));
-        return matchCat && matchKw;
-      });
+      const filtered = projects
+        .filter((p) => {
+          const matchCat = selectedCategory === 'All Drops' || p.category === selectedCategory;
+          const matchKw =
+            !kw ||
+            p.title.toLowerCase().includes(kw) ||
+            p.tagline.toLowerCase().includes(kw) ||
+            p.filename.toLowerCase().includes(kw) ||
+            (p.keyword?.toLowerCase().includes(kw) ?? false) ||
+            p.tags.some((t) => t.toLowerCase().includes(kw));
+          return matchCat && matchKw;
+        })
+        .sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)));
 
       const filterParts: string[] = [];
       if (selectedCategory !== 'All Drops') filterParts.push(selectedCategory);
@@ -566,10 +711,45 @@ function bootstrapApp(): void {
         filterSummary: filterParts.length > 0 ? filterParts.join(' + ') : undefined,
         onBuy: (pid) => modals.openCheckoutModal(pid),
         onDownload: (pid) => void modals.downloadProjectOrRemint(pid),
+        onCopyLink: (pid) => {
+          const shareUrl = `${window.location.origin}${window.location.pathname}#${encodeURIComponent(pid)}`;
+          if (navigator.clipboard && window.isSecureContext) {
+            void navigator.clipboard.writeText(shareUrl).then(
+              () => showToast('Direct guide link copied!'),
+              () => showToast(shareUrl)
+            );
+          } else {
+            showToast(shareUrl);
+          }
+        },
       });
+
+      const pdfOpenTip = document.getElementById('pdfOpenTip');
+      if (pdfOpenTip) {
+        pdfOpenTip.classList.toggle('hidden', !filtered.some((p) => Boolean(p.pdfUrl)));
+      }
+
+      const emptyTitle = document.getElementById('emptyProjectsTitle');
+      const emptySub = document.getElementById('emptyProjectsSub');
+      const emptyInstaBtn = document.getElementById('emptyInstaBtn');
+      const isEmptyWebsiteTab = selectedCategory === 'Website' && !kw && filtered.length === 0;
+      if (emptyTitle && emptySub && emptyInstaBtn) {
+        if (isEmptyWebsiteTab) {
+          emptyTitle.textContent = 'New drop arriving soon';
+          emptySub.textContent = 'Follow @the_techie07 on Instagram to get notified as soon as the next website source goes live.';
+          emptyInstaBtn.classList.remove('hidden');
+          emptyInstaBtn.classList.add('inline-flex');
+        } else {
+          emptyTitle.textContent = 'No matching resources';
+          emptySub.textContent = 'Clear your filters to see all available projects.';
+          emptyInstaBtn.classList.add('hidden');
+          emptyInstaBtn.classList.remove('inline-flex');
+        }
+      }
     }
 
     updateVaultBadge();
+    syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
   };
 
   const modals = new StorefrontModals(
@@ -601,16 +781,77 @@ function bootstrapApp(): void {
       document.querySelectorAll('#categoryFilterBar .filter-tab').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       syncCategoryPill(btn);
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       selectedCategory = (btn.dataset.cat as ProjectCategory) || 'All Drops';
       renderViews();
+      animateCardsWave(document.getElementById('projectsGrid'));
     });
   });
 
   const searchInput = document.getElementById('projectSearchInput') as HTMLInputElement | null;
+  const searchClearBtn = document.getElementById('searchClearBtn') as HTMLButtonElement | null;
+
+  const syncSearchClearBtn = () => {
+    if (!searchClearBtn) return;
+    const hasQuery = Boolean(searchKeyword.trim());
+    searchClearBtn.classList.toggle('hidden', !hasQuery);
+    searchClearBtn.classList.toggle('inline-flex', hasQuery);
+  };
 
   searchInput?.addEventListener('input', (e) => {
     searchKeyword = (e.target as HTMLInputElement).value;
+    syncSearchClearBtn();
     renderViews();
+  });
+
+  searchClearBtn?.addEventListener('click', () => {
+    searchKeyword = '';
+    if (searchInput) {
+      searchInput.value = '';
+      searchInput.focus();
+    }
+    syncSearchClearBtn();
+    renderViews();
+  });
+
+  // Update clear button when filters reset
+  const originalReset = resetFilters;
+  const resetWithClear = () => {
+    originalReset();
+    syncSearchClearBtn();
+  };
+  document.getElementById('resetFiltersBtn')?.addEventListener('click', resetWithClear);
+
+  // Deep-link support: open #card-<id> or #<id> directly when shared on Instagram
+  const focusHashCard = () => {
+    const rawHash = decodeURIComponent(window.location.hash.replace(/^#/, '').trim());
+    if (!rawHash || rawHash === 'projectsSection' || rawHash === 'tokenRecoverySection') return;
+    const id = rawHash.replace(/^card-/, '');
+    const targetProject = projects.find((p) => p.id === id);
+    if (!targetProject) return;
+    resetWithClear();
+    window.setTimeout(() => {
+      const cardEl = document.getElementById(`card-${targetProject.id}`);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        cardEl.classList.remove('card-target-highlight');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('card-target-highlight');
+      }
+    }, 80);
+  };
+
+  window.addEventListener('hashchange', focusHashCard);
+  focusHashCard();
+
+  searchInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      searchKeyword = '';
+      searchInput.value = '';
+      syncSearchClearBtn();
+      renderViews();
+      searchInput.blur();
+    }
   });
 
   window.addEventListener('keydown', (e) => {
@@ -685,6 +926,7 @@ function bootstrapApp(): void {
   }
 
   renderViews();
+  initSiteStats(projects.length);
   initPlayfulMotion();
   syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
   window.addEventListener('resize', () => {
@@ -707,11 +949,14 @@ function bootstrapApp(): void {
     }, 2400);
   }
 
-  // Sync canonical catalog prices & metadata from Cloudflare Worker
+  // Sync canonical catalog prices & metadata from Cloudflare Worker while keeping static PDF guides
   fetchServerCatalog()
     .then((serverProjects) => {
       if (Array.isArray(serverProjects) && serverProjects.length > 0) {
-        projects = serverProjects;
+        const serverIds = new Set(serverProjects.map((p) => p.id));
+        const staticGuides = FALLBACK_PROJECTS.filter((p) => p.pdfUrl && !serverIds.has(p.id));
+        projects = [...serverProjects, ...staticGuides];
+        updateResourcesStat(projects.length);
         renderViews();
       }
     })
