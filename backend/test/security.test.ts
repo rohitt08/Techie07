@@ -2,6 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { env } from 'cloudflare:workers';
 import { SELF } from 'cloudflare:test';
 import { computeHmacSha256Hex } from '../src/crypto/hmac';
+import { SERVER_CATALOG } from '../src/catalog';
 
 const TEST_RZP_SECRET = 'vitest_razorpay_secret';
 const TEST_WEBHOOK_SECRET = 'vitest_webhook_secret';
@@ -47,7 +48,21 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     for (const stmt of SCHEMA_SQL.split(';').map((s) => s.trim()).filter(Boolean)) {
       await env.DB.prepare(stmt).run();
     }
-    await env.ARCHIVES_BUCKET.put('archives/Pizza-Bite.zip', new Uint8Array([0x50, 0x4b, 0x03, 0x04]));
+    SERVER_CATALOG['test-fixture'] = {
+      id: 'test-fixture',
+      title: 'Test Fixture Archive',
+      category: 'Website',
+      version: 'v1.0',
+      size: '1.0 KB',
+      filename: 'Test-Fixture.zip',
+      r2ObjectKey: 'archives/Test-Fixture.zip',
+      priceInr: 49,
+      amountPaise: 4900,
+      tagline: 'Test archive for security verification',
+      tags: ['Test'],
+      files: [{ path: 'README.md', size: '1.0 KB' }],
+    };
+    await env.ARCHIVES_BUCKET.put('archives/Test-Fixture.zip', new Uint8Array([0x50, 0x4b, 0x03, 0x04]));
   });
 
   afterEach(() => {
@@ -61,7 +76,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        projectId: 'pizza-bite',
+        projectId: 'test-fixture',
         amount: 1,
         priceInr: 0,
       }),
@@ -83,18 +98,18 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
   });
 
   it('refuses order creation with 503 if archive does not exist in R2 before calling Razorpay', async () => {
-    await env.ARCHIVES_BUCKET.delete('archives/Pizza-Bite.zip');
+    await env.ARCHIVES_BUCKET.delete('archives/Test-Fixture.zip');
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
 
     const res = await SELF.fetch('https://example.com/api/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ projectId: 'pizza-bite' }),
+      body: JSON.stringify({ projectId: 'test-fixture' }),
     });
     expect(res.status).toBe(503);
     expect(fetchSpy).not.toHaveBeenCalled();
 
-    await env.ARCHIVES_BUCKET.put('archives/Pizza-Bite.zip', new Uint8Array([0x50, 0x4b, 0x03, 0x04]));
+    await env.ARCHIVES_BUCKET.put('archives/Test-Fixture.zip', new Uint8Array([0x50, 0x4b, 0x03, 0x04]));
   });
 
   it('rejects 1-char tampered HMAC signature and conflicting payment_id replays', async () => {
@@ -103,7 +118,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     await SELF.fetch('https://example.com/api/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ projectId: 'pizza-bite' }),
+      body: JSON.stringify({ projectId: 'test-fixture' }),
     });
 
     const paymentId = 'pay_RzpProd002';
@@ -151,7 +166,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     await SELF.fetch('https://example.com/api/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ projectId: 'pizza-bite' }),
+      body: JSON.stringify({ projectId: 'test-fixture' }),
     });
 
     const paymentId = 'pay_RzpProd003';
@@ -182,7 +197,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
 
     const dlRes = await SELF.fetch(unlocked.downloadUrl);
     expect(dlRes.status).toBe(200);
-    expect(dlRes.headers.get('Content-Disposition')).toBe('attachment; filename="Pizza-Bite.zip"');
+    expect(dlRes.headers.get('Content-Disposition')).toBe('attachment; filename="Test-Fixture.zip"');
     const dlBytes = new Uint8Array(await dlRes.arrayBuffer());
     expect(Array.from(dlBytes)).toEqual([0x50, 0x4b, 0x03, 0x04]);
 
@@ -207,7 +222,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     await SELF.fetch('https://example.com/api/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ projectId: 'pizza-bite' }),
+      body: JSON.stringify({ projectId: 'test-fixture' }),
     });
 
     const webhookBody = JSON.stringify({

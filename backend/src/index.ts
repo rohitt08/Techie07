@@ -524,6 +524,123 @@ async function handleRecoverDownload(request: Request, env: Env): Promise<Respon
   );
 }
 
+const RATE_LIMIT_BUCKETS = new Map<string, number[]>();
+
+function checkRateLimit(
+  request: Request,
+  routeKey: string,
+  maxRequests: number,
+  windowMs: number
+): { allowed: true } | { allowed: false; retryAfterSec: number } {
+  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'local';
+  const bucketKey = `${routeKey}:${ip}`;
+  const now = Date.now();
+  const cutoff = now - windowMs;
+
+  const recent = (RATE_LIMIT_BUCKETS.get(bucketKey) || []).filter((ts) => ts > cutoff);
+  if (recent.length >= maxRequests) {
+    const oldest = recent[0] ?? now;
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
+    return { allowed: false, retryAfterSec };
+  }
+
+  recent.push(now);
+  RATE_LIMIT_BUCKETS.set(bucketKey, recent);
+
+  // Opportunistic cleanup so map stays bounded under load
+  if (RATE_LIMIT_BUCKETS.size > 1000) {
+    for (const [k, list] of RATE_LIMIT_BUCKETS) {
+      const kept = list.filter((ts) => ts > cutoff);
+      if (kept.length === 0) RATE_LIMIT_BUCKETS.delete(k);
+      else RATE_LIMIT_BUCKETS.set(k, kept);
+    }
+  }
+
+  return { allowed: true };
+}
+
+let statsTableReady = false;
+
+async function ensureStatsTable(env: Env): Promise<void> {
+  if (statsTableReady) return;
+  await env.DB.prepare(
+    'CREATE TABLE IF NOT EXISTS site_stats (key TEXT PRIMARY KEY, value INTEGER NOT NULL DEFAULT 0)'
+  ).run();
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO site_stats (key, value) VALUES (?, 0)').bind('views'),
+    env.DB.prepare('INSERT OR IGNORE INTO site_stats (key, value) VALUES (?, 0)').bind('visits'),
+  ]);
+  statsTableReady = true;
+}
+
+async function readSiteStats(env: Env): Promise<{ views: number; visits: number }> {
+  await ensureStatsTable(env);
+  const rows = await env.DB.prepare('SELECT key, value FROM site_stats WHERE key IN (?, ?)')
+    .bind('views', 'visits')
+    .all<{ key: string; value: number }>();
+
+  let views = 0;
+  let visits = 0;
+  for (const row of rows.results || []) {
+    if (row.key === 'views') views = Math.max(0, Number(row.value) || 0);
+    if (row.key === 'visits') visits = Math.max(0, Number(row.value) || 0);
+  }
+  return { views, visits };
+}
+
+async function handleGetStats(request: Request, env: Env): Promise<Response> {
+  const stats = await readSiteStats(env);
+  return jsonResponse(stats, 200, request, env);
+}
+
+async function handleIncrementStat(request: Request, env: Env): Promise<Response> {
+  const body = await readBoundedText(request);
+  if (!body.ok) {
+    return jsonResponse({ error: body.error }, body.status, request, env);
+  }
+
+  let parsed: { metric?: unknown };
+  try {
+    parsed = JSON.parse(body.text) as { metric?: unknown };
+  } catch {
+    return jsonResponse({ error: 'Invalid JSON body' }, 400, request, env);
+  }
+
+  const metric = parsed.metric;
+  if (metric !== 'views' && metric !== 'visits') {
+    return jsonResponse({ error: 'Invalid metric' }, 400, request, env);
+  }
+
+  await ensureStatsTable(env);
+  await env.DB.prepare(
+    'INSERT INTO site_stats (key, value) VALUES (?, 1) ON CONFLICT(key) DO UPDATE SET value = value + 1'
+  )
+    .bind(metric)
+    .run();
+
+  const stats = await readSiteStats(env);
+  return jsonResponse(stats, 200, request, env);
+}
+
+function enforceRateLimit(
+  request: Request,
+  env: Env,
+  routeKey: string,
+  maxRequests: number,
+  windowMs = 60_000
+): Response | null {
+  const result = checkRateLimit(request, routeKey, maxRequests, windowMs);
+  if (result.allowed) return null;
+  logJson('warn', 'rate_limit_exceeded', { route: routeKey, retryAfterSec: result.retryAfterSec });
+  return jsonResponse(
+    { error: 'Too many requests. Please try again shortly.' },
+    429,
+    request,
+    env,
+    { 'Retry-After': String(result.retryAfterSec) }
+  );
+}
+
 export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     if (request.method === 'OPTIONS') {
@@ -553,15 +670,33 @@ export default {
         return jsonResponse({ projects: getPublicCatalog() }, 200, request, env);
       }
 
+      if (request.method === 'GET' && url.pathname === '/api/stats') {
+        const blocked = enforceRateLimit(request, env, 'stats_get', 30);
+        if (blocked) return blocked;
+        return await handleGetStats(request, env);
+      }
+
+      if (request.method === 'POST' && url.pathname === '/api/stats') {
+        const blocked = enforceRateLimit(request, env, 'stats_post', 12);
+        if (blocked) return blocked;
+        return await handleIncrementStat(request, env);
+      }
+
       if (request.method === 'GET' && url.pathname === '/api/download') {
+        const blocked = enforceRateLimit(request, env, 'download', 30);
+        if (blocked) return blocked;
         return await handleLifetimeDownload(request, env);
       }
 
       if (request.method === 'POST' && url.pathname === '/api/create-order') {
+        const blocked = enforceRateLimit(request, env, 'create_order', 10);
+        if (blocked) return blocked;
         return await handleCreateOrder(request, env);
       }
 
       if (request.method === 'POST' && url.pathname === '/api/verify-payment') {
+        const blocked = enforceRateLimit(request, env, 'verify_payment', 20);
+        if (blocked) return blocked;
         return await handleVerifyPayment(request, env);
       }
 
@@ -570,6 +705,8 @@ export default {
       }
 
       if (request.method === 'POST' && url.pathname === '/api/recover-download') {
+        const blocked = enforceRateLimit(request, env, 'recover_download', 15);
+        if (blocked) return blocked;
         return await handleRecoverDownload(request, env);
       }
 
