@@ -4,7 +4,7 @@ import type {
   VerifyPaymentResponse,
 } from '../types/project';
 
-function buildApiUrl(path: string): string {
+export function buildApiUrl(path: string): string {
   const base = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
   return `${base}${path}`;
 }
