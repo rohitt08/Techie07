@@ -1,6 +1,6 @@
 import type { ProjectItem } from '../types/project';
 import { escapeHtml, renderCardActionCta, renderLockStatusBadge } from './cardHelpers';
-import { renderProjectSchematic } from './projectVisuals';
+import { getKeywordBadgeStyle, renderProjectSchematic } from './projectVisuals';
 
 interface GridRenderOptions {
   projects: ProjectItem[];
@@ -8,7 +8,17 @@ interface GridRenderOptions {
   filterSummary?: string;
   onBuy: (projectId: string) => void;
   onDownload: (projectId: string) => void;
+  onCopyLink?: (projectId: string) => void;
 }
+
+const LINK_ICON_SVG = `<svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+</svg>`;
+
+const CHECK_ICON_SVG = `<svg class="w-4 h-4 text-[#08482D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M20 6 9 17l-5-5"/>
+</svg>`;
 
 function bindGridActions(container: HTMLElement, opts: GridRenderOptions): void {
   container.querySelectorAll<HTMLElement>('[data-grid-action]').forEach((btn) => {
@@ -17,6 +27,27 @@ function bindGridActions(container: HTMLElement, opts: GridRenderOptions): void 
       const pid = btn.dataset.projectId!;
       if (action === 'buy') opts.onBuy(pid);
       if (action === 'download') opts.onDownload(pid);
+      if (action === 'copy-link') {
+        opts.onCopyLink?.(pid);
+        btn.innerHTML = CHECK_ICON_SVG;
+        btn.setAttribute('aria-label', 'Link copied');
+        window.setTimeout(() => {
+          btn.innerHTML = LINK_ICON_SVG;
+          btn.setAttribute('aria-label', 'Copy direct link');
+        }, 1500);
+      }
+      if (action === 'copy-keyword') {
+        const kw = btn.dataset.keyword || '';
+        if (!kw) return;
+        const orig = btn.textContent || kw;
+        if (navigator.clipboard && window.isSecureContext) {
+          void navigator.clipboard.writeText(kw).catch(() => {});
+        }
+        btn.textContent = '✓ COPIED';
+        window.setTimeout(() => {
+          btn.textContent = orig;
+        }, 1200);
+      }
     });
   });
 }
@@ -121,25 +152,52 @@ export function renderProjectsGrid(
       const isWebsite = proj.category === 'Website';
       const isUnlocked = unlockedIds.has(proj.id);
       return `
-        <article class="catalog-card surface-card rounded-[16px] p-5 sm:p-7 w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-center flex flex-col justify-between">
+        <article id="card-${escapeHtml(proj.id)}" class="group catalog-card surface-card scroll-mt-24 rounded-[16px] p-5 sm:p-7 w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-center flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-4">
-              <span class="font-mono-code text-xs text-accent">${escapeHtml(proj.category)}</span>
-              ${renderLockStatusBadge(isUnlocked, isWebsite)}
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono-code text-xs text-accent truncate">${escapeHtml(proj.category)}</span>
+                ${
+                  proj.category === 'Editing'
+                    ? `<span class="font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#F3E8F8] text-[#6B2F8A] border border-[#6B2F8A]/20 whitespace-nowrap shrink-0">Service</span>`
+                    : ''
+                }
+                ${
+                  proj.isNew
+                    ? `<span class="badge-new font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" aria-label="Latest guide">
+                        <span class="badge-new-dot" aria-hidden="true"></span>
+                        <span>NEW</span>
+                      </span>`
+                    : ''
+                }
+              </div>
+              ${
+                proj.keyword
+                  ? `<button
+                      type="button"
+                      data-grid-action="copy-keyword"
+                      data-project-id="${escapeHtml(proj.id)}"
+                      data-keyword="${escapeHtml(proj.keyword)}"
+                      title="Tap to copy keyword"
+                      style="${getKeywordBadgeStyle(proj.id)}"
+                      class="font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer hover:opacity-85 active:scale-95 transition-all"
+                    >${escapeHtml(proj.keyword)}</button>`
+                  : renderLockStatusBadge(isUnlocked, isWebsite)
+              }
             </div>
 
-            <div class="h-28 rounded-[8px] surface-inset mb-4 flex items-center justify-center overflow-hidden">
-              ${renderProjectSchematic(proj.id)}
+            <div class="h-32 sm:h-[136px] rounded-[12px] mb-4 flex items-center justify-center overflow-hidden">
+              ${renderProjectSchematic(proj.id, proj)}
             </div>
 
-            <h3 class="text-base font-medium text-primary leading-6">${escapeHtml(proj.title)}</h3>
-            <p class="text-[13px] text-secondary leading-[1.5] mt-1.5">${escapeHtml(proj.tagline)}</p>
+            <h3 class="font-display text-[17px] font-semibold tracking-[-0.015em] text-primary leading-[1.3]">${escapeHtml(proj.title)}</h3>
+            <p class="text-[13px] text-secondary leading-[1.52] mt-1.5">${escapeHtml(proj.tagline)}</p>
 
             <div class="mt-4 flex flex-wrap gap-1.5">
               ${proj.tags
                 .map(
                   (tag) =>
-                    `<span class="tag-chip font-mono-code text-[11px] px-2.5 py-0.5 rounded-[6px]">${escapeHtml(tag)}</span>`
+                    `<span class="font-mono-code text-[10.5px] font-medium text-secondary bg-white/75 border border-black/8 shadow-[0_1px_2px_rgba(16,20,16,0.04)] px-2.5 py-0.5 rounded-[7px]">${escapeHtml(tag)}</span>`
                 )
                 .join('')}
             </div>
@@ -157,8 +215,54 @@ export function renderProjectsGrid(
                     ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'h-11 sm:h-10 px-6 min-w-[112px]', false)}
                   </div>
                 </div>`
-              : `<div class="mt-5">
-                  ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'w-full h-11 sm:h-10 px-6', false)}
+              : `<div class="mt-5 flex items-center gap-2">
+                  ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'flex-1 h-11 sm:h-10 px-4', false)}
+                  ${
+                    proj.category === 'Editing'
+                      ? `<a
+                          href="https://ig.me/m/the_techie07"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Message @the_techie07 on Instagram DM"
+                          title="DM @the_techie07"
+                          style="background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);"
+                          class="w-11 h-11 sm:w-10 sm:h-10 rounded-full text-white shadow-[0_6px_14px_-6px_rgba(221,42,123,0.55)] hover:opacity-95 active:scale-[0.96] transition-all inline-flex items-center justify-center shrink-0"
+                        >
+                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+                          </svg>
+                        </a>`
+                      : proj.reelUrl
+                        ? `<a
+                            href="${escapeHtml(proj.reelUrl)}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Watch reel for ${escapeHtml(proj.title)} on Instagram"
+                            title="Watch Reel"
+                            style="background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);"
+                            class="w-11 h-11 sm:w-10 sm:h-10 rounded-full text-white shadow-[0_6px_14px_-6px_rgba(221,42,123,0.55)] hover:opacity-95 active:scale-[0.96] transition-all inline-flex items-center justify-center shrink-0"
+                          >
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <rect x="3" y="3" width="18" height="18" rx="5"/>
+                              <path d="M3.5 8.5h17M9.5 3.5l2.5 5M15 3.5l2.5 5"/>
+                              <path d="M10 12.2v4.6a.4.4 0 0 0 .6.35l3.9-2.3a.4.4 0 0 0 0-.7l-3.9-2.3a.4.4 0 0 0-.6.35Z" fill="currentColor" stroke="none"/>
+                            </svg>
+                          </a>`
+                        : ''
+                  }
+                  <button
+                    type="button"
+                    data-grid-action="copy-link"
+                    data-project-id="${escapeHtml(proj.id)}"
+                    aria-label="Copy link to ${escapeHtml(proj.title)}"
+                    title="Copy direct link"
+                    class="btn-secondary w-11 h-11 sm:w-10 sm:h-10 inline-flex items-center justify-center shrink-0 cursor-pointer"
+                  >
+                    <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                    </svg>
+                  </button>
                 </div>`
           }
         </article>

@@ -48,6 +48,20 @@ export function renderCardActionCta(
   const safeId = escapeHtml(proj.id);
 
   const isFree = proj.priceInr === 0;
+  if (isFree && proj.pdfUrl) {
+    return `<a
+      href="${escapeHtml(proj.pdfUrl)}"
+      target="_blank"
+      rel="noopener"
+      data-track-view="1"
+      data-project-id="${safeId}"
+      class="btn-primary ${sizeClasses} text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer no-underline"
+    >
+      ${iconSvg('download', 'w-3.5 h-3.5 shrink-0')}
+      <span>Open PDF</span>
+    </a>`;
+  }
+
   if (isUnlocked || isFree) {
     return `<button
       type="button"

@@ -12,6 +12,130 @@ export function initPlayfulMotion(): void {
 
   const heroSection = document.getElementById('heroDotGrid')?.closest('section');
 
+  // Top 2.5px scroll-progress hairline bar
+  if (!document.getElementById('scrollProgressBar')) {
+    const progressBar = document.createElement('div');
+    progressBar.id = 'scrollProgressBar';
+    progressBar.setAttribute('aria-hidden', 'true');
+    progressBar.style.cssText =
+      'position:fixed;top:0;left:0;right:0;height:2.5px;z-index:60;pointer-events:none;background:linear-gradient(90deg,#08482D 0%,#15803D 100%);transform-origin:left center;transform:scaleX(0);will-change:transform;';
+    document.body.appendChild(progressBar);
+
+    gsap.to(progressBar, {
+      scaleX: 1,
+      ease: 'none',
+      scrollTrigger: {
+        start: 0,
+        end: 'max',
+        scrub: 0.15,
+      },
+    });
+  }
+
+  // Subtle navbar scroll depth once scrolled past 40px
+  const siteHeader = document.querySelector<HTMLElement>('.site-header');
+  if (siteHeader) {
+    ScrollTrigger.create({
+      start: 40,
+      onEnter: () => {
+        gsap.to(siteHeader, {
+          scale: 0.985,
+          boxShadow:
+            'inset 0 1.5px 1px rgba(255,255,255,0.92), inset 0 -1px 1px rgba(8,72,45,0.12), 0 18px 36px -14px rgba(8,72,45,0.22)',
+          duration: 0.28,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+      },
+      onLeaveBack: () => {
+        gsap.to(siteHeader, {
+          scale: 1,
+          boxShadow:
+            'inset 0 1.5px 1px rgba(255,255,255,0.88), inset 0 -1px 1px rgba(8,72,45,0.08), 0 12px 32px -12px rgba(8,72,45,0.14)',
+          duration: 0.28,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+      },
+    });
+  }
+
+  // Section heading pills subtle pop-in (Resources & Recover)
+  ['#projectsSection h2', '#tokenRecoverySection h2'].forEach((sel) => {
+    const heading = document.querySelector<HTMLElement>(sel);
+    const pill = heading?.parentElement;
+    if (!pill) return;
+    gsap.fromTo(
+      pill,
+      { opacity: 0, y: 12, scale: 0.96 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.45,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: pill,
+          start: 'top 90%',
+          once: true,
+        },
+      }
+    );
+  });
+
+  // Subtle hero scroll parallax (character portrait & handwritten note)
+  if (heroSection) {
+    const heroChar = document.getElementById('heroCharacterWrap');
+    const heroNote = heroSection.querySelector<HTMLElement>('.doodle-note');
+    if (heroChar) {
+      gsap.to(heroChar, {
+        y: 28,
+        scale: 0.94,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroSection,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.4,
+        },
+      });
+    }
+    if (heroNote) {
+      gsap.to(heroNote, {
+        y: -14,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroSection,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.4,
+        },
+      });
+    }
+  }
+
+  // Animated stat count-up on #heroStatsBar
+  ['statResourcesCount', 'statViewsCount', 'statVisitsCount'].forEach((id, idx) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const target = Number((el.textContent || '0').replace(/[^0-9]/g, ''));
+    if (!Number.isFinite(target) || target <= 0) return;
+    const counter = { val: 0 };
+    gsap.to(counter, {
+      val: target,
+      duration: 0.9,
+      delay: 0.25 + idx * 0.08,
+      ease: 'power2.out',
+      onUpdate: () => {
+        el.textContent = Math.round(counter.val).toLocaleString('en-IN');
+      },
+      onComplete: () => {
+        el.textContent = target.toLocaleString('en-IN');
+      },
+    });
+  });
+
   // 0. Interactive Hero Character subtle mouse follow & playful click bounce
   const charWrap = document.getElementById('heroCharacterWrap');
   if (charWrap && heroSection) {
@@ -78,32 +202,6 @@ export function initPlayfulMotion(): void {
       },
     });
   }
-
-  // 4. 3D Tilt + Water-Glass Glare on Project Cards
-  document.querySelectorAll<HTMLElement>('.catalog-card').forEach((card) => {
-    const rxTo = gsap.quickTo(card, 'rotationX', { duration: 0.35, ease: 'power3.out' });
-    const ryTo = gsap.quickTo(card, 'rotationY', { duration: 0.35, ease: 'power3.out' });
-
-    gsap.set(card, { transformPerspective: 900 });
-
-    card.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const rect = card.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
-      rxTo((0.5 - py) * 9);
-      ryTo((px - 0.5) * 11);
-      card.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
-      card.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
-      card.style.setProperty('--glare-opacity', '1');
-    });
-
-    card.addEventListener('pointerleave', () => {
-      rxTo(0);
-      ryTo(0);
-      card.style.setProperty('--glare-opacity', '0');
-    });
-  });
 
   // 5. Interactive Magnetic Dot-Grid in Hero (mouse + touch finger + gentle mobile wave)
   const dotCanvas = document.getElementById('heroDotGrid') as HTMLCanvasElement | null;
@@ -286,4 +384,27 @@ export function syncCategoryPill(activeBtn: HTMLElement | null, immediate = fals
     ease: 'power3.out',
     overwrite: 'auto',
   });
+}
+
+/**
+ * Soft staggered entrance wave when switching resource categories.
+ */
+export function animateCardsWave(grid: HTMLElement | null): void {
+  if (!grid || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cards = Array.from(grid.querySelectorAll<HTMLElement>('.catalog-card'));
+  if (cards.length === 0) return;
+
+  gsap.fromTo(
+    cards,
+    { opacity: 0, y: 14 },
+    {
+      opacity: 1,
+      y: 0,
+      duration: 0.34,
+      stagger: 0.035,
+      ease: 'power2.out',
+      clearProps: 'transform,opacity',
+      overwrite: 'auto',
+    }
+  );
 }

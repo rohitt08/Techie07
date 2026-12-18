@@ -1,34 +1,197 @@
-/**
- * Renders crisp per-project UI previews in the Soft Mint Studio palette.
- */
+import type { ProjectItem } from '../types/project';
 
-const SCHEMATICS: Record<string, string> = {
-  'pizza-bite': `
-    <svg class="w-full h-full" viewBox="0 0 320 112" fill="none" aria-hidden="true">
-      <rect x="16" y="16" width="166" height="80" rx="8" fill="#FFFFFF" stroke="rgba(16,20,16,0.1)"/>
-      <text x="28" y="35" fill="#101410" font-family="JetBrains Mono, monospace" font-size="9" font-weight="500">Menu Grid</text>
-      <rect x="28" y="45" width="66" height="18" rx="4" fill="#DAE7C7"/>
-      <rect x="102" y="45" width="66" height="18" rx="4" fill="#EEF3E5"/>
-      <rect x="28" y="69" width="66" height="18" rx="4" fill="#EEF3E5"/>
-      <rect x="102" y="69" width="66" height="18" rx="4" fill="#DAE7C7"/>
-      <rect x="192" y="16" width="112" height="80" rx="8" fill="#FFFFFF" stroke="rgba(8,72,45,0.28)"/>
-      <text x="204" y="35" fill="#5E5E61" font-family="JetBrains Mono, monospace" font-size="9">Order Ticket</text>
-      <text x="204" y="54" fill="#101410" font-family="JetBrains Mono, monospace" font-size="9">2x Margherita</text>
-      <text x="204" y="72" fill="#08482D" font-family="JetBrains Mono, monospace" font-size="9" font-weight="500">Ready to run</text>
-    </svg>
-  `,
+/**
+ * Maps each guide ID to its matching local brand logo in /assets/logos/.
+ */
+const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; accent: string; border: string }> = {
+  // Claude
+  'claude-reel-studio-setup': {
+    src: '/assets/logos/claude.svg',
+    alt: 'Claude logo',
+    bg: '#FBF3EE',
+    accent: '#B4532A',
+    border: 'rgba(217,119,87,0.28)',
+  },
+  'hyperframes-setup-guide': {
+    src: '/assets/logos/claude.svg',
+    alt: 'Claude logo',
+    bg: '#FBF3EE',
+    accent: '#B4532A',
+    border: 'rgba(217,119,87,0.28)',
+  },
+
+  // GitHub & Open Source
+  'freefall-skydive-setup': {
+    src: '/assets/logos/github.svg',
+    alt: 'GitHub logo',
+    bg: '#F2F4F3',
+    accent: '#181717',
+    border: 'rgba(24,23,23,0.18)',
+  },
+  'gta6-clips-kitty-setup': {
+    src: '/assets/logos/github.svg',
+    alt: 'GitHub logo',
+    bg: '#F2F4F3',
+    accent: '#181717',
+    border: 'rgba(24,23,23,0.18)',
+  },
+  'site-forensic-audit-skill': {
+    src: '/assets/logos/github.svg',
+    alt: 'GitHub logo',
+    bg: '#F2F4F3',
+    accent: '#181717',
+    border: 'rgba(24,23,23,0.18)',
+  },
+  'unslop-skill-setup': {
+    src: '/assets/logos/github.svg',
+    alt: 'GitHub logo',
+    bg: '#F2F4F3',
+    accent: '#181717',
+    border: 'rgba(24,23,23,0.18)',
+  },
+  'nemotron-3-ultra-opencode': {
+    src: '/assets/logos/nvidia.svg',
+    alt: 'NVIDIA logo',
+    bg: '#F1F7EC',
+    accent: '#3F6A00',
+    border: 'rgba(118,185,0,0.32)',
+  },
+  'openultron-setup-guide': {
+    src: '/assets/logos/ollama.svg',
+    alt: 'Ollama logo',
+    bg: '#F2F4F3',
+    accent: '#181717',
+    border: 'rgba(24,23,23,0.18)',
+  },
+  'wacrm-setup-guide': {
+    src: '/assets/logos/whatsapp.svg',
+    alt: 'WhatsApp logo',
+    bg: '#EEF9F2',
+    accent: '#15803D',
+    border: 'rgba(37,211,102,0.32)',
+  },
+
+  // Tools
+  'chatgpt-metricool-setup': {
+    src: '/assets/logos/openai.svg',
+    alt: 'ChatGPT / OpenAI logo',
+    bg: '#F3F4F6',
+    accent: '#111111',
+    border: 'rgba(17,17,17,0.18)',
+  },
+  'cloudflare-3-free-rules': {
+    src: '/assets/logos/cloudflare.svg',
+    alt: 'Cloudflare logo',
+    bg: '#FDF4EC',
+    accent: '#C2590A',
+    border: 'rgba(243,128,32,0.32)',
+  },
+  'free-ai-website-builder': {
+    src: '/assets/logos/html5.svg',
+    alt: 'HTML5 logo',
+    bg: '#FDF2EE',
+    accent: '#B93B1A',
+    border: 'rgba(227,79,38,0.28)',
+  },
+  'gemini-argon-guide': {
+    src: '/assets/logos/googlegemini.svg',
+    alt: 'Google Gemini logo',
+    bg: '#EEF4FD',
+    accent: '#1D4ED8',
+    border: 'rgba(66,133,244,0.28)',
+  },
+  'google-ai-plus-student-trial': {
+    src: '/assets/logos/googlegemini.svg',
+    alt: 'Google Gemini logo',
+    bg: '#EEF4FD',
+    accent: '#1D4ED8',
+    border: 'rgba(66,133,244,0.28)',
+  },
+  'smart-qr-restaurant-system': {
+    src: '/assets/logos/qrcode.svg',
+    alt: 'QR code icon',
+    bg: '#EEF5F0',
+    accent: '#08482D',
+    border: 'rgba(8,72,45,0.24)',
+  },
+
+  // Editing
+  'reel-editing-packages': {
+    src: '/assets/logos/instagram.svg',
+    alt: 'Instagram Reels logo',
+    bg: '#FCF1F5',
+    accent: '#BE185D',
+    border: 'rgba(228,64,95,0.28)',
+  },
 };
 
-export function renderProjectSchematic(projectId: string): string {
-  if (SCHEMATICS[projectId]) {
-    return SCHEMATICS[projectId];
-  }
+const FALLBACK_LOGO = {
+  src: '/assets/logos/github.svg',
+  alt: 'Resource logo',
+  bg: '#EEF5F0',
+  accent: '#08482D',
+  border: 'rgba(8,72,45,0.2)',
+};
+
+function escapeAttr(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) => {
+    if (ch === '&') return '&amp;';
+    if (ch === '<') return '&lt;';
+    if (ch === '>') return '&gt;';
+    if (ch === '"') return '&quot;';
+    return '&#39;';
+  });
+}
+
+export function getKeywordBadgeStyle(projectId: string): string {
+  const logo = PROJECT_LOGOS[projectId] || FALLBACK_LOGO;
+  return `background:${logo.bg};color:${logo.accent};border:1px solid ${logo.border};`;
+}
+
+export function renderProjectSchematic(projectId: string, _project?: ProjectItem): string {
+  const logo = PROJECT_LOGOS[projectId] || FALLBACK_LOGO;
+
   return `
-    <svg class="w-full h-full" viewBox="0 0 320 112" fill="none" aria-hidden="true">
-      <rect x="16" y="18" width="288" height="76" rx="8" fill="#FFFFFF" stroke="rgba(16,20,16,0.1)"/>
-      <text x="28" y="40" fill="#101410" font-family="JetBrains Mono, monospace" font-size="9">src/index.ts</text>
-      <text x="28" y="58" fill="#5E5E61" font-family="JetBrains Mono, monospace" font-size="9">package.json</text>
-      <text x="28" y="76" fill="#08482D" font-family="JetBrains Mono, monospace" font-size="9">README.md</text>
-    </svg>
+    <div
+      class="relative w-full h-full flex items-center justify-center rounded-[12px] overflow-hidden"
+      style="background:${logo.bg};border:1.5px solid ${logo.accent}55;"
+    >
+      <!-- Subtle dot-grid studio texture -->
+      <span
+        class="pointer-events-none absolute inset-0"
+        style="background-image:radial-gradient(${logo.accent}22 1px, transparent 1px);background-size:14px 14px;"
+        aria-hidden="true"
+      ></span>
+
+      <!-- Soft radial brand aura -->
+      <span
+        class="pointer-events-none absolute w-36 h-24 rounded-full blur-2xl opacity-35 transition-opacity duration-300 group-hover:opacity-55"
+        style="background:${logo.accent};"
+        aria-hidden="true"
+      ></span>
+
+      <!-- Stacked-sheet guide depth layers behind logo tile -->
+      <span
+        class="pointer-events-none absolute w-24 h-16 sm:w-28 sm:h-[72px] rounded-[16px] bg-white/55 border border-black/6 -rotate-6 -translate-x-2.5 translate-y-1 transition-transform duration-300 ease-out group-hover:-rotate-9 group-hover:-translate-x-3.5"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="pointer-events-none absolute w-24 h-16 sm:w-28 sm:h-[72px] rounded-[16px] bg-white/70 border border-black/6 rotate-6 translate-x-2.5 translate-y-1 transition-transform duration-300 ease-out group-hover:rotate-9 group-hover:translate-x-3.5"
+        aria-hidden="true"
+      ></span>
+
+      <!-- Centered logo tile -->
+      <div class="relative z-10 w-24 h-16 sm:w-28 sm:h-[72px] rounded-[16px] bg-white shadow-[0_10px_24px_-10px_rgba(16,20,16,0.28)] border border-black/6 flex items-center justify-center shrink-0">
+        <img
+          src="${logo.src}"
+          alt="${escapeAttr(logo.alt)}"
+          width="48"
+          height="48"
+          loading="lazy"
+          decoding="async"
+          class="w-11 h-11 sm:w-12 sm:h-12 object-contain transition-transform duration-200 ease-out group-hover:scale-105"
+        />
+      </div>
+    </div>
   `;
 }

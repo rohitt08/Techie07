@@ -95,13 +95,12 @@ export function initReelsCarousel(container: HTMLElement): void {
             class="reel-strip-card relative shrink-0 w-[154px] h-[274px] sm:w-[186px] sm:h-[330px] rounded-[20px] overflow-hidden block focus:outline-none"
           >
             <video
-              src="${reel.videoUrl}"
+              data-src="${reel.videoUrl}"
               ${reel.posterUrl ? `poster="${reel.posterUrl}"` : ''}
-              autoplay
               muted
               loop
               playsinline
-              preload="metadata"
+              preload="none"
               class="w-full h-full object-cover"
             ></video>
             <div class="absolute inset-x-0 bottom-0 p-3 flex items-center justify-between gap-2 bg-gradient-to-t from-[#101410]/45 via-[#101410]/10 to-transparent pointer-events-none">
@@ -241,21 +240,61 @@ export function initReelsCarousel(container: HTMLElement): void {
     hoverPaused = false;
   });
 
-  // Pause offscreen videos & rAF loop when user scrolls down
+  // Respect Save-Data / 2G connections by keeping crisp WebP posters only
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const skipVideoAutoplay =
+    reduce || Boolean(conn?.saveData) || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g';
+
+  const loadAndPlay = (v: HTMLVideoElement) => {
+    if (skipVideoAutoplay) return;
+    if (!v.getAttribute('src') && v.dataset.src) {
+      v.setAttribute('src', v.dataset.src);
+      v.preload = 'metadata';
+    }
+    if (v.paused) {
+      void v.play().catch(() => {});
+    }
+  };
+
+  // Load & play only videos that are actually inside (or near) the horizontal viewport
+  let cardIo: IntersectionObserver | null = null;
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
+    cardIo = new IntersectionObserver(
       (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true;
-        videos.forEach((v) => {
-          if (isVisible) {
-            void v.play().catch(() => {});
+        entries.forEach((entry) => {
+          const v = entry.target as HTMLVideoElement;
+          if (entry.isIntersecting && isVisible) {
+            loadAndPlay(v);
           } else {
             v.pause();
           }
         });
-        if (isVisible && !rafId) {
-          lastT = performance.now();
-          rafId = requestAnimationFrame(step);
+      },
+      { root: stage, rootMargin: '0px 180px 0px 180px', threshold: 0.01 }
+    );
+    videos.forEach((v) => cardIo?.observe(v));
+  } else {
+    videos.forEach((v) => loadAndPlay(v));
+  }
+
+  // Pause all videos & rAF loop when the carousel section scrolls out of view
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+        if (!isVisible) {
+          videos.forEach((v) => v.pause());
+        } else {
+          videos.forEach((v) => {
+            const r = v.getBoundingClientRect();
+            if (r.right > -180 && r.left < window.innerWidth + 180) {
+              loadAndPlay(v);
+            }
+          });
+          if (!rafId) {
+            lastT = performance.now();
+            rafId = requestAnimationFrame(step);
+          }
         }
       },
       { threshold: 0.05 }
