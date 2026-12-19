@@ -60,7 +60,7 @@ function renderShell(): void {
       <!-- 2. SOFT MINT STUDIO HERO -->
       <section class="relative overflow-x-clip px-4 sm:px-6 lg:px-8">
         <canvas id="heroDotGrid" class="pointer-events-none absolute inset-0 z-0 w-full h-full" aria-hidden="true"></canvas>
-        <div class="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 pt-8 pb-10 sm:pt-18 sm:pb-16 text-center flex flex-col items-center">
+        <div class="relative z-10 max-w-[1400px] mx-auto px-1 min-[380px]:px-4 sm:px-6 pt-8 pb-10 sm:pt-18 sm:pb-16 text-center flex flex-col items-center">
           <div id="heroCharacterWrap" class="hero-enter-badge mb-5 relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-[#DAE7C7] to-[#C8DBB1] border-2 border-white/80 shadow-[0_14px_32px_-12px_rgba(8,72,45,0.28)] overflow-hidden cursor-pointer select-none">
             <img
               src="/assets/techie07-character.png"
@@ -128,29 +128,29 @@ function renderShell(): void {
             <div
               id="heroStatsBar"
               aria-label="Site statistics"
-              class="hero-enter-cta mt-6 surface-card mx-auto inline-flex max-w-full items-center rounded-full px-1.5 py-1.5 min-[380px]:px-2.5 min-[380px]:py-2 sm:px-4 sm:py-2.5 divide-x divide-black/10 overflow-x-auto no-scrollbar"
+              class="hero-enter-cta mt-6 surface-card mx-auto inline-flex max-w-full items-center rounded-full px-1 py-1.5 min-[380px]:px-2.5 min-[380px]:py-2 sm:px-4 sm:py-2.5 divide-x divide-black/10"
             >
-              <div class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 px-2 min-[380px]:px-2.5 sm:px-3.5 whitespace-nowrap shrink-0">
-                <span class="w-5 h-5 min-[380px]:w-6 min-[380px]:h-6 sm:w-7 sm:h-7 rounded-full bg-[#DAE7C7]/80 text-[#08482D] inline-flex items-center justify-center shrink-0">
+              <div class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 px-1.5 min-[380px]:px-2.5 sm:px-3.5 whitespace-nowrap shrink-0">
+                <span class="w-4 h-4 min-[380px]:w-6 min-[380px]:h-6 sm:w-7 sm:h-7 rounded-full bg-[#DAE7C7]/80 text-[#08482D] inline-flex items-center justify-center shrink-0">
                   ${iconSvg('layers', 'w-2.5 h-2.5 min-[380px]:w-3 min-[380px]:h-3 sm:w-3.5 sm:h-3.5')}
                 </span>
-                <b id="statResourcesCount" class="font-display tabular-nums text-[11.5px] min-[380px]:text-[12.5px] sm:text-[14px] font-bold tracking-[-0.02em] text-primary">0</b>
-                <span id="statResourcesLabel" class="text-[10px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">resources</span>
+                <b id="statResourcesCount" class="font-display tabular-nums text-[10.5px] min-[380px]:text-[12.5px] sm:text-[14px] font-bold tracking-[-0.02em] text-primary">0</b>
+                <span id="statResourcesLabel" class="text-[9.5px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">resources</span>
               </div>
 
-              <div class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 px-2 min-[380px]:px-2.5 sm:px-3.5 whitespace-nowrap shrink-0">
-                <span class="w-5 h-5 min-[380px]:w-6 min-[380px]:h-6 sm:w-7 sm:h-7 rounded-full bg-[#DAE7C7]/80 text-[#08482D] inline-flex items-center justify-center shrink-0">
+              <div class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 px-1.5 min-[380px]:px-2.5 sm:px-3.5 whitespace-nowrap shrink-0">
+                <span class="w-4 h-4 min-[380px]:w-6 min-[380px]:h-6 sm:w-7 sm:h-7 rounded-full bg-[#DAE7C7]/80 text-[#08482D] inline-flex items-center justify-center shrink-0">
                   <svg class="w-2.5 h-2.5 min-[380px]:w-3 min-[380px]:h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
                     <circle cx="12" cy="12" r="3"/>
                   </svg>
                 </span>
-                <b id="statViewsCount" class="font-display tabular-nums text-[11.5px] min-[380px]:text-[12.5px] sm:text-[14px] font-bold tracking-[-0.02em] text-primary">0</b>
-                <span id="statViewsLabel" class="text-[10px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">views</span>
+                <b id="statViewsCount" class="font-display tabular-nums text-[10.5px] min-[380px]:text-[12.5px] sm:text-[14px] font-bold tracking-[-0.02em] text-primary">0</b>
+                <span id="statViewsLabel" class="text-[9.5px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">views</span>
               </div>
 
-              <div class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 px-2 min-[380px]:px-2.5 sm:px-3.5 whitespace-nowrap shrink-0">
-                <span class="w-5 h-5 min-[380px]:w-6 min-[380px]:h-6 sm:w-7 sm:h-7 rounded-full bg-[#DAE7C7]/80 text-[#08482D] inline-flex items-center justify-center shrink-0">
+              <div class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 px-1.5 min-[380px]:px-2.5 sm:px-3.5 whitespace-nowrap shrink-0">
+                <span class="w-4 h-4 min-[380px]:w-6 min-[380px]:h-6 sm:w-7 sm:h-7 rounded-full bg-[#DAE7C7]/80 text-[#08482D] inline-flex items-center justify-center shrink-0">
                   <svg class="w-2.5 h-2.5 min-[380px]:w-3 min-[380px]:h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                     <circle cx="9" cy="7" r="4"/>
@@ -158,16 +158,42 @@ function renderShell(): void {
                     <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                   </svg>
                 </span>
-                <b id="statVisitsCount" class="font-display tabular-nums text-[11.5px] min-[380px]:text-[12.5px] sm:text-[14px] font-bold tracking-[-0.02em] text-primary">0</b>
-                <span id="statVisitsLabel" class="text-[10px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">visits</span>
+                <b id="statVisitsCount" class="font-display tabular-nums text-[10.5px] min-[380px]:text-[12.5px] sm:text-[14px] font-bold tracking-[-0.02em] text-primary">0</b>
+                <span id="statVisitsLabel" class="text-[9.5px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">visits</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- 2.2. INTERACTIVE LAZY FLOAT POOL (WEBGL2) -->
+      <section id="lazyPoolSection" class="relative px-3 sm:px-6 lg:px-8 pt-2 pb-4 sm:pb-6">
+        <div class="max-w-[1400px] mx-auto px-1 sm:px-6">
+          <div class="surface-card rounded-[24px] p-2 sm:p-2.5">
+            <div
+              id="lazyFloatPoolCanvas"
+              role="region"
+              aria-label="A pool seen from above: an otter floats on a ring, a penguin swims laps, a bear naps on a lilo and a frog bobs"
+              class="relative w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/10] min-h-[240px] max-h-[70svh] sm:max-h-[540px] rounded-[18px] overflow-hidden bg-[#0d5a66]"
+            ></div>
+          </div>
+        </div>
+      </section>
+
       <!-- 2.5. INSTAGRAM REELS 9:16 STRIP CAROUSEL (FULL-BLEED) -->
       <section id="reelsSection" class="relative py-8 sm:py-12 overflow-hidden">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mb-4">
+          <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#08482D] text-[#F5F8EF] shadow-[0_8px_20px_-10px_rgba(8,72,45,0.48)]">
+            <svg class="w-5 h-5 text-[#DAE7C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5"/>
+              <path d="M3.5 8.5h17M9.5 3.5l2.5 5M15 3.5l2.5 5"/>
+              <path d="M10 12.2v4.6a.4.4 0 0 0 .6.35l3.9-2.3a.4.4 0 0 0 0-.7l-3.9-2.3a.4.4 0 0 0-.6.35Z" fill="currentColor" stroke="none"/>
+            </svg>
+            <h2 class="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F5F8EF]">
+              Reel
+            </h2>
+          </div>
+        </div>
         <div class="reelmark-stage h-[290px] sm:h-[346px]"></div>
       </section>
 
@@ -919,6 +945,25 @@ function bootstrapApp(): void {
   });
 
   document.getElementById('navVaultBtn')?.addEventListener('click', () => modals.openVaultDrawer());
+
+  const poolContainer = document.getElementById('lazyFloatPoolCanvas');
+  if (poolContainer) {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const isSlowNet = Boolean(conn?.saveData) || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g';
+    if (isSlowNet) {
+      poolContainer.innerHTML =
+        '<div class="absolute inset-0" style="background:radial-gradient(120% 90% at 40% 30%,#6fd3d6 0%,#2aa3b0 40%,#13707d 75%,#0d5a66 100%)"></div>';
+    } else {
+      void import('./components/lazyFloatPool').then(({ initLazyFloatPool }) => {
+        initLazyFloatPool(poolContainer, {
+          resolution: window.innerWidth < 768 ? 256 : 512,
+          interactive: true,
+          touch: 'scroll',
+          castSrc: '/assets/lazy-float-cast.webp',
+        });
+      });
+    }
+  }
 
   const reelsSection = document.getElementById('reelsSection');
   if (reelsSection) {
