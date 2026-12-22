@@ -1,6 +1,6 @@
 export type ProjectCategory =
   | 'All Drops'
-  | 'Website'
+  | 'Resources'
   | 'Claude'
   | 'GitHub'
   | 'Tool'
@@ -19,6 +19,7 @@ export interface ProjectItem {
   size: string;
   filename: string;
   priceInr: number;
+  originalPriceInr?: number;
   tagline: string;
   tags: string[];
   files: ArchiveFileEntry[];
@@ -26,6 +27,7 @@ export interface ProjectItem {
   keyword?: string;
   isNew?: boolean;
   reelUrl?: string;
+  previewImages?: string[];
 }
 
 export interface UnlockedVaultEntry {

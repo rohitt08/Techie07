@@ -121,6 +121,19 @@ async function handleLifetimeDownload(request: Request, env: Env): Promise<Respo
     return jsonResponse({ error: 'Catalog item missing' }, 404, request, env);
   }
 
+  if (project.externalUrl) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: project.externalUrl,
+        'Cache-Control': 'private, no-store',
+        'Referrer-Policy': 'no-referrer',
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+      },
+    });
+  }
+
   const obj = await env.ARCHIVES_BUCKET.get(project.r2ObjectKey);
   if (!obj) {
     return jsonResponse({ error: 'Archive unavailable in R2 storage' }, 404, request, env);
@@ -199,10 +212,12 @@ async function handleCreateOrder(request: Request, env: Env): Promise<Response> 
   }
 
   // Verify the paid .zip actually exists in R2 BEFORE creating a Razorpay charge order
-  const archiveHead = await env.ARCHIVES_BUCKET.head(project.r2ObjectKey);
-  if (!archiveHead) {
-    logJson('error', 'archive_missing_in_r2', { projectId: project.id, r2ObjectKey: project.r2ObjectKey });
-    return jsonResponse({ error: 'This project archive is currently unavailable' }, 503, request, env);
+  if (!project.externalUrl) {
+    const archiveHead = await env.ARCHIVES_BUCKET.head(project.r2ObjectKey);
+    if (!archiveHead) {
+      logJson('error', 'archive_missing_in_r2', { projectId: project.id, r2ObjectKey: project.r2ObjectKey });
+      return jsonResponse({ error: 'This project archive is currently unavailable' }, 503, request, env);
+    }
   }
 
   const rawEmail = typeof body.buyerEmail === 'string' ? body.buyerEmail.trim() : '';

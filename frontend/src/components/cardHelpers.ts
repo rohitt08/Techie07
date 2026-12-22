@@ -19,8 +19,8 @@ export function escapeHtml(value: string | number): string {
 /**
  * Renders a Locked / Unlocked status badge using CSS token classes.
  */
-export function renderLockStatusBadge(isUnlocked: boolean, isWebsite = true): string {
-  if (!isWebsite) {
+export function renderLockStatusBadge(isUnlocked: boolean, isPaidResource = true): string {
+  if (!isPaidResource) {
     return '';
   }
   if (isUnlocked) {

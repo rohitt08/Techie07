@@ -2,7 +2,7 @@ import type { ProjectCategory, ProjectItem } from '../types/project';
 
 export const CATEGORIES: ProjectCategory[] = [
   'All Drops',
-  'Website',
+  'Resources',
   'Claude',
   'GitHub',
   'Tool',
@@ -14,6 +14,26 @@ function guideUrl(filename: string): string {
 }
 
 export const FALLBACK_PROJECTS: ProjectItem[] = [
+  // --- Resources (Paid) ---
+  {
+    id: 'stickman-video-pack',
+    title: 'Viral Stickman Video Pack',
+    category: 'Resources',
+    version: 'v1.0',
+    size: '9:16 Pack',
+    filename: 'stickman-video-pack',
+    priceInr: 99,
+    originalPriceInr: 999,
+    tagline: 'Ready-to-post 9:16 cartoon stickman clips with instant access after payment.',
+    tags: ['9:16 Reels', 'HD Clips', 'Instant'],
+    previewImages: [
+      '/assets/previews/stickman-1.webp',
+      '/assets/previews/stickman-2.webp',
+      '/assets/previews/stickman-3.webp',
+    ],
+    files: [{ path: 'Private Link (Unlocked after payment)', size: 'Instant' }],
+  },
+
   // --- Claude (3 PDFs) ---
   {
     id: 'claude-html5-game-crazygames',

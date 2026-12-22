@@ -149,7 +149,7 @@ export function renderProjectsGrid(
     'flex md:grid overflow-x-auto md:overflow-visible snap-x snap-mandatory md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 no-scrollbar pb-1';
   grid.innerHTML = projects
     .map((proj) => {
-      const isWebsite = proj.category === 'Website';
+      const isPaidResource = proj.category === 'Resources' || proj.priceInr > 0;
       const isUnlocked = unlockedIds.has(proj.id);
       return `
         <article id="card-${escapeHtml(proj.id)}" class="group catalog-card surface-card scroll-mt-24 rounded-[16px] p-5 sm:p-7 w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-center flex flex-col justify-between">
@@ -182,7 +182,7 @@ export function renderProjectsGrid(
                       style="${getKeywordBadgeStyle(proj.id)}"
                       class="font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer hover:opacity-85 active:scale-95 transition-all"
                     >${escapeHtml(proj.keyword)}</button>`
-                  : renderLockStatusBadge(isUnlocked, isWebsite)
+                  : renderLockStatusBadge(isUnlocked, isPaidResource)
               }
             </div>
 
@@ -204,15 +204,33 @@ export function renderProjectsGrid(
           </div>
 
           ${
-            isWebsite
+            isPaidResource
               ? `<div class="mt-5 rounded-[12px] surface-inset px-4 py-3 flex items-center justify-between gap-3">
                   <div class="leading-none">
                     <span class="block font-mono-code text-[10px] text-muted mb-1">Price</span>
-                    <span class="tabular-nums text-xl font-semibold tracking-tight text-primary whitespace-nowrap">₹${escapeHtml(proj.priceInr)}</span>
+                    <div class="flex items-baseline gap-1.5 flex-wrap">
+                      <span class="tabular-nums text-xl font-semibold tracking-tight text-primary whitespace-nowrap">₹${escapeHtml(proj.priceInr)}</span>
+                      ${
+                        proj.originalPriceInr && proj.originalPriceInr > proj.priceInr
+                          ? `<span class="tabular-nums text-xs text-muted line-through whitespace-nowrap">₹${escapeHtml(proj.originalPriceInr)}</span>
+                             <span class="font-mono-code text-[10px] font-semibold text-[#08482D] whitespace-nowrap">(${Math.round((1 - proj.priceInr / proj.originalPriceInr) * 100)}% OFF)</span>`
+                          : ''
+                      }
+                    </div>
                   </div>
 
                   <div class="flex items-center gap-2 shrink-0">
-                    ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'h-11 sm:h-10 px-6 min-w-[112px]', false)}
+                    <button
+                      type="button"
+                      data-grid-action="copy-link"
+                      data-project-id="${escapeHtml(proj.id)}"
+                      aria-label="Copy link to ${escapeHtml(proj.title)}"
+                      title="Copy direct link"
+                      class="btn-secondary w-11 h-11 sm:w-10 sm:h-10 inline-flex items-center justify-center shrink-0 cursor-pointer"
+                    >
+                      ${LINK_ICON_SVG}
+                    </button>
+                    ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'h-11 sm:h-10 px-5 min-w-[96px]', false)}
                   </div>
                 </div>`
               : `<div class="mt-5 flex items-center gap-2">

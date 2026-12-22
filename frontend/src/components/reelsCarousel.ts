@@ -12,60 +12,50 @@ export interface ReelItem {
 export const TECHIE07_REELS: ReelItem[] = [
   {
     id: 'reel-1',
-    title: 'Reel #1 • @the_techie07',
+    title: 'Cloudflare 3 Free Rules • @the_techie07',
     subtitle: 'Watch on Instagram',
     duration: 'Reel',
-    url: 'https://www.instagram.com/the_techie07/',
+    url: 'https://www.instagram.com/reel/Dg5XQGSTBRE/',
     accentLabel: 'Reel',
     videoUrl: '/reels/reel-1.mp4',
     posterUrl: '/reels/reel-1.webp',
   },
   {
     id: 'reel-2',
-    title: 'Reel #2 • @the_techie07',
+    title: 'Google AI Plus Student Offer • @the_techie07',
     subtitle: 'Watch on Instagram',
     duration: 'Reel',
-    url: 'https://www.instagram.com/the_techie07/',
+    url: 'https://www.instagram.com/reel/Dg0kXyoTHm6/',
     accentLabel: 'Reel',
     videoUrl: '/reels/reel-2.mp4',
     posterUrl: '/reels/reel-2.webp',
   },
   {
     id: 'reel-4',
-    title: 'Reel #4 • @the_techie07',
+    title: 'Site Forensic Audit • @the_techie07',
     subtitle: 'Watch on Instagram',
     duration: 'Reel',
-    url: 'https://www.instagram.com/the_techie07/',
+    url: 'https://www.instagram.com/reel/Dgvqgi9z0R-/',
     accentLabel: 'Reel',
     videoUrl: '/reels/reel-4.mp4',
     posterUrl: '/reels/reel-4.webp',
   },
   {
-    id: 'reel-5',
-    title: 'Reel #5 • @the_techie07',
-    subtitle: 'Watch on Instagram',
-    duration: 'Reel',
-    url: 'https://www.instagram.com/the_techie07/',
-    accentLabel: 'Reel',
-    videoUrl: '/reels/reel-5.mp4',
-    posterUrl: '/reels/reel-5.webp',
-  },
-  {
     id: 'reel-6',
-    title: 'Reel #6 • @the_techie07',
+    title: 'ChatGPT Past-Paper Analyzer • @the_techie07',
     subtitle: 'Watch on Instagram',
     duration: 'Reel',
-    url: 'https://www.instagram.com/the_techie07/',
+    url: 'https://www.instagram.com/reel/DhNQFC9TkXf/',
     accentLabel: 'Reel',
     videoUrl: '/reels/reel-6.mp4',
     posterUrl: '/reels/reel-6.webp',
   },
   {
     id: 'reel-7',
-    title: 'Reel #7 • @the_techie07',
+    title: 'WaCRM WhatsApp CRM • @the_techie07',
     subtitle: 'Watch on Instagram',
     duration: 'Reel',
-    url: 'https://www.instagram.com/the_techie07/',
+    url: 'https://www.instagram.com/reel/DgyIEq0Tru3/',
     accentLabel: 'Reel',
     videoUrl: '/reels/reel-7.mp4',
     posterUrl: '/reels/reel-7.webp',
@@ -103,20 +93,6 @@ export function initReelsCarousel(container: HTMLElement): void {
               preload="none"
               class="w-full h-full object-cover"
             ></video>
-            <div class="absolute inset-x-0 bottom-0 p-3 flex items-center justify-between gap-2 bg-gradient-to-t from-[#101410]/45 via-[#101410]/10 to-transparent pointer-events-none">
-              <span class="w-8 h-8 rounded-full bg-[#16A34A] text-white shadow-md border border-white/40 inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                <svg class="w-3.5 h-3.5 translate-x-[0.5px]" viewBox="0 0 16 16" fill="currentColor">
-                  <path d="M4.5 3.25v9.5l8-4.75-8-4.75z"/>
-                </svg>
-              </span>
-              <span class="w-7 h-7 rounded-full text-white shadow-md border border-white/40 inline-flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);" aria-hidden="true">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
-                </svg>
-              </span>
-            </div>
           </a>
         `
         )

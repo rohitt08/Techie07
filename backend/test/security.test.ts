@@ -51,7 +51,7 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     SERVER_CATALOG['test-fixture'] = {
       id: 'test-fixture',
       title: 'Test Fixture Archive',
-      category: 'Website',
+      category: 'Resources',
       version: 'v1.0',
       size: '1.0 KB',
       filename: 'Test-Fixture.zip',

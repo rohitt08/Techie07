@@ -176,8 +176,53 @@ export function getKeywordBadgeStyle(projectId: string): string {
   return `background:${logo.bg};color:${logo.accent};border:1px solid ${logo.border};`;
 }
 
-export function renderProjectSchematic(projectId: string, _project?: ProjectItem): string {
+export function renderProjectSchematic(projectId: string, project?: ProjectItem): string {
   const logo = PROJECT_LOGOS[projectId] || FALLBACK_LOGO;
+
+  if (project?.previewImages && project.previewImages.length >= 3) {
+    const [img1, img2, img3] = project.previewImages;
+    return `
+      <div
+        class="relative w-full h-full flex items-center justify-center rounded-[12px] overflow-hidden"
+        style="background:#EEF5F0;border:1.5px solid rgba(8,72,45,0.28);"
+      >
+        <span
+          class="pointer-events-none absolute inset-0"
+          style="background-image:radial-gradient(#08482D22 1px, transparent 1px);background-size:14px 14px;"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute w-40 h-24 rounded-full blur-2xl opacity-30"
+          style="background:#08482D;"
+          aria-hidden="true"
+        ></span>
+
+        <div class="relative z-10 flex items-center justify-center h-full py-2.5">
+          <img
+            src="${escapeAttr(img1)}"
+            alt="Preview 1"
+            loading="lazy"
+            decoding="async"
+            class="h-[88px] sm:h-[94px] w-auto aspect-[9/16] object-cover rounded-[10px] border-2 border-white shadow-[0_10px_22px_-8px_rgba(16,20,16,0.35)] -rotate-12 -translate-x-5 translate-y-1 transition-transform duration-300 ease-out group-hover:-rotate-[15deg] group-hover:-translate-x-7"
+          />
+          <img
+            src="${escapeAttr(img2)}"
+            alt="Preview 2"
+            loading="lazy"
+            decoding="async"
+            class="absolute z-20 h-[98px] sm:h-[104px] w-auto aspect-[9/16] object-cover rounded-[11px] border-2 border-white shadow-[0_14px_28px_-8px_rgba(16,20,16,0.42)] transition-transform duration-300 ease-out group-hover:scale-105"
+          />
+          <img
+            src="${escapeAttr(img3)}"
+            alt="Preview 3"
+            loading="lazy"
+            decoding="async"
+            class="h-[88px] sm:h-[94px] w-auto aspect-[9/16] object-cover rounded-[10px] border-2 border-white shadow-[0_10px_22px_-8px_rgba(16,20,16,0.35)] rotate-12 translate-x-5 translate-y-1 transition-transform duration-300 ease-out group-hover:rotate-[15deg] group-hover:translate-x-7"
+          />
+        </div>
+      </div>
+    `;
+  }
 
   return `
     <div

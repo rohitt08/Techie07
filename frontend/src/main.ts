@@ -758,11 +758,11 @@ function bootstrapApp(): void {
       const emptyTitle = document.getElementById('emptyProjectsTitle');
       const emptySub = document.getElementById('emptyProjectsSub');
       const emptyInstaBtn = document.getElementById('emptyInstaBtn');
-      const isEmptyWebsiteTab = selectedCategory === 'Website' && !kw && filtered.length === 0;
+      const isEmptyResourcesTab = selectedCategory === 'Resources' && !kw && filtered.length === 0;
       if (emptyTitle && emptySub && emptyInstaBtn) {
-        if (isEmptyWebsiteTab) {
+        if (isEmptyResourcesTab) {
           emptyTitle.textContent = 'New drop arriving soon';
-          emptySub.textContent = 'Follow @the_techie07 on Instagram to get notified as soon as the next website source goes live.';
+          emptySub.textContent = 'Follow @the_techie07 on Instagram to get notified as soon as the next paid resource goes live.';
           emptyInstaBtn.classList.remove('hidden');
           emptyInstaBtn.classList.add('inline-flex');
         } else {
