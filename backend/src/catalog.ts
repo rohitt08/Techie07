@@ -13,9 +13,11 @@ export interface ServerCatalogEntry {
   r2ObjectKey: string;
   externalUrl?: string;
   priceInr: number;
+  originalPriceInr?: number;
   amountPaise: number;
   tagline: string;
   tags: string[];
+  previewImages?: string[];
   files: CatalogFileEntry[];
 }
 
@@ -31,10 +33,16 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
     externalUrl:
       "https://drive.google.com/drive/folders/1RoMSBlsGbYmp_eRQJJa3Rsrea9qOtNtz?usp=drive_link",
     priceInr: 99,
+    originalPriceInr: 999,
     amountPaise: 9900,
     tagline:
       "Ready-to-post 9:16 cartoon stickman clips with instant access after payment.",
     tags: ["9:16 Reels", "HD Clips", "Instant"],
+    previewImages: [
+      "/assets/previews/stickman-1.webp",
+      "/assets/previews/stickman-2.webp",
+      "/assets/previews/stickman-3.webp",
+    ],
     files: [{ path: "Private Link (Unlocked after payment)", size: "Instant" }],
   },
 };
