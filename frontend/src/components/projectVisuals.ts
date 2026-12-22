@@ -5,6 +5,13 @@ import type { ProjectItem } from '../types/project';
  */
 const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; accent: string; border: string }> = {
   // Claude
+  'claude-html5-game-crazygames': {
+    src: '/assets/logos/claude.svg',
+    alt: 'Claude logo',
+    bg: '#FBF3EE',
+    accent: '#B4532A',
+    border: 'rgba(217,119,87,0.28)',
+  },
   'claude-reel-studio-setup': {
     src: '/assets/logos/claude.svg',
     alt: 'Claude logo',
@@ -72,6 +79,27 @@ const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; acce
   },
 
   // Tools
+  'chatgpt-past-paper-analyzer': {
+    src: '/assets/logos/openai.svg',
+    alt: 'ChatGPT / OpenAI logo',
+    bg: '#F3F4F6',
+    accent: '#111111',
+    border: 'rgba(17,17,17,0.18)',
+  },
+  'meta-muse-ai-setup': {
+    src: '/assets/logos/meta.svg',
+    alt: 'Meta logo',
+    bg: '#EEF4FF',
+    accent: '#0866FF',
+    border: 'rgba(8,102,255,0.28)',
+  },
+  'n8n-gym-manager-automation': {
+    src: '/assets/logos/n8n.svg',
+    alt: 'n8n logo',
+    bg: '#FDF1F4',
+    accent: '#C92F58',
+    border: 'rgba(234,75,113,0.32)',
+  },
   'chatgpt-metricool-setup': {
     src: '/assets/logos/openai.svg',
     alt: 'ChatGPT / OpenAI logo',
