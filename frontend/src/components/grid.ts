@@ -205,32 +205,32 @@ export function renderProjectsGrid(
 
           ${
             isPaidResource
-              ? `<div class="mt-5 rounded-[12px] surface-inset px-4 py-3 flex items-center justify-between gap-3">
-                  <div class="leading-none">
+              ? `<div class="mt-5 rounded-[12px] surface-inset px-3 sm:px-4 py-3 flex items-center justify-between gap-2 sm:gap-3">
+                  <div class="leading-none min-w-0">
                     <span class="block font-mono-code text-[10px] text-muted mb-1">Price</span>
-                    <div class="flex items-baseline gap-1.5 flex-wrap">
-                      <span class="tabular-nums text-xl font-semibold tracking-tight text-primary whitespace-nowrap">₹${escapeHtml(proj.priceInr)}</span>
+                    <div class="flex items-baseline gap-1 sm:gap-1.5 flex-nowrap">
+                      <span class="tabular-nums text-lg sm:text-xl font-semibold tracking-tight text-primary whitespace-nowrap">₹${escapeHtml(proj.priceInr)}</span>
                       ${
                         proj.originalPriceInr && proj.originalPriceInr > proj.priceInr
-                          ? `<span class="tabular-nums text-xs text-muted line-through whitespace-nowrap">₹${escapeHtml(proj.originalPriceInr)}</span>
-                             <span class="font-mono-code text-[10px] font-semibold text-[#08482D] whitespace-nowrap">(${Math.round((1 - proj.priceInr / proj.originalPriceInr) * 100)}% OFF)</span>`
+                          ? `<span class="tabular-nums text-[11px] sm:text-xs text-muted line-through whitespace-nowrap">₹${escapeHtml(proj.originalPriceInr)}</span>
+                             <span class="font-mono-code text-[9.5px] sm:text-[10px] font-semibold text-[#08482D] whitespace-nowrap">(${Math.round((1 - proj.priceInr / proj.originalPriceInr) * 100)}% OFF)</span>`
                           : ''
                       }
                     </div>
                   </div>
 
-                  <div class="flex items-center gap-2 shrink-0">
+                  <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <button
                       type="button"
                       data-grid-action="copy-link"
                       data-project-id="${escapeHtml(proj.id)}"
                       aria-label="Copy link to ${escapeHtml(proj.title)}"
                       title="Copy direct link"
-                      class="btn-secondary w-11 h-11 sm:w-10 sm:h-10 inline-flex items-center justify-center shrink-0 cursor-pointer"
+                      class="btn-secondary w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center shrink-0 cursor-pointer"
                     >
                       ${LINK_ICON_SVG}
                     </button>
-                    ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'h-11 sm:h-10 px-5 min-w-[96px]', false)}
+                    ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'h-9 sm:h-10 px-3.5 sm:px-5 min-w-[72px] sm:min-w-[96px]', false)}
                   </div>
                 </div>`
               : `<div class="mt-5 flex items-center gap-2">
