@@ -6,8 +6,8 @@ import type { ProjectItem } from '../types/project';
 const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; accent: string; border: string }> = {
   // Claude
   'claude-html5-game-crazygames': {
-    src: '/assets/logos/crazygames.svg',
-    alt: 'CrazyGames HTML5 logo',
+    src: '/assets/logos/gamepad.svg',
+    alt: 'HTML5 Game logo',
     bg: '#F2EEFF',
     accent: '#6842FF',
     border: 'rgba(104,66,255,0.28)',
