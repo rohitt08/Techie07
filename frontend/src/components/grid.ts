@@ -1,11 +1,12 @@
 import type { ProjectItem } from '../types/project';
 import { escapeHtml, renderCardActionCta, renderLockStatusBadge } from './cardHelpers';
-import { getKeywordBadgeStyle, renderProjectSchematic } from './projectVisuals';
+import { getCardAccent, getKeywordBadgeStyle, renderProjectSchematic } from './projectVisuals';
 
 interface GridRenderOptions {
   projects: ProjectItem[];
   unlockedIds: Set<string>;
   filterSummary?: string;
+  searchKeyword?: string;
   onBuy: (projectId: string) => void;
   onDownload: (projectId: string) => void;
   onCopyLink?: (projectId: string) => void;
@@ -29,10 +30,12 @@ function bindGridActions(container: HTMLElement, opts: GridRenderOptions): void 
       if (action === 'download') opts.onDownload(pid);
       if (action === 'copy-link') {
         opts.onCopyLink?.(pid);
-        btn.innerHTML = CHECK_ICON_SVG;
+        btn.innerHTML = `${CHECK_ICON_SVG}<span class="copy-toast-pill" role="status">Copied</span>`;
+        btn.classList.add('is-copied');
         btn.setAttribute('aria-label', 'Link copied');
         window.setTimeout(() => {
           btn.innerHTML = LINK_ICON_SVG;
+          btn.classList.remove('is-copied');
           btn.setAttribute('aria-label', 'Copy direct link');
         }, 1500);
       }
@@ -129,7 +132,8 @@ export function renderProjectsGrid(
   countLabel: HTMLElement,
   opts: GridRenderOptions
 ): void {
-  const { projects, unlockedIds, filterSummary } = opts;
+  const { projects, unlockedIds, filterSummary, searchKeyword } = opts;
+  const kwUpper = (searchKeyword || '').trim().toUpperCase();
 
   countLabel.textContent = filterSummary
     ? `${projects.length} resource${projects.length === 1 ? '' : 's'} in ${filterSummary}`
@@ -146,17 +150,28 @@ export function renderProjectsGrid(
   emptyBox.classList.add('hidden');
 
   grid.className =
-    'flex md:grid overflow-x-auto md:overflow-visible snap-x snap-mandatory md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 no-scrollbar pb-1';
+    'flex md:grid overflow-x-auto md:overflow-visible snap-x snap-mandatory md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0 scroll-px-4';
   grid.innerHTML = projects
     .map((proj) => {
       const isPaidResource = proj.category === 'Resources' || proj.priceInr > 0;
       const isUnlocked = unlockedIds.has(proj.id);
+      const isKeywordMatch = Boolean(kwUpper && proj.keyword && proj.keyword.toUpperCase() === kwUpper);
       return `
-        <article id="card-${escapeHtml(proj.id)}" class="group catalog-card surface-card scroll-mt-24 rounded-[16px] p-5 sm:p-7 w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-center flex flex-col justify-between">
+        <article id="card-${escapeHtml(proj.id)}" style="--card-accent:${getCardAccent(proj.id)};" class="group catalog-card surface-card scroll-mt-24 rounded-[20px] p-5 sm:p-7 w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-center flex flex-col justify-between${isKeywordMatch ? ' ring-2 ring-[#08482D]/35' : ''}">
           <div>
             <div class="flex items-center justify-between gap-2 mb-4">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="font-mono-code text-xs text-accent truncate">${escapeHtml(proj.category)}</span>
+                ${
+                  isKeywordMatch
+                    ? `<span class="font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#D1E0C1] text-[#08482D] border border-[#08482D]/25 whitespace-nowrap shrink-0">Match</span>`
+                    : ''
+                }
+                ${
+                  isPaidResource && !isUnlocked
+                    ? `<span class="font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#08482D] border border-[#08482D]/20 whitespace-nowrap shrink-0">Launch price</span>`
+                    : ''
+                }
                 ${
                   proj.category === 'Editing'
                     ? `<span class="font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#F3E8F8] text-[#6B2F8A] border border-[#6B2F8A]/20 whitespace-nowrap shrink-0">Service</span>`
@@ -191,7 +206,7 @@ export function renderProjectsGrid(
             </div>
 
             <h3 class="font-display text-[17px] font-semibold tracking-[-0.015em] text-primary leading-[1.3]">${escapeHtml(proj.title)}</h3>
-            <p class="text-[13px] text-secondary leading-[1.52] mt-1.5">${escapeHtml(proj.tagline)}</p>
+            <p class="text-[13px] text-secondary leading-[1.6] mt-1.5">${escapeHtml(proj.tagline)}</p>
 
             <div class="mt-4 flex flex-wrap gap-1.5">
               ${proj.tags
@@ -232,9 +247,23 @@ export function renderProjectsGrid(
                     </button>
                     ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'h-9 sm:h-10 px-3.5 sm:px-5 min-w-[72px] sm:min-w-[96px]', false)}
                   </div>
-                </div>`
+                </div>
+                <p class="mt-2 text-center font-mono-code text-[10px] text-muted tracking-tight">Instant access · UPI / Cards · Lifetime token</p>`
               : `<div class="mt-5 flex items-center gap-2">
                   ${renderCardActionCta(proj, isUnlocked, 'data-grid-action', 'flex-1 h-11 sm:h-10 px-4', false)}
+                  <button
+                    type="button"
+                    data-grid-action="copy-link"
+                    data-project-id="${escapeHtml(proj.id)}"
+                    aria-label="Copy link to ${escapeHtml(proj.title)}"
+                    title="Copy direct link"
+                    class="btn-secondary w-11 h-11 sm:w-10 sm:h-10 inline-flex items-center justify-center shrink-0 cursor-pointer"
+                  >
+                    <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                    </svg>
+                  </button>
                   ${
                     proj.category === 'Editing'
                       ? `<a
@@ -268,19 +297,6 @@ export function renderProjectsGrid(
                           </a>`
                         : ''
                   }
-                  <button
-                    type="button"
-                    data-grid-action="copy-link"
-                    data-project-id="${escapeHtml(proj.id)}"
-                    aria-label="Copy link to ${escapeHtml(proj.title)}"
-                    title="Copy direct link"
-                    class="btn-secondary w-11 h-11 sm:w-10 sm:h-10 inline-flex items-center justify-center shrink-0 cursor-pointer"
-                  >
-                    <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                    </svg>
-                  </button>
                 </div>`
           }
         </article>
@@ -290,4 +306,15 @@ export function renderProjectsGrid(
 
   bindGridActions(grid, opts);
   setupMobileCarouselDots(grid, projects.length);
+
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !grid.dataset.spotlightBound) {
+    grid.dataset.spotlightBound = 'true';
+    grid.addEventListener('pointermove', (e) => {
+      const card = (e.target as HTMLElement | null)?.closest<HTMLElement>('.catalog-card');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    }, { passive: true });
+  }
 }

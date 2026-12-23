@@ -6,11 +6,11 @@ import type { ProjectItem } from '../types/project';
 const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; accent: string; border: string }> = {
   // Claude
   'claude-html5-game-crazygames': {
-    src: '/assets/logos/claude.svg',
-    alt: 'Claude logo',
-    bg: '#FBF3EE',
-    accent: '#B4532A',
-    border: 'rgba(217,119,87,0.28)',
+    src: '/assets/logos/crazygames.svg',
+    alt: 'CrazyGames HTML5 logo',
+    bg: '#F2EEFF',
+    accent: '#6842FF',
+    border: 'rgba(104,66,255,0.28)',
   },
   'claude-reel-studio-setup': {
     src: '/assets/logos/claude.svg',
@@ -20,41 +20,41 @@ const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; acce
     border: 'rgba(217,119,87,0.28)',
   },
   'hyperframes-setup-guide': {
-    src: '/assets/logos/claude.svg',
-    alt: 'Claude logo',
-    bg: '#FBF3EE',
-    accent: '#B4532A',
-    border: 'rgba(217,119,87,0.28)',
+    src: '/assets/logos/hyperframes.svg',
+    alt: 'HyperFrames logo',
+    bg: '#EFF6FF',
+    accent: '#2563EB',
+    border: 'rgba(37,99,235,0.28)',
   },
 
   // GitHub & Open Source
   'freefall-skydive-setup': {
-    src: '/assets/logos/github.svg',
-    alt: 'GitHub logo',
-    bg: '#F2F4F3',
-    accent: '#181717',
-    border: 'rgba(24,23,23,0.18)',
+    src: '/assets/logos/freefall.svg',
+    alt: 'Freefall Desktop Control icon',
+    bg: '#F0FDFA',
+    accent: '#0D9488',
+    border: 'rgba(13,148,136,0.28)',
   },
   'gta6-clips-kitty-setup': {
-    src: '/assets/logos/github.svg',
-    alt: 'GitHub logo',
-    bg: '#F2F4F3',
-    accent: '#181717',
-    border: 'rgba(24,23,23,0.18)',
+    src: '/assets/logos/clipskitty.svg',
+    alt: 'Clips Kitty icon',
+    bg: '#FFF7ED',
+    accent: '#EA580C',
+    border: 'rgba(234,88,12,0.28)',
   },
   'site-forensic-audit-skill': {
-    src: '/assets/logos/github.svg',
-    alt: 'GitHub logo',
-    bg: '#F2F4F3',
-    accent: '#181717',
-    border: 'rgba(24,23,23,0.18)',
+    src: '/assets/logos/forensic.svg',
+    alt: 'Site Forensic Audit icon',
+    bg: '#EEF2FF',
+    accent: '#4F46E5',
+    border: 'rgba(79,70,229,0.28)',
   },
   'unslop-skill-setup': {
-    src: '/assets/logos/github.svg',
-    alt: 'GitHub logo',
-    bg: '#F2F4F3',
-    accent: '#181717',
-    border: 'rgba(24,23,23,0.18)',
+    src: '/assets/logos/unslop.svg',
+    alt: 'Unslop UI icon',
+    bg: '#FDF2F8',
+    accent: '#DB2777',
+    border: 'rgba(219,39,119,0.28)',
   },
   'nemotron-3-ultra-opencode': {
     src: '/assets/logos/nvidia.svg',
@@ -80,11 +80,11 @@ const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; acce
 
   // Tools
   'chatgpt-past-paper-analyzer': {
-    src: '/assets/logos/openai.svg',
-    alt: 'ChatGPT / OpenAI logo',
-    bg: '#F3F4F6',
-    accent: '#111111',
-    border: 'rgba(17,17,17,0.18)',
+    src: '/assets/logos/exampaper.svg',
+    alt: 'Past-Paper Analyzer icon',
+    bg: '#ECFDF5',
+    accent: '#059669',
+    border: 'rgba(5,150,105,0.28)',
   },
   'meta-muse-ai-setup': {
     src: '/assets/logos/meta.svg',
@@ -129,11 +129,11 @@ const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; acce
     border: 'rgba(66,133,244,0.28)',
   },
   'google-ai-plus-student-trial': {
-    src: '/assets/logos/googlegemini.svg',
-    alt: 'Google Gemini logo',
-    bg: '#EEF4FD',
-    accent: '#1D4ED8',
-    border: 'rgba(66,133,244,0.28)',
+    src: '/assets/logos/google-student.svg',
+    alt: 'Google Student AI icon',
+    bg: '#EFF6FF',
+    accent: '#1A73E8',
+    border: 'rgba(26,115,232,0.28)',
   },
   'smart-qr-restaurant-system': {
     src: '/assets/logos/qrcode.svg',
@@ -169,6 +169,10 @@ function escapeAttr(value: string): string {
     if (ch === '"') return '&quot;';
     return '&#39;';
   });
+}
+
+export function getCardAccent(projectId: string): string {
+  return (PROJECT_LOGOS[projectId] || FALLBACK_LOGO).accent;
 }
 
 export function getKeywordBadgeStyle(projectId: string): string {
@@ -240,6 +244,12 @@ export function renderProjectSchematic(projectId: string, project?: ProjectItem)
       <span
         class="pointer-events-none absolute w-36 h-24 rounded-full blur-2xl opacity-35 transition-opacity duration-300 group-hover:opacity-55"
         style="background:${logo.accent};"
+        aria-hidden="true"
+      ></span>
+
+      <!-- Subtle diagonal sheen sweep on hover -->
+      <span
+        class="card-sheen-sweep pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/55 to-transparent"
         aria-hidden="true"
       ></span>
 

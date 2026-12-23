@@ -82,7 +82,7 @@ export function initReelsCarousel(container: HTMLElement): void {
             rel="noopener noreferrer"
             data-reel-idx="${index}"
             aria-label="${reel.title} — Watch reel on Instagram"
-            class="reel-strip-card relative shrink-0 w-[154px] h-[274px] sm:w-[186px] sm:h-[330px] rounded-[20px] overflow-hidden block focus:outline-none"
+            class="reel-strip-card relative shrink-0 w-[154px] h-[274px] sm:w-[186px] sm:h-[330px] rounded-[20px] overflow-hidden block focus:outline-none opacity-85 hover:opacity-100 transition-opacity duration-300"
           >
             <video
               data-src="${reel.videoUrl}"

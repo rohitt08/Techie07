@@ -366,11 +366,17 @@ export function syncCategoryPill(activeBtn: HTMLElement | null, immediate = fals
   const pill = document.getElementById('categoryActivePill');
   if (!pill || !activeBtn) return;
 
+  const bar = pill.parentElement;
+  const x = Math.round(activeBtn.offsetLeft);
+  const y = Math.round(activeBtn.offsetTop);
+  const width = Math.round(activeBtn.getBoundingClientRect().width || activeBtn.offsetWidth);
+  const height = Math.round(activeBtn.getBoundingClientRect().height || activeBtn.offsetHeight);
+
   const props = {
-    x: activeBtn.offsetLeft,
-    y: activeBtn.offsetTop,
-    width: activeBtn.offsetWidth,
-    height: activeBtn.offsetHeight,
+    x: bar ? Math.max(0, x) : x,
+    y,
+    width,
+    height,
   };
 
   if (immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

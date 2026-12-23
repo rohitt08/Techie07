@@ -37,19 +37,41 @@ function renderShell(): void {
             title="Search (/)"
             class="btn-primary w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 inline-flex items-center justify-center cursor-pointer shrink-0"
           >
-            ${iconSvg('search', 'w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4 text-[#DAE7C7]')}
+            <svg class="w-4 h-4 min-[380px]:w-[18px] min-[380px]:h-[18px] text-[#DAE7C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="navRecoverBtn"
+            aria-label="Recover purchase"
+            title="Recover purchase"
+            class="btn-primary w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 inline-flex items-center justify-center cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4 min-[380px]:w-[18px] min-[380px]:h-[18px] text-[#DAE7C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
           </button>
 
           <button
             type="button"
             id="navVaultBtn"
-            class="btn-primary h-8 min-[380px]:h-9 px-2.5 min-[380px]:px-3 sm:px-4 inline-flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 text-[11.5px] min-[380px]:text-xs sm:text-sm cursor-pointer shrink-0"
+            aria-label="Open Downloads"
+            title="Downloads"
+            class="btn-primary h-8 min-[380px]:h-9 px-2.5 inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
           >
-            ${iconSvg('archive', 'w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4 text-[#DAE7C7]')}
-            <span>Downloads</span>
+            <svg class="w-4 h-4 min-[380px]:w-[17px] min-[380px]:h-[17px] text-[#DAE7C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+              <path d="M3 6h18"/>
+              <path d="M12 10v6"/>
+              <path d="m9.5 13.5 2.5 2.5 2.5-2.5"/>
+            </svg>
             <span
               id="navVaultBadge"
-              class="hidden font-mono-code tabular-nums text-[11px] font-semibold bg-[#DAE7C7] text-[#08482D] px-1.5 py-0.5 rounded-full leading-none"
+              class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-[#DAE7C7] text-[#08482D] font-mono-code tabular-nums text-[10px] font-bold leading-none inline-flex items-center justify-center"
             >0</span>
           </button>
         </nav>
@@ -60,7 +82,7 @@ function renderShell(): void {
       <!-- 2. SOFT MINT STUDIO HERO -->
       <section class="relative overflow-x-clip px-4 sm:px-6 lg:px-8">
         <canvas id="heroDotGrid" class="pointer-events-none absolute inset-0 z-0 w-full h-full" aria-hidden="true"></canvas>
-        <div class="relative z-10 max-w-[1400px] mx-auto px-1 min-[380px]:px-4 sm:px-6 pt-8 pb-10 sm:pt-18 sm:pb-16 text-center flex flex-col items-center">
+        <div class="relative z-10 max-w-[1400px] mx-auto pt-8 pb-10 sm:pt-16 sm:pb-14 text-center flex flex-col items-center">
           <div id="heroCharacterWrap" class="hero-enter-badge mb-5 relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-[#DAE7C7] to-[#C8DBB1] border-2 border-white/80 shadow-[0_14px_32px_-12px_rgba(8,72,45,0.28)] overflow-hidden cursor-pointer select-none">
             <img
               src="/assets/techie07-character.png"
@@ -167,8 +189,8 @@ function renderShell(): void {
       </section>
 
       <!-- 2.2. INTERACTIVE LAZY FLOAT POOL (WEBGL2) -->
-      <section id="lazyPoolSection" class="relative px-3 sm:px-6 lg:px-8 pt-2 pb-4 sm:pb-6">
-        <div class="max-w-[1400px] mx-auto px-1 sm:px-6">
+      <section id="lazyPoolSection" class="relative px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <div class="max-w-[1400px] mx-auto">
           <div class="surface-card rounded-[24px] p-2 sm:p-2.5">
             <div
               id="lazyFloatPoolCanvas"
@@ -182,24 +204,12 @@ function renderShell(): void {
 
       <!-- 2.5. INSTAGRAM REELS 9:16 STRIP CAROUSEL (FULL-BLEED) -->
       <section id="reelsSection" class="relative py-8 sm:py-12 overflow-hidden">
-        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mb-4">
-          <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#08482D] text-[#F5F8EF] shadow-[0_8px_20px_-10px_rgba(8,72,45,0.48)]">
-            <svg class="w-5 h-5 text-[#DAE7C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="5"/>
-              <path d="M3.5 8.5h17M9.5 3.5l2.5 5M15 3.5l2.5 5"/>
-              <path d="M10 12.2v4.6a.4.4 0 0 0 .6.35l3.9-2.3a.4.4 0 0 0 0-.7l-3.9-2.3a.4.4 0 0 0-.6.35Z" fill="currentColor" stroke="none"/>
-            </svg>
-            <h2 class="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F5F8EF]">
-              Reel
-            </h2>
-          </div>
-        </div>
         <div class="reelmark-stage h-[290px] sm:h-[346px]"></div>
       </section>
 
       <!-- 3. RESOURCES CATALOG -->
-      <section id="projectsSection" class="relative pt-14 pb-12 sm:pt-18 sm:pb-14 px-3 sm:px-6 lg:px-8">
-        <div class="max-w-[1400px] mx-auto px-1 sm:px-6">
+      <section id="projectsSection" class="relative pt-10 pb-10 sm:pt-14 sm:pb-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto">
           <div class="flex flex-row items-center sm:items-end justify-between gap-4 mb-3.5">
             <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#08482D] text-[#F5F8EF] shadow-[0_8px_20px_-10px_rgba(8,72,45,0.48)]">
               ${iconSvg('layers', 'w-5 h-5 text-[#DAE7C7]')}
@@ -211,7 +221,7 @@ function renderShell(): void {
           </div>
 
           <div class="surface-card rounded-[20px] p-2.5 sm:p-3 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div id="categoryFilterBar" class="category-scroll-mask relative flex flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar max-w-full min-w-0 py-0.5 pr-6 lg:pr-0 snap-x snap-proximity">
+            <div id="categoryFilterBar" class="relative flex flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar max-w-full min-w-0 py-0.5 pr-1 lg:pr-0 snap-x snap-proximity">
               <span id="categoryActivePill" class="absolute top-0 left-0 rounded-full bg-[var(--accent)] pointer-events-none" aria-hidden="true"></span>
               ${CATEGORIES.map(
                 (cat, i) => `
@@ -225,7 +235,15 @@ function renderShell(): void {
               ).join('')}
             </div>
 
-            <div class="relative w-full lg:w-72 shrink-0">
+            <div class="relative w-full lg:w-72 shrink-0 mt-5 lg:mt-0">
+              <img
+                src="/assets/peeking-mascot.png"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                class="pointer-events-none select-none absolute bottom-[calc(100%-1px)] right-8 sm:right-9 w-8 sm:w-9 h-auto z-20 drop-shadow-[0_4px_8px_rgba(8,72,45,0.16)]"
+              />
               <span class="text-accent/75 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none inline-flex">
                 ${iconSvg('search', 'w-4 h-4')}
               </span>
@@ -285,11 +303,14 @@ function renderShell(): void {
       </section>
 
       <!-- 4. CROSS-DEVICE TOKEN RECOVERY -->
-      <section id="tokenRecoverySection" class="relative pt-4 pb-16 sm:pt-6 sm:pb-20 px-3 sm:px-6 lg:px-8">
-        <div class="max-w-[1400px] mx-auto px-1 sm:px-6">
+      <section id="tokenRecoverySection" class="relative pt-6 pb-10 sm:pt-8 sm:pb-14 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto">
           <div class="flex flex-row items-center justify-between gap-4 mb-3.5">
             <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#08482D] text-[#F5F8EF] shadow-[0_8px_20px_-10px_rgba(8,72,45,0.48)]">
-              ${iconSvg('lock', 'w-5 h-5 text-[#DAE7C7]')}
+              <svg class="w-5 h-5 text-[#DAE7C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
               <h2 class="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F5F8EF]">
                 Recover
               </h2>
@@ -302,7 +323,7 @@ function renderShell(): void {
                 Restore on any device
               </h3>
               <p class="text-xs sm:text-sm text-secondary leading-relaxed max-w-[46ch]">
-                Paste your <span class="font-mono-code text-accent text-[11px] sm:text-xs px-1.5 py-0.5 rounded bg-[#DAE7C7]/60">receipt token</span> to re-download your .zip anytime.
+                Paste your <span class="font-mono-code text-accent text-[11px] sm:text-xs px-1.5 py-0.5 rounded bg-[#DAE7C7]/60">receipt token</span> to unlock any purchased resource anytime.
               </p>
               <div class="grid grid-cols-1 min-[380px]:grid-cols-3 gap-2 pt-0.5">
                 <div class="surface-inset rounded-[10px] p-2.5 text-center sm:text-left">
@@ -320,8 +341,8 @@ function renderShell(): void {
               </div>
             </div>
 
-            <form id="tokenRecoveryForm" class="lg:col-span-5 surface-inset rounded-[16px] p-4 sm:p-5 space-y-2.5">
-              <label for="tokenRecoveryInput" class="block text-xs font-medium text-primary">
+            <form id="tokenRecoveryForm" class="lg:col-span-5 surface-inset rounded-[12px] p-4 sm:p-5 space-y-2.5">
+              <label for="tokenRecoveryInput" class="sr-only">
                 Receipt token
               </label>
               <input
@@ -335,10 +356,14 @@ function renderShell(): void {
               <button
                 type="submit"
                 id="tokenRecoverySubmitBtn"
-                class="w-full btn-primary h-10 sm:h-11 px-5 text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+                class="group w-full btn-primary h-10 sm:h-11 px-5 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-8px_rgba(8,72,45,0.45)] active:translate-y-0 active:scale-[0.96]"
               >
-                ${iconSvg('download', 'w-4 h-4')}
-                <span>Recover</span>
+                <svg class="w-4 h-4 text-[#DAE7C7] transition-transform duration-200 group-hover:translate-y-0.5 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12"/>
+                  <path d="m7 10 5 5 5-5"/>
+                  <path d="M5 21h14"/>
+                </svg>
+                <span>Unlock</span>
               </button>
             </form>
           </div>
@@ -346,8 +371,8 @@ function renderShell(): void {
       </section>
     </main>
 
-    <footer class="relative z-10 pt-4 pb-10 px-3 sm:px-6 lg:px-8">
-      <div class="max-w-[1400px] mx-auto px-1 sm:px-6">
+    <footer class="relative z-10 pt-2 pb-10 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-[1400px] mx-auto">
         <div class="surface-card rounded-[24px] p-6 sm:p-8 lg:p-10">
           <div class="grid grid-cols-2 md:grid-cols-12 gap-y-7 gap-x-4 md:gap-6">
             <!-- Brand -->
@@ -696,10 +721,11 @@ function bootstrapApp(): void {
   const updateVaultBadge = () => {
     const badge = document.getElementById('navVaultBadge');
     if (!badge) return;
-    badge.textContent = String(vaultEntries.length);
+    const count = vaultEntries.length;
+    badge.textContent = count > 99 ? '99+' : String(count);
     badge.className =
-      vaultEntries.length > 0
-        ? 'font-mono-code tabular-nums text-[11px] font-semibold bg-[#DAE7C7] text-[#08482D] px-1.5 py-0.5 rounded-full leading-none'
+      count > 0
+        ? 'min-w-[18px] h-[18px] px-1 rounded-full bg-[#DAE7C7] text-[#08482D] font-mono-code tabular-nums text-[10px] font-bold leading-none inline-flex items-center justify-center'
         : 'hidden';
   };
 
@@ -732,9 +758,16 @@ function bootstrapApp(): void {
       if (kw) filterParts.push(`"${searchKeyword.trim()}"`);
 
       renderProjectsGrid(grid, emptyBox, countLabel, {
-        projects: filtered,
+        projects: kw
+          ? [...filtered].sort((a, b) => {
+              const aExact = a.keyword?.toUpperCase() === kw.toUpperCase() ? 1 : 0;
+              const bExact = b.keyword?.toUpperCase() === kw.toUpperCase() ? 1 : 0;
+              return bExact - aExact;
+            })
+          : filtered,
         unlockedIds,
         filterSummary: filterParts.length > 0 ? filterParts.join(' + ') : undefined,
+        searchKeyword: kw,
         onBuy: (pid) => modals.openCheckoutModal(pid),
         onDownload: (pid) => void modals.downloadProjectOrRemint(pid),
         onCopyLink: (pid) => {
@@ -767,15 +800,20 @@ function bootstrapApp(): void {
           emptyInstaBtn.classList.add('inline-flex');
         } else {
           emptyTitle.textContent = 'No matching resources';
-          emptySub.textContent = 'Clear your filters to see all available projects.';
-          emptyInstaBtn.classList.add('hidden');
-          emptyInstaBtn.classList.remove('inline-flex');
+          emptySub.textContent = 'Try one of our popular guides below or request it on Instagram.';
+          emptyInstaBtn.classList.remove('hidden');
+          emptyInstaBtn.classList.add('inline-flex');
         }
       }
     }
 
     updateVaultBadge();
     syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
+  if (document.fonts && document.fonts.ready) {
+    void document.fonts.ready.then(() => {
+      syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
+    });
+  }
   };
 
   const modals = new StorefrontModals(
@@ -848,14 +886,34 @@ function bootstrapApp(): void {
   };
   document.getElementById('resetFiltersBtn')?.addEventListener('click', resetWithClear);
 
-  // Deep-link support: open #card-<id> or #<id> directly when shared on Instagram
-  const focusHashCard = () => {
+  // Deep-link support: switch to item's category and scroll directly to #card-<id>
+  let activeHighlightId: string | null = null;
+  const focusHashCard = (): boolean => {
     const rawHash = decodeURIComponent(window.location.hash.replace(/^#/, '').trim());
-    if (!rawHash || rawHash === 'projectsSection' || rawHash === 'tokenRecoverySection') return;
+    if (!rawHash || rawHash === 'projectsSection' || rawHash === 'tokenRecoverySection') return false;
     const id = rawHash.replace(/^card-/, '');
     const targetProject = projects.find((p) => p.id === id);
-    if (!targetProject) return;
-    resetWithClear();
+    if (!targetProject) return false;
+
+    activeHighlightId = targetProject.id;
+
+    // Clear search and switch directly to the resource's category tab
+    searchKeyword = '';
+    if (searchInput) searchInput.value = '';
+    syncSearchClearBtn();
+    selectedCategory = targetProject.category;
+
+    const filterBtns = document.querySelectorAll<HTMLElement>('#categoryFilterBar .filter-tab');
+    filterBtns.forEach((b) => b.classList.remove('active'));
+    const targetBtn = Array.from(filterBtns).find((b) => b.dataset.cat === targetProject.category);
+    if (targetBtn) {
+      targetBtn.classList.add('active');
+      syncCategoryPill(targetBtn);
+      targetBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+
+    renderViews();
+
     window.setTimeout(() => {
       const cardEl = document.getElementById(`card-${targetProject.id}`);
       if (cardEl) {
@@ -864,11 +922,14 @@ function bootstrapApp(): void {
         void cardEl.offsetWidth;
         cardEl.classList.add('card-target-highlight');
       }
-    }, 80);
+    }, 100);
+    return true;
   };
 
-  window.addEventListener('hashchange', focusHashCard);
-  focusHashCard();
+  window.addEventListener('hashchange', () => {
+    focusHashCard();
+  });
+  const handledInitialHash = focusHashCard();
 
   searchInput?.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -944,6 +1005,19 @@ function bootstrapApp(): void {
     }
   });
 
+  document.getElementById('navRecoverBtn')?.addEventListener('click', () => {
+    document.getElementById('tokenRecoverySection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  const siteHeaderEl = document.querySelector<HTMLElement>('.site-header');
+  if (siteHeaderEl) {
+    const syncHeaderGlass = () => {
+      siteHeaderEl.classList.toggle('is-scrolled', window.scrollY > 40);
+    };
+    syncHeaderGlass();
+    window.addEventListener('scroll', syncHeaderGlass, { passive: true });
+  }
+
   document.getElementById('navVaultBtn')?.addEventListener('click', () => modals.openVaultDrawer());
 
   const poolContainer = document.getElementById('lazyFloatPoolCanvas');
@@ -970,16 +1044,33 @@ function bootstrapApp(): void {
     initReelsCarousel(reelsSection);
   }
 
-  renderViews();
+  if (!handledInitialHash) {
+    renderViews();
+  }
   initSiteStats(projects.length);
   initPlayfulMotion();
   syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
+  if (document.fonts && document.fonts.ready) {
+    void document.fonts.ready.then(() => {
+      syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
+    });
+  }
   window.addEventListener('resize', () => {
     syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
+  if (document.fonts && document.fonts.ready) {
+    void document.fonts.ready.then(() => {
+      syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
+    });
+  }
   });
   window.addEventListener('orientationchange', () => {
     window.setTimeout(() => {
       syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
+  if (document.fonts && document.fonts.ready) {
+    void document.fonts.ready.then(() => {
+      syncCategoryPill(document.querySelector<HTMLElement>('#categoryFilterBar .filter-tab.active'), true);
+    });
+  }
     }, 120);
   });
 
@@ -1003,6 +1094,12 @@ function bootstrapApp(): void {
         projects = [...serverProjects, ...staticGuides];
         updateResourcesStat(projects.length);
         renderViews();
+        if (activeHighlightId) {
+          const cardEl = document.getElementById(`card-${activeHighlightId}`);
+          if (cardEl) {
+            cardEl.classList.add('card-target-highlight');
+          }
+        }
       }
     })
     .catch(() => {

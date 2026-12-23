@@ -442,8 +442,8 @@ export class StorefrontModals {
             ${iconSvg('archive', 'w-4 h-4')}
           </div>
           <p class="text-sm font-medium text-primary">No downloads yet</p>
-          <p class="text-xs text-secondary mt-1 max-w-[26ch]">
-            Buy a website build to keep it here anytime.
+          <p class="text-xs text-secondary mt-1 max-w-[28ch]">
+            Buy any resource to save it here for lifetime access.
           </p>
         </div>
       `;
