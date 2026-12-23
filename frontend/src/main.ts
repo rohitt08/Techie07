@@ -1097,6 +1097,7 @@ function bootstrapApp(): void {
         if (activeHighlightId) {
           const cardEl = document.getElementById(`card-${activeHighlightId}`);
           if (cardEl) {
+            cardEl.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
             cardEl.classList.add('card-target-highlight');
           }
         }
