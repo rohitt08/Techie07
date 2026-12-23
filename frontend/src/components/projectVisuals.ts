@@ -4,6 +4,15 @@ import type { ProjectItem } from '../types/project';
  * Maps each guide ID to its matching local brand logo in /assets/logos/.
  */
 const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; accent: string; border: string }> = {
+  // Paid Resources
+  'ai-reel-studio-blueprint': {
+    src: '/assets/logos/ebook-blueprint.svg',
+    alt: 'AI Reel Studio Blueprint Ebook logo',
+    bg: '#F0F9FF',
+    accent: '#0284C7',
+    border: 'rgba(2,132,199,0.28)',
+  },
+
   // Claude
   'claude-html5-game-crazygames': {
     src: '/assets/logos/gamepad.svg',

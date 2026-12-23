@@ -22,6 +22,24 @@ export interface ServerCatalogEntry {
 }
 
 export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
+  "ai-reel-studio-blueprint": {
+    id: "ai-reel-studio-blueprint",
+    title: "AI Reel Studio Blueprint",
+    category: "Resources",
+    version: "Ebook",
+    size: "22 Pages",
+    filename: "AI-Reel-Studio-Blueprint.pdf",
+    r2ObjectKey: "archives/AI-Reel-Studio-Blueprint.pdf",
+    priceInr: 49,
+    originalPriceInr: 399,
+    amountPaise: 4900,
+    tagline:
+      "22-page step-by-step Hinglish ebook - bina coding ke AI se reels banana seekho.",
+    tags: ["22 Pages", "Hinglish", "Instant PDF"],
+    files: [
+      { path: "AI-Reel-Studio-Blueprint.pdf (Unlocked after payment)", size: "22 Pages" },
+    ],
+  },
   "stickman-video-pack": {
     id: "stickman-video-pack",
     title: "Stickman Video Pack",
@@ -36,7 +54,7 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
     originalPriceInr: 999,
     amountPaise: 9900,
     tagline:
-      "Ready-to-post 9:16 stickman clips — pay karo aur turant link pao.",
+      "Ready-to-post 9:16 stickman clips - pay karo aur turant link pao.",
     tags: ["9:16 Reels", "HD Clips", "Instant"],
     previewImages: [
       "/assets/previews/stickman-1.webp",
