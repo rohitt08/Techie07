@@ -12,6 +12,27 @@ const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; acce
     accent: '#6842FF',
     border: 'rgba(104,66,255,0.28)',
   },
+  'claude-video-editor-repos': {
+    src: '/assets/logos/claude-editor.svg',
+    alt: 'Claude Video Editor logo',
+    bg: '#FBF3EE',
+    accent: '#B4532A',
+    border: 'rgba(217,119,87,0.32)',
+  },
+  'nine-free-github-replacements': {
+    src: '/assets/logos/github-stack.svg',
+    alt: 'Open-Source Repo Stack logo',
+    bg: '#F1F5F9',
+    accent: '#0F172A',
+    border: 'rgba(15,23,42,0.22)',
+  },
+  'clipip-official-links': {
+    src: '/assets/logos/clipip.svg',
+    alt: 'Clipip app logo',
+    bg: '#F0F9FF',
+    accent: '#0284C7',
+    border: 'rgba(14,165,233,0.32)',
+  },
   'claude-reel-studio-setup': {
     src: '/assets/logos/claude.svg',
     alt: 'Claude logo',

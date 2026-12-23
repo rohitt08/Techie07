@@ -24,7 +24,7 @@ export interface ServerCatalogEntry {
 export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
   "stickman-video-pack": {
     id: "stickman-video-pack",
-    title: "Viral Stickman Video Pack",
+    title: "Stickman Video Pack",
     category: "Resources",
     version: "v1.0",
     size: "9:16 Pack",
@@ -36,7 +36,7 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
     originalPriceInr: 999,
     amountPaise: 9900,
     tagline:
-      "Ready-to-post 9:16 cartoon stickman clips with instant access after payment.",
+      "Ready-to-post 9:16 stickman clips — pay karo aur turant link pao.",
     tags: ["9:16 Reels", "HD Clips", "Instant"],
     previewImages: [
       "/assets/previews/stickman-1.webp",

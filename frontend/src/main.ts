@@ -98,7 +98,7 @@ function renderShell(): void {
             </h1>
 
             <p class="hero-enter-sub mt-4 text-sm sm:text-[16px] text-secondary leading-[1.58] mx-auto max-w-[56ch]">
-              Free AI guides, open-source setups, and tools from my Reels. Search the keyword and grab what you need.
+              Everything from my reels in one place.<br />Just search the keyword and grab it.
             </p>
 
             <div class="hero-enter-cta relative mt-12 lg:mt-8 inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
@@ -388,7 +388,7 @@ function renderShell(): void {
                 <span class="font-brand text-[21px] leading-none text-primary">the_techie<span class="text-accent">07</span></span>
               </a>
               <p class="text-xs sm:text-[13px] text-secondary leading-relaxed max-w-[38ch] text-justify">
-                Free AI guides, open-source setups, and tools shared from my Instagram Reels. Search by keyword and open any guide directly.
+                Everything from my Instagram reels in one place. Search the keyword and grab it.
               </p>
             </div>
 
