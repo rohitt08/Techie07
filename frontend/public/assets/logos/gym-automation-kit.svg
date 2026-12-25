@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="gymBg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="gymAccent" x1="14" y1="20" x2="50" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#E11D48"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="52" height="52" rx="15" fill="url(#gymBg)"/>
+  <rect x="12" y="25" width="5.5" height="14" rx="2.5" fill="url(#gymAccent)"/>
+  <rect x="18.5" y="21" width="5" height="22" rx="2.5" fill="#FFFFFF"/>
+  <rect x="23.5" y="29.5" width="17" height="5" rx="2" fill="#E2E8F0"/>
+  <rect x="40.5" y="21" width="5" height="22" rx="2.5" fill="#FFFFFF"/>
+  <rect x="46.5" y="25" width="5.5" height="14" rx="2.5" fill="url(#gymAccent)"/>
+</svg>

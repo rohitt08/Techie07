@@ -5,6 +5,13 @@ import type { ProjectItem } from '../types/project';
  */
 const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; accent: string; border: string }> = {
   // Paid Resources
+  'gym-automation-kit': {
+    src: '/assets/logos/gym-automation-kit.svg',
+    alt: 'Gym Automation Complete Kit logo',
+    bg: '#FDF1F4',
+    accent: '#C92F58',
+    border: 'rgba(234,75,113,0.32)',
+  },
   'ai-reel-studio-blueprint': {
     src: '/assets/logos/ebook-blueprint.svg',
     alt: 'AI Reel Studio Blueprint Ebook logo',

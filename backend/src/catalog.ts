@@ -22,6 +22,24 @@ export interface ServerCatalogEntry {
 }
 
 export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
+  "gym-automation-kit": {
+    id: "gym-automation-kit",
+    title: "Gym Automation Complete Kit",
+    category: "Resources",
+    version: "Ebook + Kit",
+    size: "15.7 MB",
+    filename: "Gym-Automation-Complete-Kit.zip",
+    r2ObjectKey: "archives/Gym-Automation-Complete-Kit.zip",
+    priceInr: 149,
+    originalPriceInr: 399,
+    amountPaise: 14900,
+    tagline:
+      "Complete gym automation ebook, setup video, n8n workflows, Sheets aur WhatsApp templates.",
+    tags: ["n8n", "WhatsApp", "Instant ZIP"],
+    files: [
+      { path: "Gym-Automation-Complete-Kit.zip (Unlocked after payment)", size: "15.7 MB" },
+    ],
+  },
   "ai-reel-studio-blueprint": {
     id: "ai-reel-studio-blueprint",
     title: "AI Reel Studio Blueprint",

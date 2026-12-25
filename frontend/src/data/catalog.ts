@@ -16,6 +16,20 @@ function guideUrl(filename: string): string {
 export const FALLBACK_PROJECTS: ProjectItem[] = [
   // --- Resources (Paid) ---
   {
+    id: 'gym-automation-kit',
+    title: 'Gym Automation Complete Kit',
+    category: 'Resources',
+    version: 'Ebook + Kit',
+    size: '15.7 MB',
+    filename: 'Gym-Automation-Complete-Kit.zip',
+    priceInr: 149,
+    originalPriceInr: 399,
+    isNew: true,
+    tagline: 'Complete gym automation ebook, setup video, n8n workflows, Sheets aur WhatsApp templates.',
+    tags: ['n8n', 'WhatsApp', 'Instant ZIP'],
+    files: [{ path: 'Gym-Automation-Complete-Kit.zip (Unlocked after payment)', size: '15.7 MB' }],
+  },
+  {
     id: 'ai-reel-studio-blueprint',
     title: 'AI Reel Studio Blueprint',
     category: 'Resources',
