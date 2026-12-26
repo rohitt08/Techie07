@@ -1,10 +1,9 @@
 export type ProjectCategory =
   | 'All Drops'
-  | 'Resources'
+  | 'Ebooks'
   | 'Claude'
   | 'GitHub'
-  | 'Tool'
-  | 'Editing';
+  | 'Tool';
 
 export interface ArchiveFileEntry {
   path: string;

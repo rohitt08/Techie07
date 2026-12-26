@@ -104,7 +104,7 @@ function renderShell(): void {
               <a
                 id="exploreResourcesBtn"
                 href="#projectsSection"
-                class="btn-primary h-10 sm:h-11 px-4 sm:px-6 text-[13px] sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
+                class="btn-primary h-10 sm:h-11 min-w-[132px] sm:min-w-[144px] px-4 sm:px-5 text-[13px] sm:text-sm inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
               >
                 ${iconSvg('layers', 'w-4 h-4 shrink-0')}
                 <span>Resources</span>
@@ -115,14 +115,14 @@ function renderShell(): void {
                 target="_blank"
                 rel="noopener noreferrer"
                 style="background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);"
-                class="h-10 sm:h-11 px-4 sm:px-5 rounded-full text-[13px] sm:text-sm font-medium text-white shadow-md hover:-translate-y-0.5 hover:opacity-95 active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
+                class="h-10 sm:h-11 min-w-[132px] sm:min-w-[144px] px-4 sm:px-5 rounded-full text-[13px] sm:text-sm font-medium text-white shadow-md hover:-translate-y-0.5 hover:opacity-95 active:scale-[0.97] transition-all duration-200 inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
               >
                 <svg class="w-4 h-4 text-white shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
                 </svg>
-                <span>Follow</span>
+                <span>Follow Me</span>
               </a>
             </div>
 
@@ -197,21 +197,21 @@ function renderShell(): void {
           </div>
 
           <div class="surface-card rounded-[20px] p-2.5 sm:p-3 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div id="categoryFilterBar" class="relative flex flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar max-w-full min-w-0 py-0.5 pr-1 lg:pr-0 snap-x snap-proximity">
+            <div id="categoryFilterBar" class="relative flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar max-w-full lg:flex-1 min-w-0 py-0.5 pr-1 lg:pr-0 snap-x snap-proximity">
               <span id="categoryActivePill" class="absolute top-0 left-0 rounded-full bg-[var(--accent)] pointer-events-none" aria-hidden="true"></span>
               ${CATEGORIES.map(
                 (cat, i) => `
                 <button
                   type="button"
                   data-cat="${cat}"
-                  class="filter-tab relative z-10 ${i === 0 ? 'active' : ''} h-9 px-3 sm:px-4 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer shrink-0 snap-start"
+                  class="filter-tab relative z-10 ${i === 0 ? 'active' : ''} h-9 sm:h-10 px-3.5 sm:px-5 lg:px-6 text-xs sm:text-[13.5px] whitespace-nowrap cursor-pointer shrink-0 snap-start"
                 >
                   ${cat}
                 </button>`
               ).join('')}
             </div>
 
-            <div class="relative w-full lg:w-72 shrink-0 mt-5 lg:mt-0">
+            <div class="relative w-full lg:w-72 shrink-0 mt-1 lg:mt-0">
               <img
                 src="/assets/peeking-mascot.webp"
                 alt=""
@@ -349,27 +349,27 @@ function renderShell(): void {
       <!-- 5. STACK & QUICK FAQ -->
       <section id="faqSection" class="relative pt-2 pb-12 sm:pt-4 sm:pb-16 px-4 sm:px-6 lg:px-8">
         <div class="max-w-[1400px] mx-auto space-y-6">
-          <div class="surface-card rounded-[20px] px-5 py-4 sm:px-7 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <span class="font-mono-code text-[11px] uppercase tracking-wider text-muted shrink-0">Built with</span>
-            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-7">
-              <span class="inline-flex items-center gap-2 text-xs font-medium text-secondary">
-                <img src="/assets/logos/claude.svg" alt="Claude" class="w-4 h-4 object-contain" loading="lazy" />
+          <div class="surface-card rounded-[20px] px-3 py-3.5 sm:px-7 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4">
+            <span class="font-mono-code text-[10px] sm:text-[11px] uppercase tracking-wider text-muted shrink-0">Built with</span>
+            <div class="w-full sm:w-auto flex flex-nowrap items-center justify-between sm:justify-end gap-2 min-[380px]:gap-3.5 sm:gap-7 overflow-x-auto no-scrollbar">
+              <span class="inline-flex items-center gap-1 sm:gap-2 text-[10.5px] min-[380px]:text-[11.5px] sm:text-xs font-medium text-secondary whitespace-nowrap shrink-0">
+                <img src="/assets/logos/claude.svg" alt="Claude" class="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain shrink-0" loading="lazy" />
                 <span>Claude</span>
               </span>
-              <span class="inline-flex items-center gap-2 text-xs font-medium text-secondary">
-                <img src="/assets/logos/n8n.svg" alt="n8n" class="w-4 h-4 object-contain" loading="lazy" />
+              <span class="inline-flex items-center gap-1 sm:gap-2 text-[10.5px] min-[380px]:text-[11.5px] sm:text-xs font-medium text-secondary whitespace-nowrap shrink-0">
+                <img src="/assets/logos/n8n.svg" alt="n8n" class="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain shrink-0" loading="lazy" />
                 <span>n8n</span>
               </span>
-              <span class="inline-flex items-center gap-2 text-xs font-medium text-secondary">
-                <img src="/assets/logos/cloudflare.svg" alt="Cloudflare" class="w-4 h-4 object-contain" loading="lazy" />
+              <span class="inline-flex items-center gap-1 sm:gap-2 text-[10.5px] min-[380px]:text-[11.5px] sm:text-xs font-medium text-secondary whitespace-nowrap shrink-0">
+                <img src="/assets/logos/cloudflare.svg" alt="Cloudflare" class="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain shrink-0" loading="lazy" />
                 <span>Cloudflare</span>
               </span>
-              <span class="inline-flex items-center gap-2 text-xs font-medium text-secondary">
-                <img src="/assets/logos/openai.svg" alt="OpenAI" class="w-4 h-4 object-contain" loading="lazy" />
+              <span class="inline-flex items-center gap-1 sm:gap-2 text-[10.5px] min-[380px]:text-[11.5px] sm:text-xs font-medium text-secondary whitespace-nowrap shrink-0">
+                <img src="/assets/logos/openai.svg" alt="OpenAI" class="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain shrink-0" loading="lazy" />
                 <span>OpenAI</span>
               </span>
-              <span class="inline-flex items-center gap-2 text-xs font-medium text-secondary">
-                <img src="/assets/logos/github.svg" alt="GitHub" class="w-4 h-4 object-contain" loading="lazy" />
+              <span class="inline-flex items-center gap-1 sm:gap-2 text-[10.5px] min-[380px]:text-[11.5px] sm:text-xs font-medium text-secondary whitespace-nowrap shrink-0">
+                <img src="/assets/logos/github.svg" alt="GitHub" class="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain shrink-0" loading="lazy" />
                 <span>GitHub</span>
               </span>
             </div>
@@ -814,7 +814,10 @@ function renderShell(): void {
     <div id="legalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
       <div class="surface-panel rounded-[16px] max-w-md w-full max-h-[85dvh] overflow-y-auto animate-panel">
         <div class="px-5 py-4 border-b border-hairline flex items-center justify-between gap-3">
-          <h3 id="legalModalTitle" class="font-display font-semibold text-base text-primary">Privacy Policy</h3>
+          <div class="inline-flex items-center gap-2">
+            <span id="legalModalIcon" class="w-7 h-7 rounded-[8px] bg-[#DAE7C7]/75 text-[#08482D] inline-flex items-center justify-center shrink-0"></span>
+            <h3 id="legalModalTitle" class="font-display font-semibold text-base text-primary">Privacy Policy</h3>
+          </div>
           <button type="button" id="legalCloseBtn" aria-label="Close legal modal" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer shrink-0">
             ${iconSvg('x', 'w-4 h-4')}
           </button>
@@ -865,6 +868,36 @@ function bootstrapApp(): void {
 
   const getUnlockedIdSet = () => new Set(vaultEntries.map((v) => v.projectId));
 
+  const LATEST_IDS = [
+    'github-url-swaps',
+    'chatgpt-secret-codes',
+    'free-ai-website-builder',
+    'gym-automation-kit',
+    'ai-reel-studio-blueprint',
+    'clipip-official-links',
+    'nine-free-github-replacements',
+    'claude-video-editor-repos',
+    'n8n-gym-manager-automation',
+    'meta-muse-ai-setup',
+    'claude-html5-game-crazygames',
+    'chatgpt-past-paper-analyzer',
+    'nemotron-3-ultra-opencode',
+    'freefall-skydive-setup',
+    'chatgpt-metricool-setup',
+    'openultron-setup-guide',
+    'cloudflare-3-free-rules',
+    'google-ai-plus-student-trial',
+    'gemini-argon-guide',
+    'unslop-skill-setup',
+    'wacrm-setup-guide',
+    'site-forensic-audit-skill',
+    'smart-qr-restaurant-system',
+    'claude-reel-studio-setup',
+    'gta6-clips-kitty-setup',
+    'hyperframes-setup-guide',
+  ];
+  const latestRank = new Map(LATEST_IDS.map((id, idx) => [id, idx]));
+
   const renderViews = () => {
     const grid = document.getElementById('projectsGrid');
     const emptyBox = document.getElementById('emptyProjectsState');
@@ -898,7 +931,9 @@ function bootstrapApp(): void {
               const bExact = b.keyword?.toUpperCase() === kw.toUpperCase() ? 1 : 0;
               return bExact - aExact;
             })
-          : filtered,
+          : selectedCategory === 'All Drops'
+            ? [...filtered].sort((a, b) => (latestRank.get(a.id) ?? 999) - (latestRank.get(b.id) ?? 999))
+            : filtered,
         unlockedIds,
         filterSummary: filterParts.length > 0 ? filterParts.join(' + ') : undefined,
         searchKeyword: kw,
@@ -925,7 +960,7 @@ function bootstrapApp(): void {
       const emptyTitle = document.getElementById('emptyProjectsTitle');
       const emptySub = document.getElementById('emptyProjectsSub');
       const emptyInstaBtn = document.getElementById('emptyInstaBtn');
-      const isEmptyResourcesTab = selectedCategory === 'Resources' && !kw && filtered.length === 0;
+      const isEmptyResourcesTab = selectedCategory === 'Ebooks' && !kw && filtered.length === 0;
       if (emptyTitle && emptySub && emptyInstaBtn) {
         if (isEmptyResourcesTab) {
           emptyTitle.textContent = 'New drop arriving soon';
@@ -1160,26 +1195,31 @@ function bootstrapApp(): void {
   document.getElementById('navVaultBtn')?.addEventListener('click', () => modals.openVaultDrawer());
 
   const legalModal = document.getElementById('legalModal');
+  const legalIcon = document.getElementById('legalModalIcon');
   const legalTitle = document.getElementById('legalModalTitle');
   const legalBody = document.getElementById('legalModalBody');
-  const LEGAL_COPY: Record<string, { title: string; body: string }> = {
+  const LEGAL_COPY: Record<string, { title: string; icon: string; body: string }> = {
     privacy: {
       title: 'Privacy Policy',
-      body: '<p>We collect only the optional email you enter during Razorpay checkout to help recover your receipt. Payments are processed securely by Razorpay - we never store card, UPI, or bank details.</p><p>Unlocked download tokens are saved locally in your browser so you can access your purchases anytime.</p><p>All third-party logos and trademarks shown on this site belong to their respective owners.</p>',
+      icon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>',
+      body: '<p><strong class="text-primary font-semibold">Data &amp; Payments:</strong> We only collect the optional email you enter at checkout to assist with receipt recovery. All payments are processed securely by Razorpay - we never see or store your UPI ID, card number, or bank details.</p><p><strong class="text-primary font-semibold">Browser Storage:</strong> Unlocked download tokens (<code class="font-mono-code text-accent">t07_rcpt_...</code>) are saved locally in your browser for instant lifetime access, with no third-party ad tracking.</p><p><strong class="text-primary font-semibold">Third-Party Trademarks:</strong> All external product names and logos shown on this site belong to their respective owners and are used for educational reference only.</p>',
     },
     terms: {
       title: 'Terms of Use',
-      body: '<p>All guides, ebooks, and digital kits on Techie07 are licensed for personal or your own business use. Reselling, redistributing, or sharing paid download links publicly is prohibited.</p><p>All third-party product names and logos (Claude, OpenAI, n8n, Cloudflare, GitHub, etc.) belong to their respective owners and are used for educational reference only.</p>',
+      icon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+      body: '<p><strong class="text-primary font-semibold">License Scope:</strong> Every paid ebook, template, and video pack is licensed for your personal or single-creator business use. Free PDF guides are for personal learning.</p><p><strong class="text-primary font-semibold">Restrictions:</strong> Reselling, redistributing, re-uploading, or sharing paid files and private download links publicly is strictly prohibited.</p><p><strong class="text-primary font-semibold">Independent Resources:</strong> Guides and automation kits are independent educational materials and are not officially affiliated with or endorsed by third-party platforms.</p>',
     },
     refunds: {
       title: 'Refund Policy',
-      body: '<p>Because digital products (PDFs, ebooks, and .zip kits) unlock immediately after payment, all sales are final and non-refundable.</p><p>If your payment was deducted and the download did not unlock, reach out via DM on <a href="https://ig.me/m/the_techie07" target="_blank" rel="noopener noreferrer" class="text-accent underline">@the_techie07</a> or email <a href="mailto:rohitttworkinfo@gmail.com" class="text-accent underline">rohitttworkinfo@gmail.com</a> with your Razorpay payment ID.</p>',
+      icon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>',
+      body: '<p><strong class="text-primary font-semibold">Digital Delivery:</strong> Because all ebooks, PDFs, and .zip kits unlock immediately upon payment confirmation, all purchases are final and non-refundable.</p><p><strong class="text-primary font-semibold">Missing Download?</strong> If your payment was deducted and the download did not appear, check your Downloads bag or paste your receipt token in Recover.</p><p><strong class="text-primary font-semibold">Direct Support:</strong> Still stuck? DM <a href="https://ig.me/m/the_techie07" target="_blank" rel="noopener noreferrer" class="text-accent underline font-medium">@the_techie07</a> or email <a href="mailto:rohitttworkinfo@gmail.com" class="text-accent underline font-medium">rohitttworkinfo@gmail.com</a> with your Razorpay payment ID for fast manual resolution.</p>',
     },
   };
   document.querySelectorAll<HTMLButtonElement>('[data-legal-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.legalTab || 'privacy';
       const entry = LEGAL_COPY[key] || LEGAL_COPY.privacy;
+      if (legalIcon) legalIcon.innerHTML = entry.icon;
       if (legalTitle) legalTitle.textContent = entry.title;
       if (legalBody) legalBody.innerHTML = entry.body;
       legalModal?.classList.remove('hidden');

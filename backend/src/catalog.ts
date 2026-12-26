@@ -6,7 +6,7 @@ export interface CatalogFileEntry {
 export interface ServerCatalogEntry {
   id: string;
   title: string;
-  category: "Resources" | "Claude" | "GitHub" | "Tool" | "Editing";
+  category: "Ebooks" | "Claude" | "GitHub" | "Tool";
   version: string;
   size: string;
   filename: string;
@@ -25,7 +25,7 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
   "gym-automation-kit": {
     id: "gym-automation-kit",
     title: "Gym Automation Complete Kit",
-    category: "Resources",
+    category: "Ebooks",
     version: "Ebook + Kit",
     size: "15.7 MB",
     filename: "Gym-Automation-Complete-Kit.zip",
@@ -43,7 +43,7 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
   "ai-reel-studio-blueprint": {
     id: "ai-reel-studio-blueprint",
     title: "AI Reel Studio Blueprint",
-    category: "Resources",
+    category: "Ebooks",
     version: "Ebook",
     size: "22 Pages",
     filename: "AI-Reel-Studio-Blueprint.pdf",
@@ -57,29 +57,6 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
     files: [
       { path: "AI-Reel-Studio-Blueprint.pdf (Unlocked after payment)", size: "22 Pages" },
     ],
-  },
-  "stickman-video-pack": {
-    id: "stickman-video-pack",
-    title: "Stickman Video Pack",
-    category: "Resources",
-    version: "v1.0",
-    size: "9:16 Pack",
-    filename: "stickman-video-pack",
-    r2ObjectKey: "",
-    externalUrl:
-      "https://drive.google.com/drive/folders/1RoMSBlsGbYmp_eRQJJa3Rsrea9qOtNtz?usp=drive_link",
-    priceInr: 99,
-    originalPriceInr: 999,
-    amountPaise: 9900,
-    tagline:
-      "Ready-to-post 9:16 stickman clips - pay karo aur turant link pao.",
-    tags: ["9:16 Reels", "HD Clips", "Instant"],
-    previewImages: [
-      "/assets/previews/stickman-1.webp",
-      "/assets/previews/stickman-2.webp",
-      "/assets/previews/stickman-3.webp",
-    ],
-    files: [{ path: "Private Link (Unlocked after payment)", size: "Instant" }],
   },
 };
 

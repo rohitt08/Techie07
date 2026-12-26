@@ -153,7 +153,7 @@ export function renderProjectsGrid(
     'flex md:grid overflow-x-auto md:overflow-visible snap-x snap-mandatory md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0 scroll-px-4';
   grid.innerHTML = projects
     .map((proj) => {
-      const isPaidResource = proj.category === 'Resources' || proj.priceInr > 0;
+      const isPaidResource = proj.category === 'Ebooks' || proj.priceInr > 0;
       const isUnlocked = unlockedIds.has(proj.id);
       const isKeywordMatch = Boolean(kwUpper && proj.keyword && proj.keyword.toUpperCase() === kwUpper);
       return `
@@ -165,11 +165,6 @@ export function renderProjectsGrid(
                 ${
                   isKeywordMatch
                     ? `<span class="font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#D1E0C1] text-[#08482D] border border-[#08482D]/25 whitespace-nowrap shrink-0">Match</span>`
-                    : ''
-                }
-                ${
-                  proj.category === 'Editing'
-                    ? `<span class="font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#F3E8F8] text-[#6B2F8A] border border-[#6B2F8A]/20 whitespace-nowrap shrink-0">Service</span>`
                     : ''
                 }
               </div>
@@ -193,7 +188,7 @@ export function renderProjectsGrid(
             </div>
 
             <h3 class="font-display text-[17px] font-semibold tracking-[-0.015em] text-primary leading-[1.3]">${escapeHtml(proj.title)}</h3>
-            <p class="text-[13px] text-secondary leading-[1.55] mt-1.5 line-clamp-2">${escapeHtml(proj.tagline)}</p>
+            <p class="text-[13px] text-secondary leading-[1.55] mt-1.5 line-clamp-3">${escapeHtml(proj.tagline)}</p>
 
             <div class="mt-4 flex flex-wrap gap-1.5">
               ${proj.tags
@@ -252,37 +247,23 @@ export function renderProjectsGrid(
                     </svg>
                   </button>
                   ${
-                    proj.category === 'Editing'
+                    proj.reelUrl
                       ? `<a
-                          href="https://ig.me/m/the_techie07"
+                          href="${escapeHtml(proj.reelUrl)}"
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label="Message @the_techie07 on Instagram DM"
-                          title="DM @the_techie07"
+                          aria-label="Watch reel for ${escapeHtml(proj.title)} on Instagram"
+                          title="Watch Reel"
                           style="background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);"
                           class="w-11 h-11 sm:w-10 sm:h-10 rounded-full text-white shadow-[0_6px_14px_-6px_rgba(221,42,123,0.55)] hover:opacity-95 active:scale-[0.96] transition-all inline-flex items-center justify-center shrink-0"
                         >
                           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+                            <rect x="3" y="3" width="18" height="18" rx="5"/>
+                            <path d="M3.5 8.5h17M9.5 3.5l2.5 5M15 3.5l2.5 5"/>
+                            <path d="M10 12.2v4.6a.4.4 0 0 0 .6.35l3.9-2.3a.4.4 0 0 0 0-.7l-3.9-2.3a.4.4 0 0 0-.6.35Z" fill="currentColor" stroke="none"/>
                           </svg>
                         </a>`
-                      : proj.reelUrl
-                        ? `<a
-                            href="${escapeHtml(proj.reelUrl)}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Watch reel for ${escapeHtml(proj.title)} on Instagram"
-                            title="Watch Reel"
-                            style="background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);"
-                            class="w-11 h-11 sm:w-10 sm:h-10 rounded-full text-white shadow-[0_6px_14px_-6px_rgba(221,42,123,0.55)] hover:opacity-95 active:scale-[0.96] transition-all inline-flex items-center justify-center shrink-0"
-                          >
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                              <rect x="3" y="3" width="18" height="18" rx="5"/>
-                              <path d="M3.5 8.5h17M9.5 3.5l2.5 5M15 3.5l2.5 5"/>
-                              <path d="M10 12.2v4.6a.4.4 0 0 0 .6.35l3.9-2.3a.4.4 0 0 0 0-.7l-3.9-2.3a.4.4 0 0 0-.6.35Z" fill="currentColor" stroke="none"/>
-                            </svg>
-                          </a>`
-                        : ''
+                      : ''
                   }
                 </div>`
           }

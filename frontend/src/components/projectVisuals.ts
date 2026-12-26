@@ -42,6 +42,20 @@ const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; acce
     accent: '#0F172A',
     border: 'rgba(15,23,42,0.22)',
   },
+  'github-url-swaps': {
+    src: '/assets/logos/github-swaps.svg',
+    alt: 'GitHub URL Swaps logo',
+    bg: '#F1F5F9',
+    accent: '#1E293B',
+    border: 'rgba(30,41,59,0.24)',
+  },
+  'chatgpt-secret-codes': {
+    src: '/assets/logos/chatgpt-codes.svg',
+    alt: 'ChatGPT Secret Codes logo',
+    bg: '#F0F9FF',
+    accent: '#0284C7',
+    border: 'rgba(2,132,199,0.28)',
+  },
   'clipip-official-links': {
     src: '/assets/logos/clipip.svg',
     alt: 'Clipip app logo',
@@ -152,11 +166,11 @@ const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; acce
     border: 'rgba(243,128,32,0.32)',
   },
   'free-ai-website-builder': {
-    src: '/assets/logos/html5.svg',
-    alt: 'HTML5 logo',
-    bg: '#FDF2EE',
-    accent: '#B93B1A',
-    border: 'rgba(227,79,38,0.28)',
+    src: '/assets/logos/ppt-maker.svg',
+    alt: 'AI PPT Maker logo',
+    bg: '#FFF7ED',
+    accent: '#C2410C',
+    border: 'rgba(234,88,12,0.28)',
   },
   'gemini-argon-guide': {
     src: '/assets/logos/googlegemini.svg',
@@ -178,15 +192,6 @@ const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; acce
     bg: '#EEF5F0',
     accent: '#08482D',
     border: 'rgba(8,72,45,0.24)',
-  },
-
-  // Editing
-  'reel-editing-packages': {
-    src: '/assets/logos/instagram.svg',
-    alt: 'Instagram Reels logo',
-    bg: '#FCF1F5',
-    accent: '#BE185D',
-    border: 'rgba(228,64,95,0.28)',
   },
 };
 
