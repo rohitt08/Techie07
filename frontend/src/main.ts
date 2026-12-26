@@ -507,7 +507,7 @@ function renderShell(): void {
           </div>
 
           <div class="mt-7 pt-4 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-muted">
-            <p>&copy; 2026 Techie07. All rights reserved. Third-party logos belong to their respective owners.</p>
+            <p>&copy; 2026 Techie07. All rights reserved.</p>
             <div class="flex items-center gap-3 shrink-0">
               <button type="button" data-legal-tab="privacy" class="hover:text-primary transition-colors cursor-pointer">Privacy</button>
               <span aria-hidden="true">&middot;</span>
@@ -1165,7 +1165,7 @@ function bootstrapApp(): void {
   const LEGAL_COPY: Record<string, { title: string; body: string }> = {
     privacy: {
       title: 'Privacy Policy',
-      body: '<p>We collect only the optional email you enter during Razorpay checkout to help recover your receipt. Payments are processed securely by Razorpay - we never store card, UPI, or bank details.</p><p>Unlocked download tokens are saved locally in your browser so you can access your purchases anytime.</p>',
+      body: '<p>We collect only the optional email you enter during Razorpay checkout to help recover your receipt. Payments are processed securely by Razorpay - we never store card, UPI, or bank details.</p><p>Unlocked download tokens are saved locally in your browser so you can access your purchases anytime.</p><p>All third-party logos and trademarks shown on this site belong to their respective owners.</p>',
     },
     terms: {
       title: 'Terms of Use',
