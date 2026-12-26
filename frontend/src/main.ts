@@ -506,8 +506,15 @@ function renderShell(): void {
             </div>
           </div>
 
-          <div class="mt-7 pt-4 border-t border-hairline text-center text-[11.5px] text-muted">
-            &copy; 2026 Techie07. All rights reserved.
+          <div class="mt-7 pt-4 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-muted">
+            <p>&copy; 2026 Techie07. All rights reserved. Third-party logos belong to their respective owners.</p>
+            <div class="flex items-center gap-3 shrink-0">
+              <button type="button" data-legal-tab="privacy" class="hover:text-primary transition-colors cursor-pointer">Privacy</button>
+              <span aria-hidden="true">&middot;</span>
+              <button type="button" data-legal-tab="terms" class="hover:text-primary transition-colors cursor-pointer">Terms</button>
+              <span aria-hidden="true">&middot;</span>
+              <button type="button" data-legal-tab="refunds" class="hover:text-primary transition-colors cursor-pointer">Refunds</button>
+            </div>
           </div>
         </div>
       </div>
@@ -801,6 +808,19 @@ function renderShell(): void {
           Unlocked builds stay ready anytime.
         </div>
       </aside>
+    </div>
+
+    <!-- LEGAL & POLICY MODAL -->
+    <div id="legalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+      <div class="surface-panel rounded-[16px] max-w-md w-full max-h-[85dvh] overflow-y-auto animate-panel">
+        <div class="px-5 py-4 border-b border-hairline flex items-center justify-between gap-3">
+          <h3 id="legalModalTitle" class="font-display font-semibold text-base text-primary">Privacy Policy</h3>
+          <button type="button" id="legalCloseBtn" aria-label="Close legal modal" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer shrink-0">
+            ${iconSvg('x', 'w-4 h-4')}
+          </button>
+        </div>
+        <div id="legalModalBody" class="p-5 text-xs sm:text-[13px] text-secondary leading-relaxed space-y-2.5"></div>
+      </div>
     </div>
 
     <!-- TOAST -->
@@ -1138,6 +1158,42 @@ function bootstrapApp(): void {
   }
 
   document.getElementById('navVaultBtn')?.addEventListener('click', () => modals.openVaultDrawer());
+
+  const legalModal = document.getElementById('legalModal');
+  const legalTitle = document.getElementById('legalModalTitle');
+  const legalBody = document.getElementById('legalModalBody');
+  const LEGAL_COPY: Record<string, { title: string; body: string }> = {
+    privacy: {
+      title: 'Privacy Policy',
+      body: '<p>We collect only the optional email you enter during Razorpay checkout to help recover your receipt. Payments are processed securely by Razorpay - we never store card, UPI, or bank details.</p><p>Unlocked download tokens are saved locally in your browser so you can access your purchases anytime.</p>',
+    },
+    terms: {
+      title: 'Terms of Use',
+      body: '<p>All guides, ebooks, and digital kits on Techie07 are licensed for personal or your own business use. Reselling, redistributing, or sharing paid download links publicly is prohibited.</p><p>All third-party product names and logos (Claude, OpenAI, n8n, Cloudflare, GitHub, etc.) belong to their respective owners and are used for educational reference only.</p>',
+    },
+    refunds: {
+      title: 'Refund Policy',
+      body: '<p>Because digital products (PDFs, ebooks, and .zip kits) unlock immediately after payment, all sales are final and non-refundable.</p><p>If your payment was deducted and the download did not unlock, reach out via DM on <a href="https://ig.me/m/the_techie07" target="_blank" rel="noopener noreferrer" class="text-accent underline">@the_techie07</a> or email <a href="mailto:rohitttworkinfo@gmail.com" class="text-accent underline">rohitttworkinfo@gmail.com</a> with your Razorpay payment ID.</p>',
+    },
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-legal-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.legalTab || 'privacy';
+      const entry = LEGAL_COPY[key] || LEGAL_COPY.privacy;
+      if (legalTitle) legalTitle.textContent = entry.title;
+      if (legalBody) legalBody.innerHTML = entry.body;
+      legalModal?.classList.remove('hidden');
+      legalModal?.classList.add('flex');
+    });
+  });
+  const closeLegalModal = () => {
+    legalModal?.classList.add('hidden');
+    legalModal?.classList.remove('flex');
+  };
+  document.getElementById('legalCloseBtn')?.addEventListener('click', closeLegalModal);
+  legalModal?.addEventListener('click', (e) => {
+    if (e.target === legalModal) closeLegalModal();
+  });
 
   const poolContainer = document.getElementById('lazyFloatPoolCanvas');
   if (poolContainer) {
