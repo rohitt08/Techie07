@@ -30,9 +30,9 @@ export const SERVER_CATALOG: Record<string, ServerCatalogEntry> = {
     size: "15.7 MB",
     filename: "Gym-Automation-Complete-Kit.zip",
     r2ObjectKey: "archives/Gym-Automation-Complete-Kit.zip",
-    priceInr: 149,
+    priceInr: 99,
     originalPriceInr: 399,
-    amountPaise: 14900,
+    amountPaise: 9900,
     tagline:
       "Complete gym automation ebook, setup video, n8n workflows, Sheets aur WhatsApp templates.",
     tags: ["n8n", "WhatsApp", "Instant ZIP"],

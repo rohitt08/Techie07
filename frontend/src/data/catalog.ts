@@ -21,7 +21,7 @@ export const FALLBACK_PROJECTS: ProjectItem[] = [
     version: 'Ebook + Kit',
     size: '15.7 MB',
     filename: 'Gym-Automation-Complete-Kit.zip',
-    priceInr: 149,
+    priceInr: 99,
     originalPriceInr: 399,
     isNew: true,
     tagline: 'Complete gym automation ebook, step-by-step setup video, ready n8n workflows, Google Sheets aur WhatsApp reminder templates.',
