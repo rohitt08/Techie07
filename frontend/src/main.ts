@@ -104,10 +104,10 @@ function renderShell(): void {
               <a
                 id="exploreResourcesBtn"
                 href="#projectsSection"
-                class="btn-primary h-10 sm:h-11 min-w-[132px] sm:min-w-[144px] px-4 sm:px-5 text-[13px] sm:text-sm inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
+                class="btn-primary h-10 sm:h-11 px-4 sm:px-5 text-[13px] sm:text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 ${iconSvg('layers', 'w-4 h-4 shrink-0')}
-                <span>Resources</span>
+                <span>Explore</span>
               </a>
 
               <a
@@ -115,14 +115,14 @@ function renderShell(): void {
                 target="_blank"
                 rel="noopener noreferrer"
                 style="background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);"
-                class="h-10 sm:h-11 min-w-[132px] sm:min-w-[144px] px-4 sm:px-5 rounded-full text-[13px] sm:text-sm font-medium text-white shadow-md hover:-translate-y-0.5 hover:opacity-95 active:scale-[0.97] transition-all duration-200 inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
+                class="h-10 sm:h-11 px-4 sm:px-5 rounded-full text-[13px] sm:text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(221,42,123,0.5)] hover:-translate-y-0.5 hover:opacity-95 active:scale-[0.97] transition-all duration-200 inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <svg class="w-4 h-4 text-white shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
                 </svg>
-                <span>Follow Me</span>
+                <span>Follow</span>
               </a>
             </div>
 
@@ -204,7 +204,7 @@ function renderShell(): void {
                 <button
                   type="button"
                   data-cat="${cat}"
-                  class="filter-tab relative z-10 ${i === 0 ? 'active' : ''} h-9 sm:h-10 px-3.5 sm:px-5 lg:px-6 text-xs sm:text-[13.5px] whitespace-nowrap cursor-pointer shrink-0 snap-start"
+                  class="filter-tab relative z-10 ${i === 0 ? 'active' : ''} h-9 sm:h-10 px-3 sm:px-4 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer shrink-0 snap-start"
                 >
                   ${cat}
                 </button>`
@@ -1078,20 +1078,34 @@ function bootstrapApp(): void {
     if (targetBtn) {
       targetBtn.classList.add('active');
       syncCategoryPill(targetBtn);
-      targetBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      const bar = document.getElementById('categoryFilterBar');
+      if (bar) {
+        bar.scrollLeft = Math.max(0, targetBtn.offsetLeft - bar.clientWidth / 2 + targetBtn.clientWidth / 2);
+      }
     }
 
     renderViews();
 
     window.setTimeout(() => {
+      const sectionEl = document.getElementById('projectsSection');
+      const gridEl = document.getElementById('projectsGrid');
       const cardEl = document.getElementById(`card-${targetProject.id}`);
+      if (sectionEl) {
+        const y = sectionEl.getBoundingClientRect().top + window.scrollY - 76;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
       if (cardEl) {
-        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        if (gridEl && gridEl.scrollWidth > gridEl.clientWidth) {
+          gridEl.scrollLeft = Math.max(
+            0,
+            cardEl.offsetLeft - gridEl.offsetLeft - (gridEl.clientWidth - cardEl.offsetWidth) / 2
+          );
+        }
         cardEl.classList.remove('card-target-highlight');
         void cardEl.offsetWidth;
         cardEl.classList.add('card-target-highlight');
       }
-    }, 100);
+    }, 120);
     return true;
   };
 

@@ -55,6 +55,10 @@
       ]
     }
   </script>
+  <script>
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (!location.hash || location.hash === '#projectsSection' || location.hash === '#tokenRecoverySection' || location.hash === '#faqSection') window.scrollTo(0, 0);
+  </script>
   <style>
     @keyframes skPulse{0%,100%{opacity:.55}50%{opacity:.95}}
     .sk-wrap{max-width:1400px;margin:0 auto;padding:16px 16px 40px;font-family:system-ui,sans-serif}
