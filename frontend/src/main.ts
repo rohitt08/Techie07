@@ -405,6 +405,33 @@ function renderShell(): void {
                   Yep! All the reel PDF guides are completely free (only full kits &amp; ebooks are paid). If a PDF doesn't open inside Instagram, just tap ⋮ and hit Open in browser.
                 </p>
               </details>
+              <details class="group py-3">
+                <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-xs sm:text-sm font-medium text-primary">
+                  <span>Money deducted but download didn't show - what do I do?</span>
+                  <span class="text-accent font-mono-code text-base leading-none transition-transform duration-200 group-open:rotate-45">+</span>
+                </summary>
+                <p class="text-xs sm:text-[13px] text-secondary leading-relaxed mt-2 pr-6">
+                  Don't worry, your money is completely safe! First check the Downloads bag at the top, or paste your receipt token in Recover. Still stuck? Just DM <a href="https://ig.me/m/the_techie07" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline font-medium">@the_techie07</a> with your Razorpay payment ID and I'll sort it out right away.
+                </p>
+              </details>
+              <details class="group py-3">
+                <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-xs sm:text-sm font-medium text-primary">
+                  <span>Can I use these kits and ebooks on my phone?</span>
+                  <span class="text-accent font-mono-code text-base leading-none transition-transform duration-200 group-open:rotate-45">+</span>
+                </summary>
+                <p class="text-xs sm:text-[13px] text-secondary leading-relaxed mt-2 pr-6">
+                  Yes! All PDFs, ebooks, and video packs open smoothly on any iPhone or Android phone. Only the coding and n8n automation setups need a laptop or PC to run.
+                </p>
+              </details>
+              <details class="group py-3">
+                <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-xs sm:text-sm font-medium text-primary">
+                  <span>Do I get future updates to a kit I buy?</span>
+                  <span class="text-accent font-mono-code text-base leading-none transition-transform duration-200 group-open:rotate-45">+</span>
+                </summary>
+                <p class="text-xs sm:text-[13px] text-secondary leading-relaxed mt-2 pr-6">
+                  Yes! Whenever I update a kit or add new files, your same receipt token automatically pulls the latest version for lifetime at no extra cost.
+                </p>
+              </details>
             </div>
           </div>
         </div>
