@@ -206,7 +206,7 @@ export function renderProjectsGrid(
             </div>
 
             <h3 class="font-display text-[17px] font-semibold tracking-[-0.015em] text-primary leading-[1.3]">${escapeHtml(proj.title)}</h3>
-            <p class="text-[13px] text-secondary leading-[1.6] mt-1.5">${escapeHtml(proj.tagline)}</p>
+            <p class="text-[13px] text-secondary leading-[1.55] mt-1.5 line-clamp-2">${escapeHtml(proj.tagline)}</p>
 
             <div class="mt-4 flex flex-wrap gap-1.5">
               ${proj.tags

@@ -268,48 +268,25 @@ export function renderProjectSchematic(projectId: string, project?: ProjectItem)
   return `
     <div
       class="relative w-full h-full flex items-center justify-center rounded-[12px] overflow-hidden"
-      style="background:${logo.bg};border:1.5px solid ${logo.accent}55;"
+      style="background:${logo.bg};border:1px solid ${logo.accent}28;"
     >
-      <!-- Subtle dot-grid studio texture -->
-      <span
-        class="pointer-events-none absolute inset-0"
-        style="background-image:radial-gradient(${logo.accent}22 1px, transparent 1px);background-size:14px 14px;"
-        aria-hidden="true"
-      ></span>
-
       <!-- Soft radial brand aura -->
       <span
-        class="pointer-events-none absolute w-36 h-24 rounded-full blur-2xl opacity-35 transition-opacity duration-300 group-hover:opacity-55"
+        class="pointer-events-none absolute w-32 h-20 rounded-full blur-2xl opacity-30 transition-opacity duration-300 group-hover:opacity-45"
         style="background:${logo.accent};"
         aria-hidden="true"
       ></span>
 
-      <!-- Subtle diagonal sheen sweep on hover -->
-      <span
-        class="card-sheen-sweep pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/55 to-transparent"
-        aria-hidden="true"
-      ></span>
-
-      <!-- Stacked-sheet guide depth layers behind logo tile -->
-      <span
-        class="pointer-events-none absolute w-24 h-16 sm:w-28 sm:h-[72px] rounded-[16px] bg-white/55 border border-black/6 -rotate-6 -translate-x-2.5 translate-y-1 transition-transform duration-300 ease-out group-hover:-rotate-9 group-hover:-translate-x-3.5"
-        aria-hidden="true"
-      ></span>
-      <span
-        class="pointer-events-none absolute w-24 h-16 sm:w-28 sm:h-[72px] rounded-[16px] bg-white/70 border border-black/6 rotate-6 translate-x-2.5 translate-y-1 transition-transform duration-300 ease-out group-hover:rotate-9 group-hover:translate-x-3.5"
-        aria-hidden="true"
-      ></span>
-
       <!-- Centered logo tile -->
-      <div class="relative z-10 w-24 h-16 sm:w-28 sm:h-[72px] rounded-[16px] bg-white shadow-[0_10px_24px_-10px_rgba(16,20,16,0.28)] border border-black/6 flex items-center justify-center shrink-0">
+      <div class="relative z-10 w-[76px] h-[76px] rounded-[18px] bg-white shadow-[0_8px_20px_-8px_rgba(16,20,16,0.22)] border border-black/6 flex items-center justify-center shrink-0 transition-transform duration-200 ease-out group-hover:scale-105">
         <img
           src="${logo.src}"
           alt="${escapeAttr(logo.alt)}"
-          width="48"
-          height="48"
+          width="44"
+          height="44"
           loading="eager"
           decoding="async"
-          class="w-11 h-11 sm:w-12 sm:h-12 object-contain transition-transform duration-200 ease-out group-hover:scale-105"
+          class="w-11 h-11 object-contain"
         />
       </div>
     </div>

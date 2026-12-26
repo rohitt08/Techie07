@@ -115,6 +115,7 @@ export class StorefrontModals {
     });
 
     document.getElementById('closeCheckoutBtn')?.addEventListener('click', () => this.closeCheckoutModal());
+    document.getElementById('chkCloseBtn')?.addEventListener('click', () => this.closeCheckoutModal());
     document.getElementById('chkCancelBtn')?.addEventListener('click', () => this.closeCheckoutModal());
     document.getElementById('chkContinueBrowsingBtn')?.addEventListener('click', () => this.closeCheckoutModal());
     document.getElementById('closeVaultDrawerBtn')?.addEventListener('click', () => this.closeVaultDrawer());
@@ -257,6 +258,7 @@ export class StorefrontModals {
         amount: order.amount,
         currency: order.currency,
         name: 'Techie07',
+        image: `${window.location.origin}/assets/techie07-new-character.webp`,
         description: `${proj.title} (${proj.version})`,
         order_id: order.orderId,
         prefill: { email: buyerEmail || '' },

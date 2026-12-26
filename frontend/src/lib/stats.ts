@@ -49,12 +49,12 @@ function applyRemoteStats(data: StatsResponse | null): void {
   if (typeof data.views === 'number' && Number.isFinite(data.views) && data.views >= 0) {
     const v = Math.floor(data.views);
     writeLocalNumber(LOCAL_VIEWS_KEY, v);
-    setStatWithLabel('statViewsCount', 'statViewsLabel', BASE_VIEWS + v, 'view', 'views');
+    setStatWithLabel('statViewsCount', 'statViewsLabel', BASE_VIEWS + v, 'View', 'Views');
   }
   if (typeof data.visits === 'number' && Number.isFinite(data.visits) && data.visits >= 0) {
     const v = Math.floor(data.visits);
     writeLocalNumber(LOCAL_VISITS_KEY, v);
-    setStatWithLabel('statVisitsCount', 'statVisitsLabel', BASE_VISITS + v, 'visit', 'visits');
+    setStatWithLabel('statVisitsCount', 'statVisitsLabel', BASE_VISITS + v, 'Visit', 'Visits');
   }
 }
 
@@ -86,13 +86,13 @@ async function incrementRemoteStat(metric: 'views' | 'visits'): Promise<StatsRes
 }
 
 export function updateResourcesStat(count: number): void {
-  setStatWithLabel('statResourcesCount', 'statResourcesLabel', count, 'resource', 'resources');
+  setStatWithLabel('statResourcesCount', 'statResourcesLabel', count, 'Resource', 'Resources');
 }
 
 export function trackResourceView(): void {
   const nextLocal = readLocalNumber(LOCAL_VIEWS_KEY) + 1;
   writeLocalNumber(LOCAL_VIEWS_KEY, nextLocal);
-  setStatWithLabel('statViewsCount', 'statViewsLabel', BASE_VIEWS + nextLocal, 'view', 'views');
+  setStatWithLabel('statViewsCount', 'statViewsLabel', BASE_VIEWS + nextLocal, 'View', 'Views');
 
   void incrementRemoteStat('views').then(applyRemoteStats);
 }
@@ -102,8 +102,8 @@ export function initSiteStats(initialResourcesCount: number): void {
 
   const localViews = readLocalNumber(LOCAL_VIEWS_KEY);
   const localVisits = readLocalNumber(LOCAL_VISITS_KEY);
-  setStatWithLabel('statViewsCount', 'statViewsLabel', BASE_VIEWS + localViews, 'view', 'views');
-  setStatWithLabel('statVisitsCount', 'statVisitsLabel', BASE_VISITS + localVisits, 'visit', 'visits');
+  setStatWithLabel('statViewsCount', 'statViewsLabel', BASE_VIEWS + localViews, 'View', 'Views');
+  setStatWithLabel('statVisitsCount', 'statVisitsLabel', BASE_VISITS + localVisits, 'Visit', 'Visits');
 
   void fetchRemoteStats().then(applyRemoteStats);
 
@@ -124,7 +124,7 @@ export function initSiteStats(initialResourcesCount: number): void {
       }
       const nextLocal = readLocalNumber(LOCAL_VISITS_KEY) + 1;
       writeLocalNumber(LOCAL_VISITS_KEY, nextLocal);
-      setStatWithLabel('statVisitsCount', 'statVisitsLabel', BASE_VISITS + nextLocal, 'visit', 'visits');
+      setStatWithLabel('statVisitsCount', 'statVisitsLabel', BASE_VISITS + nextLocal, 'Visit', 'Visits');
 
       void incrementRemoteStat('visits').then(applyRemoteStats);
     }, 1000);

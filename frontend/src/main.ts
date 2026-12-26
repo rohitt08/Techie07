@@ -1,7 +1,6 @@
 import './styles/main.css';
 import { CATEGORIES, FALLBACK_PROJECTS } from './data/catalog';
 import { renderProjectsGrid } from './components/grid';
-import { initReelsCarousel } from './components/reelsCarousel';
 import { iconSvg } from './components/icons';
 import { StorefrontModals } from './components/modals';
 import { fetchServerCatalog, recoverServerDownload, triggerArchiveDownload } from './lib/api';
@@ -85,7 +84,7 @@ function renderShell(): void {
         <div class="relative z-10 max-w-[1400px] mx-auto pt-8 pb-10 sm:pt-16 sm:pb-14 text-center flex flex-col items-center">
           <div id="heroCharacterWrap" class="hero-enter-badge mb-5 relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-[#DAE7C7] to-[#C8DBB1] border-2 border-white/80 shadow-[0_14px_32px_-12px_rgba(8,72,45,0.28)] overflow-hidden cursor-pointer select-none">
             <img
-              src="/assets/techie07-character.png"
+              src="/assets/techie07-new-character.webp"
               alt="Techie07 Creator Character"
               width="112"
               height="112"
@@ -101,36 +100,15 @@ function renderShell(): void {
               Everything from my reels in one place.<br />Just search the keyword and grab it.
             </p>
 
-            <div class="hero-enter-cta relative mt-12 lg:mt-8 inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-              <div class="relative inline-flex items-center justify-center">
-                <!-- Handwritten note + arrow pointing directly to Explore projects -->
-                <div class="flex items-center justify-center gap-1.5 absolute -top-8 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-full lg:mr-5 lg:top-1/2 lg:-translate-y-1/2 pointer-events-none select-none">
-                  <span class="doodle-note font-note text-[19px] sm:text-[22px] leading-none text-accent -rotate-6 inline-block whitespace-nowrap">
-                    Full sources
-                  </span>
-                  <svg class="w-8 h-5 text-accent shrink-0 rotate-[65deg] lg:rotate-0 translate-y-1 lg:translate-y-0" viewBox="0 0 40 24" fill="none" aria-hidden="true">
-                    <path
-                      class="doodle-stroke"
-                      d="M2 13 C12 8, 24 10, 36 13 M36 13 L29 8 M36 13 L29 18"
-                      stroke="currentColor"
-                      stroke-width="2.2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                </div>
-
-                <span class="cta-dashed-ring">
-                  <a
-                    id="exploreResourcesBtn"
-                    href="#projectsSection"
-                    class="btn-primary h-10 sm:h-11 px-4 sm:px-6 text-[13px] sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
-                  >
-                    <span>Explore resources</span>
-                    ${iconSvg('arrowRight', 'w-4 h-4')}
-                  </a>
-                </span>
-              </div>
+            <div class="hero-enter-cta relative mt-8 inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+              <a
+                id="exploreResourcesBtn"
+                href="#projectsSection"
+                class="btn-primary h-10 sm:h-11 px-4 sm:px-6 text-[13px] sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
+              >
+                ${iconSvg('layers', 'w-4 h-4 shrink-0')}
+                <span>Resources</span>
+              </a>
 
               <a
                 href="https://instagram.com/the_techie07"
@@ -144,21 +122,22 @@ function renderShell(): void {
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
                 </svg>
-                <span>Follow me on Insta</span>
+                <span>Follow</span>
               </a>
             </div>
 
-            <div
-              id="heroStatsBar"
-              aria-label="Site statistics"
-              class="hero-enter-cta mt-6 surface-card mx-auto inline-flex max-w-full items-center rounded-full px-1 py-1.5 min-[380px]:px-2.5 min-[380px]:py-2 sm:px-4 sm:py-2.5 divide-x divide-black/10"
-            >
+            <div class="w-full flex justify-center mt-6">
+              <div
+                id="heroStatsBar"
+                aria-label="Site statistics"
+                class="hero-enter-cta surface-card inline-flex max-w-full items-center rounded-full px-1 py-1.5 min-[380px]:px-2.5 min-[380px]:py-2 sm:px-4 sm:py-2.5 divide-x divide-black/10"
+              >
               <div class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 px-1.5 min-[380px]:px-2.5 sm:px-3.5 whitespace-nowrap shrink-0">
                 <span class="w-4 h-4 min-[380px]:w-6 min-[380px]:h-6 sm:w-7 sm:h-7 rounded-full bg-[#DAE7C7]/80 text-[#08482D] inline-flex items-center justify-center shrink-0">
                   ${iconSvg('layers', 'w-2.5 h-2.5 min-[380px]:w-3 min-[380px]:h-3 sm:w-3.5 sm:h-3.5')}
                 </span>
                 <b id="statResourcesCount" class="font-display tabular-nums text-[10.5px] min-[380px]:text-[12.5px] sm:text-[14px] font-bold tracking-[-0.02em] text-primary">0</b>
-                <span id="statResourcesLabel" class="text-[9.5px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">resources</span>
+                <span id="statResourcesLabel" class="text-[9.5px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">Resources</span>
               </div>
 
               <div class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 px-1.5 min-[380px]:px-2.5 sm:px-3.5 whitespace-nowrap shrink-0">
@@ -169,7 +148,7 @@ function renderShell(): void {
                   </svg>
                 </span>
                 <b id="statViewsCount" class="font-display tabular-nums text-[10.5px] min-[380px]:text-[12.5px] sm:text-[14px] font-bold tracking-[-0.02em] text-primary">0</b>
-                <span id="statViewsLabel" class="text-[9.5px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">views</span>
+                <span id="statViewsLabel" class="text-[9.5px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">Views</span>
               </div>
 
               <div class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 px-1.5 min-[380px]:px-2.5 sm:px-3.5 whitespace-nowrap shrink-0">
@@ -182,15 +161,16 @@ function renderShell(): void {
                   </svg>
                 </span>
                 <b id="statVisitsCount" class="font-display tabular-nums text-[10.5px] min-[380px]:text-[12.5px] sm:text-[14px] font-bold tracking-[-0.02em] text-primary">0</b>
-                <span id="statVisitsLabel" class="text-[9.5px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">visits</span>
+                <span id="statVisitsLabel" class="text-[9.5px] min-[380px]:text-[11px] sm:text-[12.5px] text-secondary font-medium">Visits</span>
               </div>
+            </div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- 2.2. INTERACTIVE LAZY FLOAT POOL (WEBGL2) -->
-      <section id="lazyPoolSection" class="relative px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+      <section id="lazyPoolSection" class="relative px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         <div class="max-w-[1400px] mx-auto">
           <div class="surface-card rounded-[24px] p-2 sm:p-2.5">
             <div
@@ -203,15 +183,10 @@ function renderShell(): void {
         </div>
       </section>
 
-      <!-- 2.5. INSTAGRAM REELS 9:16 STRIP CAROUSEL (FULL-BLEED) -->
-      <section id="reelsSection" class="relative py-8 sm:py-12 overflow-hidden">
-        <div class="reelmark-stage h-[290px] sm:h-[346px]"></div>
-      </section>
-
       <!-- 3. RESOURCES CATALOG -->
-      <section id="projectsSection" class="relative pt-10 pb-10 sm:pt-14 sm:pb-12 px-4 sm:px-6 lg:px-8">
+      <section id="projectsSection" class="relative pt-14 pb-12 sm:pt-18 sm:pb-16 px-4 sm:px-6 lg:px-8">
         <div class="max-w-[1400px] mx-auto">
-          <div class="flex flex-row items-center sm:items-end justify-between gap-4 mb-3.5">
+          <div class="flex flex-row items-center sm:items-end justify-between gap-4 mb-6 lg:mb-8">
             <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#08482D] text-[#F5F8EF] shadow-[0_8px_20px_-10px_rgba(8,72,45,0.48)]">
               ${iconSvg('layers', 'w-5 h-5 text-[#DAE7C7]')}
               <h2 class="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F5F8EF]">
@@ -238,7 +213,7 @@ function renderShell(): void {
 
             <div class="relative w-full lg:w-72 shrink-0 mt-5 lg:mt-0">
               <img
-                src="/assets/peeking-mascot.png"
+                src="/assets/peeking-mascot.webp"
                 alt=""
                 aria-hidden="true"
                 loading="lazy"
@@ -304,7 +279,7 @@ function renderShell(): void {
       </section>
 
       <!-- 4. CROSS-DEVICE TOKEN RECOVERY -->
-      <section id="tokenRecoverySection" class="relative pt-6 pb-10 sm:pt-8 sm:pb-14 px-4 sm:px-6 lg:px-8">
+      <section id="tokenRecoverySection" class="relative pt-8 pb-14 sm:pt-12 sm:pb-18 px-4 sm:px-6 lg:px-8">
         <div class="max-w-[1400px] mx-auto">
           <div class="flex flex-row items-center justify-between gap-4 mb-3.5">
             <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#08482D] text-[#F5F8EF] shadow-[0_8px_20px_-10px_rgba(8,72,45,0.48)]">
@@ -370,9 +345,73 @@ function renderShell(): void {
           </div>
         </div>
       </section>
+
+      <!-- 5. STACK & QUICK FAQ -->
+      <section id="faqSection" class="relative pt-2 pb-12 sm:pt-4 sm:pb-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto space-y-6">
+          <div class="surface-card rounded-[20px] px-5 py-4 sm:px-7 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span class="font-mono-code text-[11px] uppercase tracking-wider text-muted shrink-0">Built with</span>
+            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-7">
+              <span class="inline-flex items-center gap-2 text-xs font-medium text-secondary">
+                <img src="/assets/logos/claude.svg" alt="Claude" class="w-4 h-4 object-contain" loading="lazy" />
+                <span>Claude</span>
+              </span>
+              <span class="inline-flex items-center gap-2 text-xs font-medium text-secondary">
+                <img src="/assets/logos/n8n.svg" alt="n8n" class="w-4 h-4 object-contain" loading="lazy" />
+                <span>n8n</span>
+              </span>
+              <span class="inline-flex items-center gap-2 text-xs font-medium text-secondary">
+                <img src="/assets/logos/cloudflare.svg" alt="Cloudflare" class="w-4 h-4 object-contain" loading="lazy" />
+                <span>Cloudflare</span>
+              </span>
+              <span class="inline-flex items-center gap-2 text-xs font-medium text-secondary">
+                <img src="/assets/logos/openai.svg" alt="OpenAI" class="w-4 h-4 object-contain" loading="lazy" />
+                <span>OpenAI</span>
+              </span>
+              <span class="inline-flex items-center gap-2 text-xs font-medium text-secondary">
+                <img src="/assets/logos/github.svg" alt="GitHub" class="w-4 h-4 object-contain" loading="lazy" />
+                <span>GitHub</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="surface-card rounded-[20px] p-5 sm:p-7">
+            <h3 class="font-display text-lg sm:text-xl font-bold tracking-[-0.02em] text-primary mb-4">Quick FAQ</h3>
+            <div class="divide-y divide-black/8">
+              <details class="group py-3">
+                <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-xs sm:text-sm font-medium text-primary">
+                  <span>How do I get my download after paying?</span>
+                  <span class="text-accent font-mono-code text-base leading-none transition-transform duration-200 group-open:rotate-45">+</span>
+                </summary>
+                <p class="text-xs sm:text-[13px] text-secondary leading-relaxed mt-2 pr-6">
+                  Right away! As soon as Razorpay confirms your payment, your resource unlocks instantly and stays saved in your Downloads bag.
+                </p>
+              </details>
+              <details class="group py-3">
+                <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-xs sm:text-sm font-medium text-primary">
+                  <span>What if I switch phones or clear browser data?</span>
+                  <span class="text-accent font-mono-code text-base leading-none transition-transform duration-200 group-open:rotate-45">+</span>
+                </summary>
+                <p class="text-xs sm:text-[13px] text-secondary leading-relaxed mt-2 pr-6">
+                  No worries! Just paste your receipt token (<code class="font-mono-code text-accent">t07_rcpt_...</code>) from your receipt into the Recover box above anytime to unlock your purchase on any phone or laptop.
+                </p>
+              </details>
+              <details class="group py-3">
+                <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-xs sm:text-sm font-medium text-primary">
+                  <span>Are PDF guides free to open on mobile?</span>
+                  <span class="text-accent font-mono-code text-base leading-none transition-transform duration-200 group-open:rotate-45">+</span>
+                </summary>
+                <p class="text-xs sm:text-[13px] text-secondary leading-relaxed mt-2 pr-6">
+                  Yep! All the reel PDF guides are completely free (only full kits &amp; ebooks are paid). If a PDF doesn't open inside Instagram, just tap ⋮ and hit Open in browser.
+                </p>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <footer class="relative z-10 pt-2 pb-10 px-4 sm:px-6 lg:px-8">
+    <footer class="relative z-10 pt-4 pb-12 px-4 sm:px-6 lg:px-8">
       <div class="max-w-[1400px] mx-auto">
         <div class="surface-card rounded-[24px] p-6 sm:p-8 lg:p-10">
           <div class="grid grid-cols-2 md:grid-cols-12 gap-y-7 gap-x-4 md:gap-6">
@@ -397,7 +436,6 @@ function renderShell(): void {
             <div class="col-span-1 md:col-span-3 md:justify-self-center">
               <h3 class="font-mono-code text-[11px] font-semibold uppercase tracking-wider text-muted mb-3">Navigate</h3>
               <ul class="space-y-2 text-xs sm:text-[13px] text-secondary">
-                <li><a href="#reelsSection" class="hover:text-primary transition-colors">Reels</a></li>
                 <li><a href="#projectsSection" class="hover:text-primary transition-colors">Resources</a></li>
                 <li><a href="#tokenRecoverySection" class="hover:text-primary transition-colors">Recover purchase</a></li>
               </ul>
@@ -451,16 +489,25 @@ function renderShell(): void {
     <!-- MODAL 1: RAZORPAY CHECKOUT & WORKER VERIFICATION -->
     <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
       <div class="surface-panel rounded-[16px] max-w-md w-full max-h-[90dvh] overflow-y-auto animate-panel">
-        <div class="px-5 py-4 border-b border-hairline flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <div class="inline-flex items-center gap-2 font-mono-code text-xs text-muted">
-              <span>Razorpay checkout</span>
+        <div class="px-5 py-4 border-b border-hairline space-y-1.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="inline-flex items-center gap-1.5 font-mono-code text-xs text-muted">
+                <svg class="w-3.5 h-3.5 text-[#08482D] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <span>Razorpay Checkout</span>
+              </div>
+              <h3 id="chkProjectTitle" class="font-medium text-base text-primary mt-1 leading-6 truncate">Project Name</h3>
             </div>
-            <h3 id="chkProjectTitle" class="font-medium text-base text-primary mt-1 leading-6">Project Name</h3>
-            <p id="chkFileInfo" class="font-mono-code tabular-nums text-xs text-muted mt-0.5 break-all">archive.zip • 7.6 MB</p>
+            <button type="button" id="chkCloseBtn" aria-label="Close checkout" class="btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer shrink-0">
+              ${iconSvg('x', 'w-4 h-4')}
+            </button>
           </div>
-          <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
-            <div id="chkAmountHeader" class="font-mono-code tabular-nums text-lg font-medium text-primary">₹1</div>
+          <div class="flex items-center justify-between gap-3">
+            <p id="chkFileInfo" class="font-mono-code tabular-nums text-xs text-muted break-all">archive.zip • 7.6 MB</p>
+            <div id="chkAmountHeader" class="font-mono-code tabular-nums text-sm font-semibold text-[#08482D] bg-[#DAE7C7]/75 px-2.5 py-0.5 rounded-full shrink-0">₹1</div>
           </div>
         </div>
 
@@ -487,15 +534,18 @@ function renderShell(): void {
                 </span>
                 <span class="inline-flex items-center gap-1.5 bg-white/80 border border-black/10 px-2.5 py-1 rounded-[8px] text-[11px] font-medium text-primary">
                   <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" fill="#5F259F"/>
-                    <text x="12" y="16" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="11" font-weight="700">Pe</text>
+                    <circle cx="12" cy="12" r="11" fill="#5F259F"/>
+                    <path d="M14.8 7.5H9.4v2h4.1v4.7c0 1.2-.7 1.8-1.8 1.8-1 0-1.6-.6-1.6-1.7V11H8.2v3.5c0 2.2 1.4 3.5 3.5 3.5 1.1 0 2-.4 2.6-1.1V18h1.9V9.5h1.2v-2h-2.6z" fill="#FFFFFF"/>
                   </svg>
                   <span>PhonePe</span>
                 </span>
                 <span class="inline-flex items-center gap-1.5 bg-white/80 border border-black/10 px-2.5 py-1 rounded-[8px] text-[11px] font-medium text-primary">
                   <svg class="w-4 h-3.5 shrink-0" viewBox="0 0 28 20" aria-hidden="true">
-                    <rect width="28" height="20" rx="4" fill="#00BAF2"/>
-                    <text x="14" y="13.5" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="8.5" font-weight="700">Pay</text>
+                    <rect width="28" height="20" rx="4" fill="#002970"/>
+                    <rect x="14" width="14" height="20" rx="4" fill="#00BAF2"/>
+                    <rect x="12" width="4" height="20" fill="#00BAF2"/>
+                    <path d="M5.5 6.5h4.2c1.6 0 2.6.9 2.6 2.3 0 1.4-1 2.3-2.6 2.3H7.5v2.4h-2V6.5zm2 3h1.9c.6 0 1-.3 1-.8s-.4-.8-1-.8H7.5v1.6z" fill="#FFFFFF"/>
+                    <path d="M15.8 8.3h1.8v1c.4-.7 1-1.1 1.8-1.1.8 0 1.4.4 1.7 1.1.4-.7 1.1-1.1 1.9-1.1 1.3 0 2.1.9 2.1 2.3v3h-1.8v-2.7c0-.7-.3-1.1-.9-1.1-.6 0-1 .4-1 1.1v2.7h-1.8v-2.7c0-.7-.3-1.1-.9-1.1-.6 0-1 .4-1 1.1v2.7h-1.9V8.3z" fill="#FFFFFF"/>
                   </svg>
                   <span>Paytm</span>
                 </span>
@@ -530,22 +580,58 @@ function renderShell(): void {
           </div>
 
           <div id="tabPanel-net" class="hidden grid grid-cols-2 gap-2 text-xs">
-            <div class="flex items-center gap-2 min-h-11 px-3 rounded-[8px] surface-inset text-primary">
-              <span class="w-4 h-4 rounded-[4px] bg-[#004C8F] text-white text-[9px] font-bold inline-flex items-center justify-center shrink-0">H</span>
+            <div class="flex items-center gap-2.5 min-h-11 px-3 rounded-[8px] surface-inset text-primary">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="2" fill="#ED232A"/>
+                <rect x="6" y="6" width="12" height="12" fill="#FFFFFF"/>
+                <rect x="9" y="9" width="6" height="6" fill="#004C8F"/>
+                <rect x="10.8" y="2" width="2.4" height="4" fill="#FFFFFF"/>
+                <rect x="10.8" y="18" width="2.4" height="4" fill="#FFFFFF"/>
+                <rect x="2" y="10.8" width="4" height="2.4" fill="#FFFFFF"/>
+                <rect x="18" y="10.8" width="4" height="2.4" fill="#FFFFFF"/>
+              </svg>
               <span>HDFC Bank</span>
             </div>
-            <div class="flex items-center gap-2 min-h-11 px-3 rounded-[8px] surface-inset text-primary">
-              <span class="w-4 h-4 rounded-[4px] bg-[#B02A30] text-white text-[9px] font-bold inline-flex items-center justify-center shrink-0">I</span>
+            <div class="flex items-center gap-2.5 min-h-11 px-3 rounded-[8px] surface-inset text-primary">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" fill="#F37E20"/>
+                <path d="M7 16c2.5-5 6-8 10-8-1.5 3.5-4.5 6.5-10 8z" fill="#B02A30"/>
+                <circle cx="15.5" cy="8.5" r="2" fill="#FFFFFF"/>
+              </svg>
               <span>ICICI Bank</span>
             </div>
-            <div class="flex items-center gap-2 min-h-11 px-3 rounded-[8px] surface-inset text-primary">
-              <span class="w-4 h-4 rounded-full bg-[#22409A] text-white text-[9px] font-bold inline-flex items-center justify-center shrink-0">S</span>
+            <div class="flex items-center gap-2.5 min-h-11 px-3 rounded-[8px] surface-inset text-primary">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" fill="#00A9E0"/>
+                <circle cx="12" cy="10.2" r="3" fill="#FFFFFF"/>
+                <rect x="10.8" y="12.5" width="2.4" height="9.5" fill="#FFFFFF"/>
+              </svg>
               <span>SBI Online</span>
             </div>
-            <div class="flex items-center gap-2 min-h-11 px-3 rounded-[8px] surface-inset text-primary">
-              <span class="w-4 h-4 rounded-[4px] bg-[#97144D] text-white text-[9px] font-bold inline-flex items-center justify-center shrink-0">A</span>
+            <div class="flex items-center gap-2.5 min-h-11 px-3 rounded-[8px] surface-inset text-primary">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3L3 20h5.2l3.8-7.6L15.8 20H21L12 3z" fill="#97144D"/>
+                <path d="M12 12.4L9.4 17.5h5.2L12 12.4z" fill="#FFFFFF"/>
+              </svg>
               <span>Axis Bank</span>
             </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-4 text-[11px] text-secondary">
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+              </svg>
+              <span>Instant Unlock</span>
+            </span>
+            <span class="text-black/15" aria-hidden="true">·</span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+              <span>Lifetime Access</span>
+            </span>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -1063,11 +1149,6 @@ function bootstrapApp(): void {
         globalThis.setTimeout(startPool, 120);
       }
     }
-  }
-
-  const reelsSection = document.getElementById('reelsSection');
-  if (reelsSection) {
-    initReelsCarousel(reelsSection);
   }
 
   if ('scrollRestoration' in history) {
