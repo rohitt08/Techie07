@@ -407,7 +407,7 @@ function renderShell(): void {
               </details>
               <details class="group py-3">
                 <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-xs sm:text-sm font-medium text-primary">
-                  <span>My payment went through, but the download didn't appear - what should I do?</span>
+                  <span>Paid, but download didn't appear?</span>
                   <span class="text-accent font-mono-code text-base leading-none transition-transform duration-200 group-open:rotate-45">+</span>
                 </summary>
                 <p class="text-xs sm:text-[13px] text-secondary leading-relaxed mt-2 pr-6">
