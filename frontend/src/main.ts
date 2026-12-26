@@ -1070,8 +1070,13 @@ function bootstrapApp(): void {
     initReelsCarousel(reelsSection);
   }
 
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+
   if (!handledInitialHash) {
     renderViews();
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
   initSiteStats(projects.length);
   initPlayfulMotion();
