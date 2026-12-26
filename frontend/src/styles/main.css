@@ -264,6 +264,7 @@ input:focus-visible {
   color: #f5f8ef;
   font-weight: 500;
   border-radius: 9999px;
+  touch-action: manipulation;
   box-shadow: 0 8px 20px -8px rgba(8, 72, 45, 0.42);
   transition:
     transform 200ms var(--ease-out),
@@ -503,27 +504,27 @@ input:focus-visible {
 /* One-time studio hero reveal animations */
 .hero-enter-badge {
   opacity: 0;
-  transform: scale(0.92) translateY(8px);
-  animation: heroPopIn 620ms var(--ease-out) 80ms forwards;
+  transform: scale(0.94) translateY(6px);
+  animation: heroPopIn 340ms var(--ease-out) 0ms forwards;
 }
 
 .hero-enter-line {
   opacity: 0;
-  filter: blur(8px);
-  transform: translateY(16px);
-  animation: heroBlurRise 760ms var(--ease-out) 160ms forwards;
+  filter: blur(6px);
+  transform: translateY(12px);
+  animation: heroBlurRise 420ms var(--ease-out) 40ms forwards;
 }
 
 .hero-enter-sub {
   opacity: 0;
-  transform: translateY(12px);
-  animation: heroPopIn 680ms var(--ease-out) 260ms forwards;
+  transform: translateY(10px);
+  animation: heroPopIn 380ms var(--ease-out) 90ms forwards;
 }
 
 .hero-enter-cta {
   opacity: 0;
-  transform: scale(0.95) translateY(10px);
-  animation: heroPopIn 640ms var(--ease-out) 360ms forwards;
+  transform: scale(0.97) translateY(8px);
+  animation: heroPopIn 360ms var(--ease-out) 130ms forwards;
 }
 
 @keyframes heroPopIn {

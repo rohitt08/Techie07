@@ -122,6 +122,7 @@ function renderShell(): void {
 
                 <span class="cta-dashed-ring">
                   <a
+                    id="exploreResourcesBtn"
                     href="#projectsSection"
                     class="btn-primary h-10 sm:h-11 px-4 sm:px-6 text-[13px] sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
                   >
@@ -955,6 +956,11 @@ function bootstrapApp(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
+  document.getElementById('exploreResourcesBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('projectsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   document.getElementById('navSearchBtn')?.addEventListener('click', () => {
     document.getElementById('projectsSection')?.scrollIntoView({ behavior: 'smooth' });
     window.setTimeout(() => {
@@ -1028,14 +1034,34 @@ function bootstrapApp(): void {
       poolContainer.innerHTML =
         '<div class="absolute inset-0" style="background:radial-gradient(120% 90% at 40% 30%,#6fd3d6 0%,#2aa3b0 40%,#13707d 75%,#0d5a66 100%)"></div>';
     } else {
-      void import('./components/lazyFloatPool').then(({ initLazyFloatPool }) => {
-        initLazyFloatPool(poolContainer, {
-          resolution: window.innerWidth < 768 ? 256 : 512,
-          interactive: true,
-          touch: 'scroll',
-          castSrc: '/assets/lazy-float-cast.webp',
+      let poolStarted = false;
+      const startPool = () => {
+        if (poolStarted) return;
+        poolStarted = true;
+        void import('./components/lazyFloatPool').then(({ initLazyFloatPool }) => {
+          initLazyFloatPool(poolContainer, {
+            resolution: window.innerWidth < 768 ? 256 : 512,
+            interactive: true,
+            touch: 'scroll',
+            castSrc: '/assets/lazy-float-cast.webp',
+          });
         });
-      });
+      };
+
+      if ('IntersectionObserver' in window) {
+        const poolObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              poolObserver.disconnect();
+              startPool();
+            }
+          },
+          { rootMargin: '220px 0px' }
+        );
+        poolObserver.observe(poolContainer);
+      } else {
+        globalThis.setTimeout(startPool, 120);
+      }
     }
   }
 

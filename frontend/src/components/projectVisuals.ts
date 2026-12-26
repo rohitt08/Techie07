@@ -308,7 +308,7 @@ export function renderProjectSchematic(projectId: string, project?: ProjectItem)
           width="48"
           height="48"
           loading="eager"
-          decoding="sync"
+          decoding="async"
           class="w-11 h-11 sm:w-12 sm:h-12 object-contain transition-transform duration-200 ease-out group-hover:scale-105"
         />
       </div>

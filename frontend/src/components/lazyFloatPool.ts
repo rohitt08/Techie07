@@ -1132,7 +1132,7 @@ export function initLazyFloatPool(container: HTMLElement, options: LazyFloatPool
       );
       if (i % 3 === 2) stepOnce(STEP, false);
     }
-    for (let i = 0; i < 150; i++) stepOnce(STEP, !reduced);
+    for (let i = 0; i < 45; i++) stepOnce(STEP, !reduced);
     paint();
     run();
 
