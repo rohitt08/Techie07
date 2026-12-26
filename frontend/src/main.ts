@@ -211,7 +211,7 @@ function renderShell(): void {
               ).join('')}
             </div>
 
-            <div class="relative w-full lg:w-72 shrink-0 mt-1 lg:mt-0">
+            <div class="relative w-full lg:w-72 shrink-0 mt-7 lg:mt-0">
               <img
                 src="/assets/peeking-mascot.webp"
                 alt=""
