@@ -407,7 +407,7 @@ function renderShell(): void {
               </details>
               <details class="group py-3">
                 <summary class="flex items-center justify-between gap-3 cursor-pointer list-none text-xs sm:text-sm font-medium text-primary">
-                  <span>Money deducted but download didn't show - what do I do?</span>
+                  <span>My payment went through, but the download didn't appear - what should I do?</span>
                   <span class="text-accent font-mono-code text-base leading-none transition-transform duration-200 group-open:rotate-45">+</span>
                 </summary>
                 <p class="text-xs sm:text-[13px] text-secondary leading-relaxed mt-2 pr-6">
@@ -429,7 +429,7 @@ function renderShell(): void {
                   <span class="text-accent font-mono-code text-base leading-none transition-transform duration-200 group-open:rotate-45">+</span>
                 </summary>
                 <p class="text-xs sm:text-[13px] text-secondary leading-relaxed mt-2 pr-6">
-                  Yes! Whenever I update a kit or add new files, your same receipt token automatically pulls the latest version for lifetime at no extra cost.
+                  Yes! Whenever I update a kit or add new files, your same receipt token automatically pulls the latest version for life at no extra cost.
                 </p>
               </details>
             </div>
