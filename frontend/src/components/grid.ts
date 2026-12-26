@@ -168,21 +168,8 @@ export function renderProjectsGrid(
                     : ''
                 }
                 ${
-                  isPaidResource && !isUnlocked
-                    ? `<span class="font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#08482D] border border-[#08482D]/20 whitespace-nowrap shrink-0">Launch price</span>`
-                    : ''
-                }
-                ${
                   proj.category === 'Editing'
                     ? `<span class="font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#F3E8F8] text-[#6B2F8A] border border-[#6B2F8A]/20 whitespace-nowrap shrink-0">Service</span>`
-                    : ''
-                }
-                ${
-                  proj.isNew
-                    ? `<span class="badge-new font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" aria-label="Latest guide">
-                        <span class="badge-new-dot" aria-hidden="true"></span>
-                        <span>NEW</span>
-                      </span>`
                     : ''
                 }
               </div>
