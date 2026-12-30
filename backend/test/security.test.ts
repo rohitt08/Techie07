@@ -262,4 +262,31 @@ describe('Techie07 Production Zero-Leak Security & Flow', () => {
     const dupData = (await dupWh.json()) as { duplicate?: boolean };
     expect(dupData.duplicate).toBe(true);
   });
+
+  it('acknowledges unknown-order and large Razorpay webhooks with 200 so Razorpay does not disable endpoint', async () => {
+    const unknownOrderBody = JSON.stringify({
+      event: 'payment.captured',
+      payload: {
+        payment: {
+          entity: {
+            id: 'pay_unknown_order_001',
+            order_id: 'order_NotInOrdersTable',
+            amount: 4900,
+            notes: { padding: 'x'.repeat(20_000) },
+          },
+        },
+      },
+    });
+    const sig = await computeHmacSha256Hex(unknownOrderBody, TEST_WEBHOOK_SECRET);
+
+    const res = await SELF.fetch('https://example.com/api/webhooks/razorpay', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Razorpay-Signature': sig },
+      body: unknownOrderBody,
+    });
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as { ok?: boolean; ignored?: string };
+    expect(data.ok).toBe(true);
+    expect(data.ignored).toBe('order_not_found');
+  });
 });

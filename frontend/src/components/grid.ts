@@ -163,6 +163,11 @@ export function renderProjectsGrid(
               <div class="flex items-center gap-2 min-w-0">
                 <span class="font-mono-code text-xs text-accent truncate">${escapeHtml(proj.category)}</span>
                 ${
+                  proj.isNew
+                    ? `<span class="font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#08482D] text-white whitespace-nowrap shrink-0">New</span>`
+                    : ''
+                }
+                ${
                   isKeywordMatch
                     ? `<span class="font-mono-code text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#D1E0C1] text-[#08482D] border border-[#08482D]/25 whitespace-nowrap shrink-0">Match</span>`
                     : ''

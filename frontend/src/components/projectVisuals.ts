@@ -42,6 +42,27 @@ const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; acce
     accent: '#0F172A',
     border: 'rgba(15,23,42,0.22)',
   },
+  'public-apis-repo': {
+    src: '/assets/logos/github.svg',
+    alt: 'GitHub logo',
+    bg: '#F3F4F6',
+    accent: '#181717',
+    border: 'rgba(24,23,23,0.2)',
+  },
+  'openwa-otp-gateway': {
+    src: '/assets/logos/whatsapp.svg',
+    alt: 'WhatsApp logo',
+    bg: '#ECFAF1',
+    accent: '#15803D',
+    border: 'rgba(21,128,61,0.28)',
+  },
+  'freellmapi-antigravity': {
+    src: '/assets/logos/antigravity.svg',
+    alt: 'Antigravity IDE logo',
+    bg: '#EEF4FF',
+    accent: '#1D4ED8',
+    border: 'rgba(29,78,216,0.28)',
+  },
   'github-url-swaps': {
     src: '/assets/logos/github-swaps.svg',
     alt: 'GitHub URL Swaps logo',
@@ -166,6 +187,13 @@ const PROJECT_LOGOS: Record<string, { src: string; alt: string; bg: string; acce
     border: 'rgba(243,128,32,0.32)',
   },
   'free-ai-website-builder': {
+    src: '/assets/logos/html5.svg',
+    alt: 'AI Website Builder logo',
+    bg: '#FDF2EE',
+    accent: '#C2410C',
+    border: 'rgba(227,79,38,0.28)',
+  },
+  'zai-ppt-maker': {
     src: '/assets/logos/ppt-maker.svg',
     alt: 'AI PPT Maker logo',
     bg: '#FFF7ED',

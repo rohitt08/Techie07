@@ -23,6 +23,8 @@ export interface ProjectItem {
   tags: string[];
   files: ArchiveFileEntry[];
   pdfUrl?: string;
+  externalUrl?: string;
+  ctaLabel?: string;
   keyword?: string;
   isNew?: boolean;
   reelUrl?: string;

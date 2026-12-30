@@ -83,13 +83,16 @@ function jsonResponse(
   });
 }
 
-async function readBoundedText(request: Request): Promise<{ ok: true; text: string } | { ok: false; status: number; error: string }> {
+async function readBoundedText(
+  request: Request,
+  maxBytes: number = MAX_BODY_BYTES
+): Promise<{ ok: true; text: string } | { ok: false; status: number; error: string }> {
   const lenHeader = request.headers.get('Content-Length');
-  if (lenHeader && Number(lenHeader) > MAX_BODY_BYTES) {
+  if (lenHeader && Number(lenHeader) > maxBytes) {
     return { ok: false, status: 413, error: 'Payload too large' };
   }
   const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) {
+  if (text.length > maxBytes) {
     return { ok: false, status: 413, error: 'Payload too large' };
   }
   return { ok: true, text };
@@ -378,6 +381,8 @@ async function handleVerifyPayment(request: Request, env: Env): Promise<Response
   );
 }
 
+const WEBHOOK_MAX_BODY_BYTES = 256 * 1024;
+
 async function handleRazorpayWebhook(request: Request, env: Env): Promise<Response> {
   const webhookSecret = env.RAZORPAY_WEBHOOK_SECRET?.trim();
   if (!webhookSecret) {
@@ -393,7 +398,7 @@ async function handleRazorpayWebhook(request: Request, env: Env): Promise<Respon
     return jsonResponse({ error: 'Invalid webhook signature' }, 401, request, env);
   }
 
-  const rawResult = await readBoundedText(request);
+  const rawResult = await readBoundedText(request, WEBHOOK_MAX_BODY_BYTES);
   if (!rawResult.ok) {
     return jsonResponse({ error: rawResult.error }, rawResult.status, request, env);
   }
@@ -434,12 +439,14 @@ async function handleRazorpayWebhook(request: Request, env: Env): Promise<Respon
   const orderId = typeof entity?.order_id === 'string' ? entity.order_id.trim() : '';
 
   if (!paymentId || !orderId) {
-    return jsonResponse({ error: 'Missing payment entity identifiers' }, 400, request, env);
+    logJson('warn', 'webhook_missing_identifiers', { paymentId, orderId });
+    return jsonResponse({ ok: true, ignored: 'missing_identifiers' }, 200, request, env);
   }
 
   const existingOrder = await env.DB.prepare('SELECT * FROM orders WHERE order_id = ?').bind(orderId).first<OrderRow>();
   if (!existingOrder) {
-    return jsonResponse({ error: 'Order not found for webhook' }, 404, request, env);
+    logJson('warn', 'webhook_order_not_found', { orderId, paymentId });
+    return jsonResponse({ ok: true, ignored: 'order_not_found' }, 200, request, env);
   }
 
   if (typeof entity?.amount === 'number' && entity.amount !== existingOrder.amount) {

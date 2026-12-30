@@ -62,6 +62,20 @@ export function renderCardActionCta(
     </a>`;
   }
 
+  if (isFree && proj.externalUrl) {
+    return `<a
+      href="${escapeHtml(proj.externalUrl)}"
+      target="_blank"
+      rel="noopener noreferrer"
+      data-track-view="1"
+      data-project-id="${safeId}"
+      class="btn-primary ${sizeClasses} text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer no-underline"
+    >
+      ${iconSvg('external', 'w-3.5 h-3.5 shrink-0')}
+      <span>${escapeHtml(proj.ctaLabel || 'Open Link')}</span>
+    </a>`;
+  }
+
   if (isUnlocked || isFree) {
     return `<button
       type="button"

@@ -869,9 +869,12 @@ function bootstrapApp(): void {
   const getUnlockedIdSet = () => new Set(vaultEntries.map((v) => v.projectId));
 
   const LATEST_IDS = [
+    'freellmapi-antigravity',
+    'openwa-otp-gateway',
+    'public-apis-repo',
     'github-url-swaps',
     'chatgpt-secret-codes',
-    'free-ai-website-builder',
+    'zai-ppt-maker',
     'gym-automation-kit',
     'ai-reel-studio-blueprint',
     'clipip-official-links',
@@ -892,6 +895,7 @@ function bootstrapApp(): void {
     'wacrm-setup-guide',
     'site-forensic-audit-skill',
     'smart-qr-restaurant-system',
+    'free-ai-website-builder',
     'claude-reel-studio-setup',
     'gta6-clips-kitty-setup',
     'hyperframes-setup-guide',
@@ -918,7 +922,7 @@ function bootstrapApp(): void {
             p.tags.some((t) => t.toLowerCase().includes(kw));
           return matchCat && matchKw;
         })
-        .sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)));
+        .sort((a, b) => (latestRank.get(a.id) ?? 999) - (latestRank.get(b.id) ?? 999));
 
       const filterParts: string[] = [];
       if (selectedCategory !== 'All Drops') filterParts.push(selectedCategory);
@@ -929,11 +933,9 @@ function bootstrapApp(): void {
           ? [...filtered].sort((a, b) => {
               const aExact = a.keyword?.toUpperCase() === kw.toUpperCase() ? 1 : 0;
               const bExact = b.keyword?.toUpperCase() === kw.toUpperCase() ? 1 : 0;
-              return bExact - aExact;
+              return bExact - aExact || (latestRank.get(a.id) ?? 999) - (latestRank.get(b.id) ?? 999);
             })
-          : selectedCategory === 'All Drops'
-            ? [...filtered].sort((a, b) => (latestRank.get(a.id) ?? 999) - (latestRank.get(b.id) ?? 999))
-            : filtered,
+          : filtered,
         unlockedIds,
         filterSummary: filterParts.length > 0 ? filterParts.join(' + ') : undefined,
         searchKeyword: kw,
@@ -1339,7 +1341,7 @@ function bootstrapApp(): void {
     .then((serverProjects) => {
       if (Array.isArray(serverProjects) && serverProjects.length > 0) {
         const serverIds = new Set(serverProjects.map((p) => p.id));
-        const staticGuides = FALLBACK_PROJECTS.filter((p) => p.pdfUrl && !serverIds.has(p.id));
+        const staticGuides = FALLBACK_PROJECTS.filter((p) => (p.pdfUrl || p.externalUrl) && !serverIds.has(p.id));
         projects = [...serverProjects, ...staticGuides];
         updateResourcesStat(projects.length);
         renderViews();
